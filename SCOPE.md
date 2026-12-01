@@ -1,3 +1,9 @@
+# CS-ATD-002 Revision 1 · v0.0.3.2
+
+Owner-authorized [issue #5](https://github.com/vixttha/Code-Stack/issues/5); [frozen plan](https://github.com/vixttha/Code-Stack/blob/b3372a1f49c207841203a4512693815f3b10adef/context/ideas/IDEA-000002.md) and [ordinary evidence classification](https://github.com/vixttha/Code-Stack/issues/4#issuecomment-7301559844). 16 decisions, 22 work packages, 31 obligations (28 immutable VIB acceptance criteria plus 3 separate lifecycle gates), 13-path envelope. Add bounded discovery module, tests, registry/report/receipt integration and existing instructions only. Protect inherited audit/scan, comparison profiles and regressions; preserve legacy fingerprint seed. CS-REQ-001 frozen; no architecture mapping expansion, structure intelligence implementation, runtime resolution, new dependency, CLI/MCP product, autonomous adoption, merge, release or self-install upgrade.
+
+## Historical foundation scope retained
+
 # CS-TAF-001 Revision 1 · v0.0.3.1
 
 Approved foundation-only scope: BNAI Layers 1–3; existing mechanical engine plus agent reasoning; dedicated `Code-Stack` installation branch; structured canonical records and readable views; owner-approved decisions; repository-backed recovery; one primary portable skill; independent optional tool references; cloud-first ordinary structural and regression verification; prospective PolyForm Strict with historical rights preserved.

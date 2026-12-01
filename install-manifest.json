@@ -2,12 +2,12 @@
   "schema_version": 1,
   "example_only": false,
   "package": "Code-Stack",
-  "package_version": "v0.0.3.1",
+  "package_version": "v0.0.3.2",
   "source_repository": "vixttha/Code-Stack",
-  "source_commit": "da61fb92b41f024481b739709757954bdd56ded1",
+  "source_commit": "5c42f75de16f16070280847dd01cb5983400732b",
   "target_repository": "vixttha/Code-Stack",
   "product_branch": "main",
-  "target_baseline_sha": "da61fb92b41f024481b739709757954bdd56ded1",
+  "target_baseline_sha": "5c42f75de16f16070280847dd01cb5983400732b",
   "install_branch": "Code-Stack",
   "package_files": {
     "AGENTS.md": {
@@ -15,7 +15,7 @@
       "mode": "100644"
     },
     "AUDIT.md": {
-      "sha": "13ab322c1059d664e8c044eb83ca7e63c5ab263d",
+      "sha": "6fe8153d7a2f572dfa84525a3a373ddb66a8d8c8",
       "mode": "100644"
     },
     "LICENSE": {
@@ -43,15 +43,15 @@
       "mode": "100644"
     },
     "README.md": {
-      "sha": "324096e8192ad0efb8f0f5fbbe7940eeebaf1742",
+      "sha": "5eca88d0c7d5e97024655e6b0dbc162f11ff24fb",
       "mode": "100644"
     },
     "SCOPE.md": {
-      "sha": "a32f512a723ffcb4a9cc7d145e35f927524e96f9",
+      "sha": "ab602c4b8f8c9858536bc465be16a90d5b637327",
       "mode": "100644"
     },
     "STACK.md": {
-      "sha": "3bc6b5e5d300eb9ef33190dbca9bf08a14ef82eb",
+      "sha": "6cad918f7448d76b9ba41a4e275ec66618f5abcf",
       "mode": "100644"
     },
     "STACK_MEMORY.md": {
@@ -59,7 +59,7 @@
       "mode": "100644"
     },
     "VERSION": {
-      "sha": "54e34d2536c44c9bf8b077ddccb508fc5acb499f",
+      "sha": "ea689cf119b65a17d997a12741f8f1b790722cf5",
       "mode": "100644"
     },
     "WORKFLOW.md": {
@@ -67,7 +67,7 @@
       "mode": "100644"
     },
     "install-manifest.example.json": {
-      "sha": "0a1e06bd347aa986c38b34e33f31942159e92132",
+      "sha": "7fae70b7bf3eaf36fafe8a93b517747e285a6cd0",
       "mode": "100644"
     },
     "registry.example.json": {
@@ -75,15 +75,19 @@
       "mode": "100644"
     },
     "skills/code-stack/SKILL.md": {
-      "sha": "302ecef01a5061d8be3696cf4e714e0e832ba302",
+      "sha": "bb50137b080a7147174ff21a1cb2c94272b654ad",
       "mode": "100644"
     },
     "state/README.md": {
-      "sha": "d35b46caae074df71e4e65a105ab375f8affafc9",
+      "sha": "35a349d2aec56ed3b666ff2cd19504e533b873ef",
       "mode": "100644"
     },
     "tools/audit.py": {
       "sha": "19b16c2c4e2a0d5122c455aaebfe230e91292f00",
+      "mode": "100644"
+    },
+    "tools/discovery.py": {
+      "sha": "9f32a3868773f88ba2230993bedcc70083a72740",
       "mode": "100644"
     },
     "tools/language_profiles.py": {
@@ -95,15 +99,19 @@
       "mode": "100644"
     },
     "tools/stack.py": {
-      "sha": "ecf8ee218239de43db74d699edee4ec7433a2d2d",
+      "sha": "8cecab878f7268d92c0d1a95152834a69ec31507",
       "mode": "100644"
     },
     "tools/test_audit.py": {
       "sha": "3c2a679571089203951c2466da78e540a5489037",
       "mode": "100644"
     },
+    "tools/test_discovery.py": {
+      "sha": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "mode": "100644"
+    },
     "tools/test_foundation.py": {
-      "sha": "d514367a6637f63dd13e8dabdaee80e2f5f048f4",
+      "sha": "eecce64aace1493267652e0d6a757e049db30026",
       "mode": "100644"
     },
     "tools/test_stack.py": {

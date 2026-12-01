@@ -14,8 +14,10 @@ from urllib.parse import quote, urlsplit
 from audit import LANGUAGES, decode_paths, git, inventory, json_text
 from language_profiles import BLENDER_API, PROFILES, ROLES
 from scan import discover
+from discovery import discover_technologies
 
-VERSION = "v0.0.3"
+VERSION = "v0.0.3"  # Stable inherited recommendation semantics and fingerprint seed.
+PACKAGE_VERSION = "v0.0.3.2"
 ACTIONS = {"keep", "adopt", "defer", "drop"}
 GITHUB_ID = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 
@@ -224,8 +226,11 @@ def build_registry(repo, ref, project, context, previous, approvals):
         evidence_paths.update(item["path"] for item in component["manifests"])
     for row in recommendations:
         evidence_paths.update(row["evidence_paths"])
+    discovery_data = discover_technologies(repo, revision, groups, entries, components, ci, tooling)
+    evidence_paths.update(e["path"] for row in discovery_data["technologies"] for e in row["evidence"])
     return {
-        "schema_version": 3, "template_version": VERSION, "project": project,
+        "schema_version": 3, "template_version": VERSION, "package_version": PACKAGE_VERSION, "project": project,
+        "technology_discovery": discovery_data,
         "source_repository": repository, "source_ref": ref, "source_commit": revision,
         "tracked_entries": len(entries), "inventory": groups, "components": components,
         "ci_definitions": ci, "tooling": tooling, "goals": list(goals.values()),
@@ -252,7 +257,7 @@ def render_report(registry):
     inventory_data = registry["inventory"]
     evidence = registry["evidence"]
     lines = [f"# Code Stack · {safe(registry['project'])}", "",
-             f"Source commit `{registry['source_commit']}` · template {VERSION}",
+             f"Source commit `{registry['source_commit']}` · package {PACKAGE_VERSION} · inherited engine {VERSION}",
              "", "## Observed stack", ""]
     for group in ("languages", "formats"):
         lines.append(f"**{group.title()}**")
@@ -302,6 +307,8 @@ def render_report(registry):
     lines.extend(f"- {safe(row['component'])} · {safe(row['language'])} · {row['action']} · "
                  f"{row['status']} · {safe(row['reason'])}"
                  for row in registry["approved_decisions"])
+    if "technology_discovery" in registry:
+        lines.extend(render_discovery(registry["technology_discovery"]))
     lines.extend(["", "## Evidence limits", "",
                   "This report uses tracked source, manifest signals and a bundled comparison catalog. "
                   "A CI definition shows intended coverage. Runtime, performance and platform claims require separate validation.",
@@ -309,11 +316,38 @@ def render_report(registry):
     return "\n".join(lines)
 
 
+def render_discovery(section):
+    lines = ["", "## Technology discovery", "",
+             "Static findings; installed and runtime versions are unknown.", "",
+             "| Technology | Category | Component | Scope | Evidence |",
+             "| --- | --- | --- | --- | --- |"]
+    for row in section["technologies"]:
+        evidence = "; ".join(safe(e["classification"]) + " · " + safe(e["path"]) +
+                             " · " + safe(e["locator"]) +
+                             (" · constraint " + safe(e["declared_constraint"]) if e["declared_constraint"] is not None else "")
+                             for e in row["evidence"])
+        lines.append(f"| {safe(row['technology_id'])} | {safe(row['category'] or 'unknown')} | "
+                     f"{safe(row['component'])} | {safe(row['dependency_scope'] or 'not applicable')} | {evidence} |")
+    if not section["technologies"]:
+        lines.append("| — | — | — | — | No supported findings |")
+    lines.extend(["", "### Coverage", ""])
+    lines.extend(f"- {safe(c['category'])} · {safe(c['status'])} · {safe(', '.join(c['detectors']) or 'no detector')}"
+                 for c in section["coverage"])
+    lines.extend(["", "### Diagnostics", ""])
+    lines.extend(f"- {safe(d['code'])} · {safe(d['path'] or 'not available')} · {safe(d['detector'])}"
+                 for d in section["diagnostics"])
+    if not section["diagnostics"]:
+        lines.append("- None reported within supported scope")
+    lines.extend(["", "### Discovery limitations", ""])
+    lines.extend("- " + safe(item) for item in section["limitations"])
+    return lines
+
+
 def write_reports(registry, output, template_source):
     output.mkdir(parents=True, exist_ok=True)
     files = {"code-stack.json": json_text(registry, indent=2) + "\n", "REPORT.md": render_report(registry)}
     receipt = {
-        "receipt_version": 1, "result": "pass", "template_version": VERSION,
+        "receipt_version": 1, "result": "pass", "template_version": VERSION, "package_version": PACKAGE_VERSION,
         "template_commit": template_source, "source_commit": registry["source_commit"],
         "source_repository": registry["source_repository"], "source_ref": registry["source_ref"],
         "tracked_entries": registry["tracked_entries"], "evidence_paths_bound": len(registry["evidence"]),
