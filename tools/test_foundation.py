@@ -1,8 +1,8 @@
 """Ordinary structural checks; not behavioral or adopter qualification."""
-import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,8 +16,14 @@ PROTECTED = {
     "registry.example.json": "bc2f20717097dd94e49d3650358994e2565599b8"
 }
 def blob(path):
-    data = (ROOT / path).read_bytes()
-    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+    # Git's committed bytes are authoritative; Windows checkout may convert LF to CRLF.
+    entry = subprocess.check_output(
+        ["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", path], text=True).strip()
+    meta, name = entry.split("\t", 1)
+    mode, kind, sha = meta.split()
+    if name != path or mode != "100644" or kind != "blob":
+        raise AssertionError(f"Unexpected committed entry: {entry}")
+    return sha
 
 class FoundationTests(unittest.TestCase):
     def test_historical_engine_and_notices(self):
