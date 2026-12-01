@@ -14,3 +14,4 @@
 | [IDEA-000008](records/IDEA-000008.json) | Technology Decision History | captured | not\_planned |
 | [IDEA-000009](records/IDEA-000009.json) | Cross-Repository Technology Analysis | captured | not\_planned |
 | [IDEA-000010](records/IDEA-000010.json) | Historical Archive File-Mode Integrity | captured | not\_planned |
+| [IDEA-000011](records/IDEA-000011.json) | Repository Structure Intelligence | captured | not\_planned |

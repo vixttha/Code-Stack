@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000011",
+  "title": "Repository Structure Intelligence",
+  "summary": "Explore technology-aware discovery, planning, comparison, placement reasoning and evolution of technical source organization for new and existing repositories, with explicit responsibilities, evidence and alternatives.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "human",
+    "source": "Owner-proposed idea inspired by Scale & Sanctum Repository-Structure planning branch; 2026-11-30. Capture only. GitHub issue https://github.com/vixttha/Code-Stack/issues/3."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "understand",
+    "decide",
+    "evolve",
+    "repository-structure",
+    "architecture"
+  ],
+  "benefits": [
+    "Explain where technologies, modules, data, assets, tests and tools belong and why",
+    "Support greenfield and existing projects with technology-aware alternatives",
+    "Improve human and agent navigation and identify possible responsibility overlap or structural drift",
+    "Preserve reasons for owner-approved placement and layout decisions across revisions"
+  ],
+  "risks": [
+    "Premature scaffolding, abstraction or reorganization",
+    "Confusing proposed paths or inferred dependencies with observed architecture",
+    "Duplicating component intelligence or expanding into branch governance and project management",
+    "Applying game-specific conventions to unrelated technologies"
+  ],
+  "related_ideas": [
+    "IDEA-000002",
+    "IDEA-000003",
+    "IDEA-000004",
+    "IDEA-000008"
+  ],
+  "evidence": [
+    {
+      "relation": "derived_from",
+      "claim": "Planning-only inspiration; not implemented capability.",
+      "repository": "vixttha/Scale-an-Sanctum",
+      "commit": "d606ac55fdd2c1b8a4cba1edda1a33a32559dc18",
+      "path": "README.md"
+    },
+    {
+      "relation": "derived_from",
+      "claim": "Path-by-path rationale and proposed structure; not approved Code Stack layout.",
+      "repository": "vixttha/Scale-an-Sanctum",
+      "commit": "d606ac55fdd2c1b8a4cba1edda1a33a32559dc18",
+      "path": "docs/MAIN-LAYOUT.md"
+    },
+    {
+      "relation": "derived_from",
+      "claim": "Alternative layouts with tradeoffs and evolution conditions.",
+      "repository": "vixttha/Scale-an-Sanctum",
+      "commit": "d606ac55fdd2c1b8a4cba1edda1a33a32559dc18",
+      "path": "docs/OPTIONS.md"
+    },
+    {
+      "relation": "derived_from",
+      "claim": "Placement and responsibility reasoning, change and verification boundaries.",
+      "repository": "vixttha/Scale-an-Sanctum",
+      "commit": "d606ac55fdd2c1b8a4cba1edda1a33a32559dc18",
+      "path": "docs/PLACEMENT.md"
+    },
+    {
+      "relation": "context",
+      "claim": "Existing Code Stack technology stewardship and three pillars; idea extends technical organization only if separately approved.",
+      "repository": "vixttha/Code-Stack",
+      "commit": "da61fb92b41f024481b739709757954bdd56ded1",
+      "path": "README.md"
+    }
+  ]
+}
