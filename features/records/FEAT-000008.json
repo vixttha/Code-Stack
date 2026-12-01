@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000008",
+  "title": "Repository Structure Intelligence",
+  "summary": "Advise humans and AI agents on technical repository organization and technology placement, explaining responsibilities, tradeoffs, alternatives and safe evolution for new and existing projects.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000011"
+  ],
+  "acceptance_criteria": [
+    "Distinguish observed technical organization from proposed organization in new and existing projects.",
+    "Explain relevant file and folder placement, responsibilities, benefits, drawbacks and viable alternatives.",
+    "Identify evidence-backed structural constraints and uncertain relationships without inventing dependencies.",
+    "Recommend bounded structural improvements and verification requirements without automatically reorganizing repositories."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [
+    {
+      "kind": "other",
+      "claim": "Owner accepted the distinct feature identity under Option A in product requirements planning; no architecture, implementation, testing or version assignment approved.",
+      "source_sha": "d9edd8773a13109784fce195c983118843705a1b",
+      "source_path": "context/ideas/IDEA-000011.md",
+      "receipt": "https://github.com/vixttha/Code-Stack/issues/4"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}

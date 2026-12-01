@@ -11,3 +11,4 @@
 | [FEAT-000005](records/FEAT-000005.json) | Evidence-Based Recommendations | proposed | not\_planned |
 | [FEAT-000006](records/FEAT-000006.json) | Technology Decision Persistence | proposed | not\_planned |
 | [FEAT-000007](records/FEAT-000007.json) | Technology Evolution | proposed | not\_planned |
+| [FEAT-000008](records/FEAT-000008.json) | Repository Structure Intelligence | proposed | not\_planned |
