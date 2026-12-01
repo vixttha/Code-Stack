@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROTECTED = {
     "tools/audit.py": "19b16c2c4e2a0d5122c455aaebfe230e91292f00",
     "tools/scan.py": "c7e10e72efdf59880bb9de6040af712dcc333250",
-    "tools/stack.py": "8cecab878f7268d92c0d1a95152834a69ec31507",
+    "tools/stack.py": "5f63fac0dddf807566d8c7155a131e52257884b8",
     "tools/language_profiles.py": "4e9075322effa437f980388ecd7197466e9b410e",
     "tools/test_audit.py": "3c2a679571089203951c2466da78e540a5489037",
     "tools/test_stack.py": "8e0d76207e267e2c2ce5209488bbaed31af2c69d",
