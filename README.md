@@ -17,3 +17,5 @@ To retrieve a citation, read the version's source and archive SHA-256 pins, then
 <!-- agent-capability:v1
 {"schema_version":1,"id":"veraphify","branch":"Veraphify","entrypoint":"README.md","scope":"Version archive and exact-source citations","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
 -->
+
+Current status: [post-closure synchronization receipt](SYNCHRONIZATION.md#v0031-completion-synchronization). Frozen original observations and archive pins remain unchanged.
