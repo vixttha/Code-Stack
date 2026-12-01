@@ -1,0 +1,28 @@
+name: Native Worker to Validate v0.0.3.3
+on:
+  push:
+    branches: ['verify/vib-v0033-validate']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '7333fdf198a4274564b614a6177b3b9e3c4c3e5e'
+          persist-credentials: false
+      - name: Native exact candidate transition
+        run: |
+          test "$(git rev-parse HEAD)" = '7333fdf198a4274564b614a6177b3b9e3c4c3e5e'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 7333fdf198a4274564b614a6177b3b9e3c4c3e5e advance --issue 7 --fix 367272326899abd695ae8f75dc29ebc8ec1f5344 --candidate 367272326899abd695ae8f75dc29ebc8ec1f5344 --pr 8 --note 'Exact 14-path candidate and PR preview bound; qualify T01–T12 on both public runners; AC29–31 separate gates; no staging'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 7333fdf198a4274564b614a6177b3b9e3c4c3e5e advance --issue 7 --fix 367272326899abd695ae8f75dc29ebc8ec1f5344 --candidate 367272326899abd695ae8f75dc29ebc8ec1f5344 --pr 8 --note 'Exact 14-path candidate and PR preview bound; qualify T01–T12 on both public runners; AC29–31 separate gates; no staging' --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
