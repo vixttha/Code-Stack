@@ -1,0 +1,31 @@
+name: Validate unchanged Code Stack v0.0.3 baseline
+on:
+  push:
+    branches:
+      - 'verify/v0.0.3-baseline'
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout exact historical baseline candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '802e352157a7e5a25a70f69fca265efbe5dae76d'
+          persist-credentials: false
+      - name: Confirm source revision
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = '802e352157a7e5a25a70f69fca265efbe5dae76d'
+      - name: Run original v0.0.3 regression tests
+        run: python -m unittest discover -s tools -p "test_*.py" -v
+      - name: Confirm unchanged checkout
+        shell: bash
+        run: test -z "$(git status --porcelain)"
