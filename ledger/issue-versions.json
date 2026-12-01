@@ -28,7 +28,7 @@
         "AC-24 \u2014 Actual production state is verified before closure."
       ],
       "issue": 1,
-      "state": "in_progress",
+      "state": "integrated",
       "version": "v0.0.3.1"
     }
   ],
