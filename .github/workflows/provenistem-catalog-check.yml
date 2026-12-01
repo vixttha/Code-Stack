@@ -1,4 +1,4 @@
-name: Diagnose pinned Provenistem catalog indexes
+name: Validate corrected Provenistem catalog
 on:
   push:
     branches:
@@ -10,18 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout exact populated catalog
+      - name: Checkout exact corrected catalog
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 'a7b0c139dda1571211cb90f7d3dc8531d6c8a362'
+          ref: '1c33e520f65be572acf5f26cd6a32dcbc799bf7b'
           persist-credentials: false
       - name: Confirm source revision
-        run: test "$(git rev-parse HEAD)" = 'a7b0c139dda1571211cb90f7d3dc8531d6c8a362'
-      - name: Generate indexes on disposable checkout
-        run: |
-          python3 tools/library.py build
-          git diff -- ideas/INDEX.md features/INDEX.md
-          git status --short
-          python3 -c 'import pathlib,base64; [print(p,base64.b64encode(pathlib.Path(p).read_bytes()).decode()) for p in ("ideas/INDEX.md","features/INDEX.md")]'
+        run: test "$(git rev-parse HEAD)" = '1c33e520f65be572acf5f26cd6a32dcbc799bf7b'
       - name: Native catalog and dossier validation
         run: python3 tools/library.py check --context
+      - name: Confirm read-only validation
+        run: test -z "$(git status --porcelain)"
