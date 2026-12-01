@@ -59,7 +59,7 @@ MANAGERS = {"npm", "pnpm", "yarn", "bun"}
 
 
 def token(label):
-    return re.sub(r"[^a-z0-9.+#-]+", "-", label.lower()).strip("-")
+    return re.sub(r"[^a-z0-9_.+#-]+", "-", label.lower()).strip("-")
 
 
 def safe_path(path):
