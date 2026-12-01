@@ -1,0 +1,34 @@
+name: Advance VIB checkpoint to Validate
+on:
+  push:
+    branches: ['verify/vib-advance-validate-1']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '41c9fc044d620bac9a532e863ce09940910eadf3'
+          persist-credentials: false
+      - name: Confirm exact checkout
+        run: test "$(git rev-parse HEAD)" = '41c9fc044d620bac9a532e863ce09940910eadf3'
+      - name: Preview native handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack --expected-sha 41c9fc044d620bac9a532e863ce09940910eadf3 advance --issue 1 --fix e83eeb42481d7e73c4bf3f5852d14e2ce03d7ced --candidate e83eeb42481d7e73c4bf3f5852d14e2ce03d7ced --pr 2 --note 'Exact 20-path candidate; verify ordinary regression and structural checks'
+      - name: Apply native handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack --expected-sha 41c9fc044d620bac9a532e863ce09940910eadf3 advance --issue 1 --fix e83eeb42481d7e73c4bf3f5852d14e2ce03d7ced --candidate e83eeb42481d7e73c4bf3f5852d14e2ce03d7ced --pr 2 --note 'Exact 20-path candidate; verify ordinary regression and structural checks' --apply
+      - name: Readback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 1
