@@ -8,10 +8,10 @@
     "created_by": "assistant",
     "source": "Code Stack product mapping, 2026-11-30; proposed future direction, no version assignment or owner implementation approval."
   },
-  "lifecycle_status": "captured",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "adopted",
+  "implementation_status": "planned",
   "testing": {
-    "status": "untested"
+    "status": "planned"
   },
   "importance": "unknown",
   "complexity": "unknown",
@@ -36,6 +36,18 @@
       "repository": "vixttha/Code-Stack",
       "commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
       "path": "v0.0.3/tools/scan.py"
+    },
+    {
+      "relation": "context",
+      "claim": "Frozen v0.0.3.2 production source inspected for additive component intelligence planning; not v0.0.3.3 implementation evidence.",
+      "repository": "vixttha/Code-Stack",
+      "commit": "5c42f75de16f16070280847dd01cb5983400732b",
+      "path": "tools/stack.py"
     }
-  ]
+  ],
+  "decision": {
+    "decided_by": "owner",
+    "decided_at": "2026-12-01T16:36:15Z",
+    "reason": "Owner selected Option A and approved and froze CS-CTI-003 Revision 1 including D01–D12, TC01–TC16, WP01–WP17, AC01–AC31, 14-path envelope, 36 inherited native regression obligations and 12 ordinary verification groups. Timestamp is catalog recording time. Planning and catalog synchronization only; no VIB claim, implementation, merge, release or installation upgrade."
+  }
 }
