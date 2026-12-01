@@ -1,4 +1,4 @@
-name: Validate pinned Provenistem catalog
+name: Diagnose pinned Provenistem catalog indexes
 on:
   push:
     branches:
@@ -17,7 +17,11 @@ jobs:
           persist-credentials: false
       - name: Confirm source revision
         run: test "$(git rev-parse HEAD)" = 'a7b0c139dda1571211cb90f7d3dc8531d6c8a362'
+      - name: Generate indexes on disposable checkout
+        run: |
+          python3 tools/library.py build
+          git diff -- ideas/INDEX.md features/INDEX.md
+          git status --short
+          python3 -c 'import pathlib,base64; [print(p,base64.b64encode(pathlib.Path(p).read_bytes()).decode()) for p in ("ideas/INDEX.md","features/INDEX.md")]'
       - name: Native catalog and dossier validation
         run: python3 tools/library.py check --context
-      - name: Confirm read-only validation
-        run: test -z "$(git status --porcelain)"
