@@ -87,13 +87,15 @@ def worker(repo, version, output):
     assert set(result.outcomes) == set(expected), "Missing or extra native outcomes"
     assert git(repo, "rev-parse", "HEAD") == sha and not git(repo, "status", "--porcelain"), "Source checkout changed"
     cases = [{**spec, **result.outcomes[identity]} for identity, spec in sorted(expected.items())]
-    write(Path(output), {"schema_version": 1, "repository": read(PLAN)["repository"], "version": version, "source_commit": sha, "source_tree": git(repo, "rev-parse", "HEAD^{tree}"), "vault_commit": git(ROOT, "rev-parse", "HEAD"), "case_plan_sha256": hashlib.sha256(PLAN.read_bytes()).hexdigest(), "run_id": os.environ["GITHUB_RUN_ID"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "runner_os": os.environ["RUNNER_OS"], "runner_image": os.environ.get("ImageOS"), "python": platform.python_version(), "command": ["python", "-m", "unittest", "discover", "-s", row["test_dir"], "-p", "test_*.py", "-v"], "execution": "unittest discovery with instrumented TextTestResult; no modified product files", "cases": cases, "tests_run": result.testsRun, "successful": result.wasSuccessful() and all(x["outcome"] == "PASS" for x in cases)})
+    write(Path(output), {"schema_version": 1, "repository": read(PLAN)["repository"], "version": version, "source_commit": sha, "source_tree": git(repo, "rev-parse", "HEAD^{tree}"), "vault_commit": git(ROOT, "rev-parse", "HEAD"), "case_plan_sha256": hashlib.sha256(subprocess.check_output(["git", "-C", str(ROOT), "show", "HEAD:project/case-plan.json"])).hexdigest(), "run_id": os.environ["GITHUB_RUN_ID"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "runner_os": os.environ["RUNNER_OS"], "runner_image": os.environ.get("ImageOS"), "python": platform.python_version(), "command": ["python", "-m", "unittest", "discover", "-s", row["test_dir"], "-p", "test_*.py", "-v"], "execution": "unittest discovery with instrumented TextTestResult; no modified product files", "cases": cases, "tests_run": result.testsRun, "successful": result.wasSuccessful() and all(x["outcome"] == "PASS" for x in cases)})
     return 0
 
 def main(output):
     out = Path(output).resolve()
     out.mkdir(parents=True, exist_ok=False)
     plan = read(PLAN)
+    committed = subprocess.check_output(["git", "-C", str(ROOT), "show", "HEAD:project/case-plan.json"])
+    assert PLAN.read_bytes().replace(b"\r\n", b"\n") == committed, "Case plan differs from committed bytes"
     assert plan["repository"] == "vixttha/Code-Stack"
     assert len(plan["versions"]) == 4
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}

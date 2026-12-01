@@ -48,6 +48,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -56,6 +57,13 @@ jobs:
         with:
           pattern: evidence-*
           path: project/receipts/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+      - name: Retain initial failed publication artifacts unchanged
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46566290479'
+          pattern: evidence-*
+          path: project/failed-runs/run-46566290479-attempt-1
       - name: Validate and append exact execution receipts
         shell: bash
         env:
@@ -66,7 +74,7 @@ jobs:
           test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Lydite-Test-Vault | cut -f1)" = "$GITHUB_SHA"
           folder="project/receipts/run-$GITHUB_RUN_ID-attempt-$GITHUB_RUN_ATTEMPT"
           python tools/check_code_stack_receipts.py "$folder"
-          git add -- "$folder"
+          git add -- "$folder" project/failed-runs/run-46566290479-attempt-1
           python - <<'PY'
           import os, subprocess
           folder = f'project/receipts/run-{os.environ["GITHUB_RUN_ID"]}-attempt-{os.environ["GITHUB_RUN_ATTEMPT"]}/'
@@ -74,7 +82,7 @@ jobs:
           assert rows
           for row in rows:
               status, path = row.split("\t", 1)
-              assert status == "A" and path.startswith(folder), row
+              assert status == "A" and (path.startswith(folder) or path.startswith("project/failed-runs/run-46566290479-attempt-1/")), row
           PY
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c commit.gpgsign=false commit -m "Append Code Stack Lydite native test receipts"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)

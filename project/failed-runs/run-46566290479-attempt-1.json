@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "run_id": "46566290479",
+  "run_attempt": 1,
+  "source_commit": "d8d660478df97a36dcc2b06aead77b8ddeaec8fd",
+  "run_conclusion": "failure",
+  "test_jobs": [
+    {
+      "os": "Linux",
+      "job_id": "142365961502",
+      "tests": 65,
+      "passed": 65,
+      "conclusion": "success",
+      "artifact_id": "15448825527",
+      "artifact_zip_sha256": "4fdfd7e45d6baa537df8609e0e55ab96da0086457ff773433dce3b1f2caeb955"
+    },
+    {
+      "os": "Windows",
+      "job_id": "142365960906",
+      "tests": 65,
+      "passed": 65,
+      "conclusion": "success",
+      "artifact_id": "15449145086",
+      "artifact_zip_sha256": "239281986bbe185e6ae2dc53917cdbc1e9b7de049e5605df6c61fd5f140851d2"
+    }
+  ],
+  "publication_job": "142366499072",
+  "failure": "Case-plan SHA-256 mismatch between checked-out bytes on Windows and Ubuntu; publication correctly blocked before any receipt write.",
+  "disposition": "Retain failed run and original artifacts unchanged; retry exact case plan with committed Git blob bytes as digest authority. Prior artifacts are historical, not canonical passing publication receipts."
+}

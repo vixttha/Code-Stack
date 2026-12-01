@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 plan_path = ROOT / "project/case-plan.json"
@@ -38,7 +39,7 @@ for sub, os_name in expected_dirs.items():
         assert data["repository"] == plan["repository"] and data["source_commit"] == row["source_commit"] and data["version"] == version
         assert data["runner_os"] == os_name
         assert data["vault_commit"] == os.environ["GITHUB_SHA"] and data["run_id"] == os.environ["GITHUB_RUN_ID"] and data["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
-        assert data["case_plan_sha256"] == hashlib.sha256(plan_path.read_bytes()).hexdigest()
+        assert data["case_plan_sha256"] == hashlib.sha256(subprocess.check_output(["git", "-C", str(ROOT), "show", "HEAD:project/case-plan.json"])).hexdigest()
         expected = {x["native_id"]: x for x in row["tests"]}
         assert data["tests_run"] == len(expected) == len(data["cases"])
         assert {x["native_id"] for x in data["cases"]} == set(expected)
