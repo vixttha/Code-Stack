@@ -1,0 +1,75 @@
+name: Prepare unsigned incident closure policy without state mutation
+on:
+  push:
+    branches: ['verify/vib-116-closure-policy-1']
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '33175d8ffd74e6f031fb3e6465928d17bf956f80'
+          persist-credentials: false
+      - name: Exact installed package checkout
+        run: test "$(git rev-parse HEAD)" = '33175d8ffd74e6f031fb3e6465928d17bf956f80'
+      - name: Read-only native closure evidence preparation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os
+          from tools import install, session, standard
+          class ReadOnly(install.GitHub):
+              def request(self,method,path,body=None):
+                  if method!='GET':
+                      raise ValueError('Read-only preparation refused mutation')
+                  return super().request(method,path,body)
+          api=ReadOnly(os.environ['GH_TOKEN'])
+          target='vixttha/Code-Stack'
+          installed='33175d8ffd74e6f031fb3e6465928d17bf956f80'
+          source='8d9a6e0e173906ef47429991b7dd0aa10c230678'
+          product='da61fb92b41f024481b739709757954bdd56ded1'
+          state=session.load(api,target,installed)
+          assert state['manifest']['source_sha']==source and state['product_sha']==product
+          assert len(state['handoff']['history'])==1
+          head,pr=standard.incident_state(api,state)
+          assert session.get_issue(api,state,1)['state']=='open'
+          print('LIVE_INSTALLED_STATE_VERIFIED',flush=True)
+          prefix=state['prefix']
+          body=api.request('GET',prefix+'/issues/comments/7298730475')['body']
+          rows=[line for line in body.splitlines() if line.startswith('| AC-')]
+          assert len(rows)==len(standard.INCIDENT_CRITERIA)==24
+          review={'schema_version':1,'repository':target,'repository_id':standard.INCIDENT_ID,'product_branch':'main','source_sha':source,'installed_sha':installed,'pull_request':2,'head_sha':standard.INCIDENT_HEAD,'base_sha':standard.INCIDENT_BASE,'merge_sha':product,'issues':[{'issue':1,'version':'v0.0.3.1','fix_sha':standard.INCIDENT_HEAD,'criteria':[{'text':c,'checks':standard.incident_required_checks(n)} for n,c in enumerate(standard.INCIDENT_CRITERIA,1)]}]}
+          policy={'schema_version':1,'outcome':standard.CODE_STACK_RECOVERY,'head_digest':session.closure_digest(head),'matrix_sha256':session.closure_digest(body),'upgrade_policy_sha256':'6e299fb536cafb02b3fce3288348c00d607ab0a886fbe8e4dd9337c3ec8cd941','review_records':[{'criterion':c,'kind':k,'receipt_row':r} for c,k,r in zip(standard.INCIDENT_CRITERIA,standard.INCIDENT_TYPES,rows)],'premerge':{'run':standard.INCIDENT_PRE,'attempt':1,'preview_sha':standard.INCIDENT_PREVIEW,'jobs':[{'job_id':id,'checkout_sha':standard.INCIDENT_PREVIEW,'log_sha256':d} for id,d in standard.INCIDENT_LOG_DIGESTS.items()]},'review':review}
+          assert 'approval' not in policy
+          print('BEGIN_UNSIGNED_CLOSURE_POLICY',flush=True)
+          print(install.render(policy),end='',flush=True)
+          print('END_UNSIGNED_CLOSURE_POLICY',flush=True)
+          print('UNSIGNED_CLOSURE_POLICY_SHA256='+session.closure_digest(policy),flush=True)
+          # Deliberately verify the evidence primitives only. Full verifier
+          # requires an actual separate owner approval, not a fabricated flag.
+          standard.incident_upgrade_identity(api,state,policy)
+          print('PACKAGE_IDENTITY_VERIFIED',flush=True)
+          standard.incident_matrix(api,prefix,policy)
+          print('TYPED_RECEIPTS_AND_NATIVE_RUNS_VERIFIED',flush=True)
+          standard.incident_premerge(api,prefix,policy)
+          print('ORIGINAL_PREMERGE_RECEIPT_VERIFIED',flush=True)
+          merged,links=standard._verify_integration(api,state,head,pr,review,review_only=True)
+          assert merged==product
+          print('ACTUAL_MERGE_AND_AUTOMATED_MAPPINGS_VERIFIED='+install.render(links).strip(),flush=True)
+          standard.incident_state(api,state,head)
+          standard.incident_upgrade_identity(api,state,policy)
+          assert session.get_issue(api,state,1)['state']=='open'
+          assert session.load(api,target,installed)==state
+          print('READ_ONLY_EVIDENCE_PREFLIGHT_PASSED; UNSIGNED; NO_FINISH_OR_SAVE; NO_ISSUE_CLOSURE',flush=True)
+          PY
+      - name: Unchanged source checkout
+        run: test -z "$(git status --porcelain)"
