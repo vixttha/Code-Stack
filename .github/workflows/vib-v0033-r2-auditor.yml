@@ -1,0 +1,28 @@
+name: Native corrected Validate to Internal Auditor
+on:
+  push:
+    branches: ['verify/vib-v0033-r2-auditor']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '1039f68bd09c8abe3bbd75f99444738128c59077'
+          persist-credentials: false
+      - name: Native exact corrected evidence transition
+        run: |
+          test "$(git rev-parse HEAD)" = '1039f68bd09c8abe3bbd75f99444738128c59077'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 1039f68bd09c8abe3bbd75f99444738128c59077 advance --issue 7 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46710101271/attempts/1 --note 'Corrected exact preview passed all T01-T12 on Ubuntu and Windows; 36 inherited and 15 focused tests per OS; enter same-agent Internal Auditor; no staging'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 1039f68bd09c8abe3bbd75f99444738128c59077 advance --issue 7 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46710101271/attempts/1 --note 'Corrected exact preview passed all T01-T12 on Ubuntu and Windows; 36 inherited and 15 focused tests per OS; enter same-agent Internal Auditor; no staging' --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
