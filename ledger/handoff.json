@@ -8,8 +8,8 @@
     "integration_base_sha": "da61fb92b41f024481b739709757954bdd56ded1",
     "integration_merge_sha": "4533792e2cb56c528f2e7e982b6d36fe4884fc65",
     "issue": 5,
-    "next_action": "Both ordinary public runner jobs passed exact PR preview; T01\u2013T12 relevant checks reviewed; enter same-agent Internal Auditor",
-    "phase": "Internal Auditor",
+    "next_action": "Same-agent Internal Auditor completed G01 ordinary criterion mappings and G02 separate evidence preservation; all 28 automated criteria passed exact PR preview on both OS. G03 remains owner-gated merge, actual-main verification and closure. Await exact owner merge decision.",
+    "phase": "Head",
     "pull_request": 6,
     "version": "v0.0.3.2"
   },
