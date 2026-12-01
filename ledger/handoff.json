@@ -1,5 +1,14 @@
 {
-  "active": null,
+  "active": {
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
+    "issue": 7,
+    "next_action": "Owner-approved CS-CTI-003 r1; 14 paths; AC29\u201331 mandatory separate gates; 56 mappings/82 step references; stop on failure; no stage, merge or release",
+    "phase": "Worker",
+    "pull_request": null,
+    "version": "v0.0.3.3"
+  },
   "history": [
     {
       "decision": "Correct only the inherited relative migration link; failed checks https://github.com/vixttha/Code-Stack/actions/runs/46560288501 and https://github.com/vixttha/Code-Stack/actions/runs/46560297250; preserve history and all protected files",
