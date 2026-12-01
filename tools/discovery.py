@@ -293,7 +293,7 @@ class Discovery:
                 declaration=line[8:].strip()
             elif line.startswith("go "):
                 value=line[3:].strip()
-                self.runtime(path,"go","Go",value,"go",bool(re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?",value)))
+                self.runtime(path,"go","Go",value,"go",version(value,re.compile(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?")))
                 continue
             elif line.startswith("module "):
                 continue
@@ -366,7 +366,7 @@ def discover_technologies(repo, revision, groups, entries, components, ci, tooli
             d.diag("unsupported-manifest-form",path,"manifest")
         if name=="project.godot":
             d.marker(path,"godot","engine","Godot","application_engine")
-        if path.endswith("ProjectSettings/ProjectVersion.txt"):
+        if PurePosixPath(path).parts[-2:] == ("ProjectSettings", "ProjectVersion.txt"):
             root=path[:-len("ProjectSettings/ProjectVersion.txt")]
             other=root+"Packages/manifest.json"
             if other in d.first_party:
@@ -374,7 +374,7 @@ def discover_technologies(repo, revision, groups, entries, components, ci, tooli
                 d.marker(other,"unity","engine","Unity","application_engine")
             else:
                 d.diag("incomplete-engine-marker",path,"unity")
-        elif path.endswith("Packages/manifest.json"):
+        elif PurePosixPath(path).parts[-2:] == ("Packages", "manifest.json"):
             root=path[:-len("Packages/manifest.json")]
             if root+"ProjectSettings/ProjectVersion.txt" not in d.first_party:
                 d.diag("incomplete-engine-marker",path,"unity")
