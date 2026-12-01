@@ -110,6 +110,11 @@ def main(output):
             git(repo, "config", "user.name", "Code Stack Test Vault")
             git(repo, "config", "user.email", "fixture@example.invalid")
             git(repo, "fetch", "-q", "--no-tags", "--depth=1", "https://github.com/vixttha/Code-Stack.git", sha)
+            if version == "v0.0.3.2":
+                baseline = next(v["source_commit"] for v in plan["versions"] if v["version"] == "v0.0.3.1")
+                assert baseline == "da61fb92b41f024481b739709757954bdd56ded1"
+                git(repo, "fetch", "-q", "--no-tags", "--depth=1", "https://github.com/vixttha/Code-Stack.git", baseline)
+                assert git(repo, "rev-parse", baseline + "^{commit}") == baseline
             git(repo, "checkout", "-q", "--detach", sha)
             assert git(repo, "rev-parse", "HEAD") == sha
             report = out / (version + ".json")

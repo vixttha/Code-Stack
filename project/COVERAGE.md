@@ -18,3 +18,7 @@ Open coverage limitations: no claim of exhaustive feature-to-test traceability, 
 ## v0.0.3.2 synchronization
 
 Exact source 5c42f75de16f16070280847dd01cb5983400732b; 36 native methods (22 retained, 14 new), 45 total case identities and 101 version occurrences across five snapshots. Existing historical receipts preserved. [Actual-main run](https://github.com/vixttha/Code-Stack/actions/runs/46586155813/attempts/1) passed 36 per OS; Lydite-specific execution receipts require its separate workflow. No runtime compatibility or release claim.
+
+### Bounded replay adapter correction
+
+[Initial replay run 46688015134](https://github.com/vixttha/Code-Stack/actions/runs/46688015134/attempts/1) exposed two historical-source lookup errors in the v0.0.3.2 compatibility suite: the shallow checkout lacked the exact v0.0.3.1 baseline. Retain original reports/logs under `project/failed-runs/run-46688015134-attempt-1/`. Fetch only the already pinned baseline for v0.0.3.2 before execution, preserving all original test IDs, test definitions, product commits and prior records. No production-code correction or qualification claim from the failed attempt.
