@@ -1,5 +1,5 @@
 {
-  "baseline_version": "v0.0.0",
+  "baseline_version": "v0.0.3",
   "enforcement": "disabled",
   "install_branch": "Version-Issues-Hub",
   "package": "Version-Issues-Hub",
@@ -19,12 +19,12 @@
     "tools/session.py": "05fd008fcd9d690fd017a85b774b342deffd47e0800a271e5c6253224d8ebbd9",
     "tools/standard.py": "43ef5fbe9000a8d10f43f1616b9513e366a79e204da88b75d48821c322833e19"
   },
-  "product_baseline_sha": "9f13471f5446e88219d7350f320f7fae89dc3f5a",
+  "product_baseline_sha": "802e352157a7e5a25a70f69fca265efbe5dae76d",
   "product_branch": "main",
   "schema_version": 1,
   "source_repository": "vixttha/Version-Issues-Hub",
   "source_sha": "c8d14165a832ea21085338a15aa4950b16f850c9",
   "target_repository": "vixttha/Code-Stack",
   "target_repository_id": 1478643543,
-  "target_version": "v0.0.1"
+  "target_version": "v0.0.4"
 }
