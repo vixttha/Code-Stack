@@ -1,13 +1,15 @@
 {
   "active": {
     "candidate_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
-    "evidence": [],
+    "evidence": [
+      "https://github.com/vixttha/Code-Stack/actions/runs/46701356427/attempts/1"
+    ],
     "fix_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
     "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
     "integration_merge_sha": "cce0fecdfbd01ecc4b845455071df2d4d5a3b6ed",
     "issue": 7,
-    "next_action": "Exact 14-path candidate and PR preview bound; qualify T01\u2013T12 on both public runners; AC29\u201331 separate gates; no staging",
-    "phase": "Validate",
+    "next_action": "Both ordinary public runner jobs passed exact PR preview; 36 inherited and 13 focused tests per OS; T01\u2013T12 relevant checks reviewed; enter same-agent Internal Auditor; no stage",
+    "phase": "Internal Auditor",
     "pull_request": 8,
     "version": "v0.0.3.3"
   },
