@@ -1,0 +1,36 @@
+name: Veraphify frozen archive preservation
+on:
+  push:
+    branches: [Veraphify]
+    paths:
+      - 'freeze.json'
+      - 'catalog.json'
+      - 'archives/**'
+      - 'evidence/**'
+      - 'historical/**'
+      - 'manifests/**'
+      - 'tools/verify_frozen_batch.py'
+      - '.github/workflows/verify-frozen-archive.yml'
+permissions:
+  contents: read
+jobs:
+  preservation:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.22.3'
+      - name: Replay frozen archive and implementation lookups
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python tools/verify_frozen_batch.py

@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "kind": "historical_archive_freeze",
+  "repository": "vixttha/Code-Stack",
+  "accepted_archive_commit": "da6300dbe7256286371fb764bf1e756c170da41a",
+  "source_commit": "0a3b464642eac3ace34dbfc786b705e8636323a8",
+  "run_id": "46564834036",
+  "run_attempt": "1",
+  "owner_scope": "Accept and freeze Veraphify; future version synchronization; no product acceptance or release",
+  "frozen_files": [
+    {
+      "path": "history/workflows/veraphify-archive.yml",
+      "blob": "8e614c191c077b9158395a4619982f08b14fa1e9",
+      "mode": "100644"
+    },
+    {
+      "path": "ENGINEERING-LAWS.md",
+      "blob": "8f1956821ee179334c20e3f4a3d49dae2f5cbaf2",
+      "mode": "100644"
+    },
+    {
+      "path": "LICENSE",
+      "blob": "1466aeaa07d9f7fd502ca697353b5feace5f4e5a",
+      "mode": "100644"
+    },
+    {
+      "path": "archive-pins.json",
+      "blob": "b3145de6c0469d755a9f7cc64a95da6ac3b4bb0c",
+      "mode": "100644"
+    },
+    {
+      "path": "archives/.gitkeep",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "mode": "100644"
+    },
+    {
+      "path": "archives/3ba1a5b6495ba527a1adacbfa5b9f5319fb03488533068cc0fb39537b49c5e99.json",
+      "blob": "396977c294aa460e91c8d97d094885443a1277ab",
+      "mode": "100644"
+    },
+    {
+      "path": "archives/4482298307d4c24cbe1a27a2f9e50994e34265260fb44140d35f2497cc9b5b0c.json",
+      "blob": "c0b1c7e0ce8bc512ffbf8e798f98b7b5949ab08e",
+      "mode": "100644"
+    },
+    {
+      "path": "archives/961f627f61bd7d2fce4ab2a6582765f558e0d9920e4640a26624be0ce1d01c14.json",
+      "blob": "f6dc72e709ae5f700d07f03b9a178842bdeca967",
+      "mode": "100644"
+    },
+    {
+      "path": "archives/e930a6a911bd1036e1fc26cc2498f0259ed135770e7f68a2c1fcfa10532de2fd.json",
+      "blob": "c8a232ec7a9168b06ce6b2871c627041823f32e0",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.1/graph.json",
+      "blob": "d4d658c78b81788d8ef39dc61232d223cdf59d2d",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.1/receipt.json",
+      "blob": "92534df5e070eff657700f9e3f64bca7932877ee",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.1/verification.json",
+      "blob": "0b14f854fb387e4bbfe997b70f5af80250d95b7b",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.2/graph.json",
+      "blob": "98b398ee892fcc8bbb2208a55d7bf127c8598b4e",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.2/receipt.json",
+      "blob": "621817084e55323d93dc4743b422180c32023e7f",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.2/verification.json",
+      "blob": "8d053c4373b110284b2249c64fe6ba8c897aa74a",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.3.1/graph.json",
+      "blob": "e4b434bf61f1b2441409ddfd85efd13eea45f967",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.3.1/receipt.json",
+      "blob": "b63c5f9c84da6915a5aa27c7e70e9f83eddce691",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.3.1/verification.json",
+      "blob": "ccb4a15b28f4c6c78b8bac51390cc79877c8a562",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.3/graph.json",
+      "blob": "c8e53dd08bafd4db48b774b5582c860283147235",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.3/receipt.json",
+      "blob": "618f5807d6b7e5a0d8dbbb8a91624453fac328d1",
+      "mode": "100644"
+    },
+    {
+      "path": "evidence/v0.0.3/verification.json",
+      "blob": "84f892661160a149183ee58f7ac4c9ed96066657",
+      "mode": "100644"
+    },
+    {
+      "path": "historical/v0.0.1/graph.json",
+      "blob": "1ebb17e7e52da557e67747fe0221d35ada6ca4c0",
+      "mode": "100644"
+    },
+    {
+      "path": "historical/v0.0.1/receipt.json",
+      "blob": "3a56be077afd2548a66d518ed400e1ab666366eb",
+      "mode": "100644"
+    },
+    {
+      "path": "historical/v0.0.2/graph.json",
+      "blob": "e6e912f4668c078c80058c78ab41422b65e6456d",
+      "mode": "100644"
+    },
+    {
+      "path": "historical/v0.0.2/receipt.json",
+      "blob": "8801dec770e744ad77cfc0c20eba0a4bfd9e41c1",
+      "mode": "100644"
+    },
+    {
+      "path": "historical/v0.0.3/graph.json",
+      "blob": "ac05af8c673676a05dad97247eea25dc9925fb99",
+      "mode": "100644"
+    },
+    {
+      "path": "historical/v0.0.3/receipt.json",
+      "blob": "51aca0615e9639676c3db0fa3645ffce6e119e71",
+      "mode": "100644"
+    },
+    {
+      "path": "installation.json",
+      "blob": "e6d4b90a30405492579a234ef1fd77c05fa59582",
+      "mode": "100644"
+    },
+    {
+      "path": "manifests/v0.0.1.json",
+      "blob": "c5f859f68b74373e72a62e354076c7bb3c20ce22",
+      "mode": "100644"
+    },
+    {
+      "path": "manifests/v0.0.2.json",
+      "blob": "b8008b0736c1c9151df1693f2c5c9d02837280d0",
+      "mode": "100644"
+    },
+    {
+      "path": "manifests/v0.0.3.1.json",
+      "blob": "3068331b4f6213bfb09a11026bd1fa089ef7317a",
+      "mode": "100644"
+    },
+    {
+      "path": "manifests/v0.0.3.json",
+      "blob": "508ba1532c98e7d1baf065f1abbabc25606ef9b5",
+      "mode": "100644"
+    },
+    {
+      "path": "test-vault/LICENSE",
+      "blob": "30e65839065c0ea88ca00a2de47d65de4313e154",
+      "mode": "100644"
+    },
+    {
+      "path": "test-vault/handoff-profile.json",
+      "blob": "d5bf5921531cf4e4558adeb9dead1626ce8f77dc",
+      "mode": "100644"
+    },
+    {
+      "path": "test-vault/javascript/inspect-evidence.mjs",
+      "blob": "951935535ea8566ac266afb9e954945e494211e9",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/build_version_archives.py",
+      "blob": "6e7c602d5f0d176e69fab74be9d0311fd1be3ebc",
+      "mode": "100644"
+    },
+    {
+      "path": "veraphifiy.mjs",
+      "blob": "49199c8992a2aaa49d58bff789729269da734421",
+      "mode": "100644"
+    }
+  ],
+  "versions": [
+    {
+      "archive_path": "archives/3ba1a5b6495ba527a1adacbfa5b9f5319fb03488533068cc0fb39537b49c5e99.json",
+      "archive_sha256": "f9b792d707a1a02299f1694082a6bba9ef549326c5eb64f4ba78a3f882875c71",
+      "edges": 34,
+      "features": 3,
+      "graph_sha256": "a943ebda90217da4f9f255558759803648fb0fea157de2b7494d793319848e21",
+      "implementation_lookups": 3,
+      "nodes": 23,
+      "source_commit": "1d9c7142599193c43f70769e0f8388761c7d1bd5",
+      "status": "historical archive",
+      "version": "v0.0.1"
+    },
+    {
+      "archive_path": "archives/4482298307d4c24cbe1a27a2f9e50994e34265260fb44140d35f2497cc9b5b0c.json",
+      "archive_sha256": "71732f6456f7dec76e7cc6adfe375abd726f79e99a4963d889dadf8735252383",
+      "edges": 59,
+      "features": 6,
+      "graph_sha256": "d4a866e98537c3c0922967d94cc691c8a7f66d74539a9075ac77b2118bb026ca",
+      "implementation_lookups": 6,
+      "nodes": 36,
+      "source_commit": "0d291a47f5ab8f6ea3f9b64aecc82aa3617be052",
+      "status": "historical archive",
+      "version": "v0.0.2"
+    },
+    {
+      "archive_path": "archives/e930a6a911bd1036e1fc26cc2498f0259ed135770e7f68a2c1fcfa10532de2fd.json",
+      "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+      "edges": 110,
+      "features": 12,
+      "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+      "implementation_lookups": 12,
+      "nodes": 63,
+      "source_commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "status": "historical archive",
+      "version": "v0.0.3"
+    },
+    {
+      "archive_path": "archives/961f627f61bd7d2fce4ab2a6582765f558e0d9920e4640a26624be0ce1d01c14.json",
+      "archive_sha256": "7e14699ddd07bec8921771277bbd0cc7cc4c4633cc592f5e72f73286de612244",
+      "edges": 148,
+      "features": 16,
+      "graph_sha256": "9dd87e54609c35412e4aecbd5119055a2d141ae2083f9e73a1babf595e9800a1",
+      "implementation_lookups": 12,
+      "nodes": 89,
+      "source_commit": "da61fb92b41f024481b739709757954bdd56ded1",
+      "status": "integrated snapshot; VIB acceptance pending at observation",
+      "version": "v0.0.3.1"
+    }
+  ],
+  "failed_run": "46564644390",
+  "replay": "Separate read-only workflow verifies these files and native archive/lookup evidence; see GitHub Actions at freeze commit."
+}

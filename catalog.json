@@ -12,7 +12,12 @@
       "manifest": "manifests/v0.0.1.json",
       "features": 3,
       "source_files": 9,
-      "archive_status": "pending_native_build"
+      "archive_status": "native_verified_published",
+      "archive_path": "archives/3ba1a5b6495ba527a1adacbfa5b9f5319fb03488533068cc0fb39537b49c5e99.json",
+      "archive_sha256": "f9b792d707a1a02299f1694082a6bba9ef549326c5eb64f4ba78a3f882875c71",
+      "graph_sha256": "a943ebda90217da4f9f255558759803648fb0fea157de2b7494d793319848e21",
+      "verification_receipt": "evidence/v0.0.1/verification.json",
+      "implementation_lookups": 3
     },
     {
       "version": "v0.0.2",
@@ -22,7 +27,12 @@
       "manifest": "manifests/v0.0.2.json",
       "features": 6,
       "source_files": 11,
-      "archive_status": "pending_native_build"
+      "archive_status": "native_verified_published",
+      "archive_path": "archives/4482298307d4c24cbe1a27a2f9e50994e34265260fb44140d35f2497cc9b5b0c.json",
+      "archive_sha256": "71732f6456f7dec76e7cc6adfe375abd726f79e99a4963d889dadf8735252383",
+      "graph_sha256": "d4a866e98537c3c0922967d94cc691c8a7f66d74539a9075ac77b2118bb026ca",
+      "verification_receipt": "evidence/v0.0.2/verification.json",
+      "implementation_lookups": 6
     },
     {
       "version": "v0.0.3",
@@ -32,7 +42,12 @@
       "manifest": "manifests/v0.0.3.json",
       "features": 12,
       "source_files": 16,
-      "archive_status": "pending_native_build"
+      "archive_status": "native_verified_published",
+      "archive_path": "archives/e930a6a911bd1036e1fc26cc2498f0259ed135770e7f68a2c1fcfa10532de2fd.json",
+      "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+      "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+      "verification_receipt": "evidence/v0.0.3/verification.json",
+      "implementation_lookups": 12
     },
     {
       "version": "v0.0.3.1",
@@ -42,7 +57,12 @@
       "manifest": "manifests/v0.0.3.1.json",
       "features": 16,
       "source_files": 27,
-      "archive_status": "pending_native_build"
+      "archive_status": "native_verified_published",
+      "archive_path": "archives/961f627f61bd7d2fce4ab2a6582765f558e0d9920e4640a26624be0ce1d01c14.json",
+      "archive_sha256": "7e14699ddd07bec8921771277bbd0cc7cc4c4633cc592f5e72f73286de612244",
+      "graph_sha256": "9dd87e54609c35412e4aecbd5119055a2d141ae2083f9e73a1babf595e9800a1",
+      "verification_receipt": "evidence/v0.0.3.1/verification.json",
+      "implementation_lookups": 12
     }
   ],
   "historical_originals": [
@@ -71,5 +91,12 @@
       "sha": "51aca0615e9639676c3db0fa3645ffce6e119e71"
     }
   ],
-  "scope": "Curated feature evidence and complete source inventory at each pin. Test references are not execution results. changed_in points to versioned evidence locations, not a claim of an independently verified commit diff. Foundation contracts are document/structural evidence only."
+  "scope": "Curated feature evidence and complete source inventory at each pin. Test references are not execution results. changed_in points to versioned evidence locations, not a claim of an independently verified commit diff. Foundation contracts are document/structural evidence only.",
+  "archive_publication": {
+    "commit": "da6300dbe7256286371fb764bf1e756c170da41a",
+    "run_id": "46564834036",
+    "run_attempt": 1,
+    "failed_run_preserved": "46564644390",
+    "disposition": "owner-authorized freeze; successful native build and append-only publication read back"
+  }
 }
