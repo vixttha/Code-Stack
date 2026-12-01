@@ -1,16 +1,12 @@
 {
   "active": {
-    "candidate_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
-    "evidence": [
-      "https://github.com/vixttha/Code-Stack/actions/runs/46701356427/attempts/1"
-    ],
-    "fix_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
-    "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
-    "integration_merge_sha": "cce0fecdfbd01ecc4b845455071df2d4d5a3b6ed",
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
     "issue": 7,
-    "next_action": "Both ordinary public runner jobs passed exact PR preview; 36 inherited and 13 focused tests per OS; T01\u2013T12 relevant checks reviewed; enter same-agent Internal Auditor; no stage",
-    "phase": "Internal Auditor",
-    "pull_request": 8,
+    "next_action": "Owner-approved IA-003-001 and IA-003-002 only; archive original candidate and evidence; failed audit https://github.com/vixttha/Code-Stack/actions/runs/46704216792/attempts/1; preserve frozen criteria and all tests; no stage or merge",
+    "phase": "Worker",
+    "pull_request": null,
     "version": "v0.0.3.3"
   },
   "history": [
@@ -70,6 +66,25 @@
         "version": "v0.0.3.2"
       },
       "merged_sha": "5c42f75de16f16070280847dd01cb5983400732b"
+    },
+    {
+      "decision": "Owner-approved IA-003-001 and IA-003-002 only; archive original candidate and evidence; failed audit https://github.com/vixttha/Code-Stack/actions/runs/46704216792/attempts/1; preserve frozen criteria and all tests; no stage or merge",
+      "disposition": "rework",
+      "handoff": {
+        "candidate_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
+        "evidence": [
+          "https://github.com/vixttha/Code-Stack/actions/runs/46701356427/attempts/1"
+        ],
+        "fix_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
+        "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
+        "integration_merge_sha": "cce0fecdfbd01ecc4b845455071df2d4d5a3b6ed",
+        "issue": 7,
+        "next_action": "Both ordinary public runner jobs passed exact PR preview; 36 inherited and 13 focused tests per OS; T01\u2013T12 relevant checks reviewed; enter same-agent Internal Auditor; no stage",
+        "phase": "Internal Auditor",
+        "pull_request": 8,
+        "version": "v0.0.3.3"
+      },
+      "merged_sha": null
     }
   ],
   "schema_version": 1
