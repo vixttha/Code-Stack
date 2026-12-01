@@ -1,0 +1,39 @@
+name: Verify reconciled VIB baseline
+on:
+  push:
+    branches:
+      - 'verify/vib-baseline-179a067f'
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '179a067f9dc2906e0f735d3dcf20b42f26c87276'
+          persist-credentials: false
+      - name: Verify exact installed revision
+        run: test "$(git rev-parse HEAD)" = '179a067f9dc2906e0f735d3dcf20b42f26c87276'
+      - name: Native read-only VIB inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack --expected-sha 179a067f9dc2906e0f735d3dcf20b42f26c87276 inspect
+      - name: Verify manifest and idle state
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path('vib-install.json').read_text())
+          assert m['baseline_version']=='v0.0.3' and m['target_version']=='v0.0.4'
+          assert m['product_baseline_sha']=='802e352157a7e5a25a70f69fca265efbe5dae76d'
+          assert not json.loads(Path('ledger/issue-versions.json').read_text())['issues']
+          assert json.loads(Path('ledger/handoff.json').read_text())['active'] is None
+          PY
+          test -z "$(git status --porcelain)"
