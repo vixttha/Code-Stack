@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "367272326899abd695ae8f75dc29ebc8ec1f5344",
+    "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
+    "integration_merge_sha": "cce0fecdfbd01ecc4b845455071df2d4d5a3b6ed",
     "issue": 7,
-    "next_action": "Owner-approved CS-CTI-003 r1; 14 paths; AC29\u201331 mandatory separate gates; 56 mappings/82 step references; stop on failure; no stage, merge or release",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Exact 14-path candidate and PR preview bound; qualify T01\u2013T12 on both public runners; AC29\u201331 separate gates; no staging",
+    "phase": "Validate",
+    "pull_request": 8,
     "version": "v0.0.3.3"
   },
   "history": [
