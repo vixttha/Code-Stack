@@ -1,0 +1,61 @@
+name: Record validation and same-agent audit handoff
+on:
+  push:
+    branches: ['verify/vib-validate-audit-head-1']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'e87de0d0f0c4e0d796a6a1d9556db254530294fc'
+          persist-credentials: false
+      - name: Exact checkout
+        run: test "$(git rev-parse HEAD)" = 'e87de0d0f0c4e0d796a6a1d9556db254530294fc'
+      - name: Preview evidence transition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack --expected-sha e87de0d0f0c4e0d796a6a1d9556db254530294fc advance --issue 1 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46560590856/attempts/1 --note 'Validated exact PR preview on Ubuntu and Windows, 22 tests each; candidate-head run 46560583693 also passed; review actual evidence, scope and remaining installation/license approval limitations'
+      - name: Record validated PR evidence
+        id: validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha e87de0d0f0c4e0d796a6a1d9556db254530294fc advance --issue 1 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46560590856/attempts/1 --note 'Validated exact PR preview on Ubuntu and Windows, 22 tests each; candidate-head run 46560583693 also passed; review actual evidence, scope and remaining installation/license approval limitations' --apply > "$RUNNER_TEMP/validate.json"
+          cat "$RUNNER_TEMP/validate.json"
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          data=json.loads((Path(os.environ['RUNNER_TEMP'])/'validate.json').read_text())
+          assert data['status']=='saved'
+          sha=data['installed_sha']
+          assert re.fullmatch(r'[0-9a-f]{40}',sha)
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
+              print(f'sha={sha}',file=out)
+          PY
+      - name: Inspect Internal Auditor phase
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.validate.outputs.sha }}
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha "$STATE" inspect --issue 1 > "$RUNNER_TEMP/audit.json"
+          cat "$RUNNER_TEMP/audit.json"
+          python -c 'import json,os,pathlib; x=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"audit.json").read_text()); assert x["active"]["phase"]=="Internal Auditor" and x["active"]["candidate_sha"]=="86cafad017cf54ef8ef8bf7b4da3b94d62928269"'
+      - name: Same-agent audit return to Head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.validate.outputs.sha }}
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha "$STATE" advance --issue 1 --note 'Same-agent audit: exact 20-path envelope and seven protected blobs verified, historical and Provenistem refs unchanged; actual PR checkout and all required jobs passed. Foundation contracts only; no live adopter or advanced qualification. Supplemental license permission requires approval. Await exact owner integration decision.' --apply
+      - name: Readback Head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 1
