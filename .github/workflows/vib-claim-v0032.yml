@@ -1,0 +1,31 @@
+name: Native owner-approved VIB claim v0.0.3.2
+on:
+  push:
+    branches: ['verify/vib-claim-v0032']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'cf1dccb044043c9c13ca65fded6daa88713fb1f1'
+          persist-credentials: false
+      - name: Exact installed state
+        run: test "$(git rev-parse HEAD)" = 'cf1dccb044043c9c13ca65fded6daa88713fb1f1'
+      - name: Native claim preview
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha cf1dccb044043c9c13ca65fded6daa88713fb1f1 claim 5 --acceptance 'AC-01 — Existing language and format inventory remains available.' --acceptance 'AC-02 — Eleven canonical categories are defined.' --acceptance 'AC-03 — Supported findings receive deterministic technology identities.' --acceptance 'AC-04 — Identical names from unrelated ecosystems remain distinct.' --acceptance 'AC-05 — Repeated findings preserve their component associations.' --acceptance 'AC-06 — Python direct dependency declarations are extracted correctly.' --acceptance 'AC-07 — JavaScript production, development, optional and peer declarations remain distinct.' --acceptance 'AC-08 — Supported Rust dependency tables are inspected.' --acceptance 'AC-09 — Supported Go module requirements are inspected.' --acceptance 'AC-10 — Declared version constraints are not represented as installed versions.' --acceptance 'AC-11 — Unsupported dependency forms produce explicit limitations.' --acceptance 'AC-12 — Every positive finding references a committed source path and blob.' --acceptance 'AC-13 — Observed, declared and inferred evidence remain distinct.' --acceptance 'AC-14 — Missing evidence produces unknowns rather than invented findings.' --acceptance 'AC-15 — Conflicting observations are retained.' --acceptance 'AC-16 — Generated, vendored and nonregular entries do not become first-party findings.' --acceptance 'AC-17 — Malformed and oversized manifests are handled safely.' --acceptance 'AC-18 — No target code, dependency installation or network resolution occurs during mechanical discovery.' --acceptance 'AC-19 — New output fields do not emit raw credentials or arbitrary manifest contents.' --acceptance 'AC-20 — Existing schema 3 registries remain valid previous-review inputs.' --acceptance 'AC-21 — Existing recommendations retain their established semantics.' --acceptance 'AC-22 — Previously approved technology decisions remain preserved.' --acceptance 'AC-23 — Discovery results are deterministic for identical pinned inputs.' --acceptance 'AC-24 — JSON and Markdown representations agree.' --acceptance 'AC-25 — Receipts bind the updated output bytes and exact source revision.' --acceptance 'AC-26 — Existing regression tests pass.' --acceptance 'AC-27 — New positive and negative discovery tests pass on Ubuntu and Windows.' --acceptance 'AC-28 — The approved file envelope and protected file identities are verified.' --note 'Owner-approved CS-ATD-002 r1; exact 13 paths; AC29–31 separate mandatory gates; no merge or release' --owner-approved
+      - name: Apply approved claim
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha cf1dccb044043c9c13ca65fded6daa88713fb1f1 claim 5 --acceptance 'AC-01 — Existing language and format inventory remains available.' --acceptance 'AC-02 — Eleven canonical categories are defined.' --acceptance 'AC-03 — Supported findings receive deterministic technology identities.' --acceptance 'AC-04 — Identical names from unrelated ecosystems remain distinct.' --acceptance 'AC-05 — Repeated findings preserve their component associations.' --acceptance 'AC-06 — Python direct dependency declarations are extracted correctly.' --acceptance 'AC-07 — JavaScript production, development, optional and peer declarations remain distinct.' --acceptance 'AC-08 — Supported Rust dependency tables are inspected.' --acceptance 'AC-09 — Supported Go module requirements are inspected.' --acceptance 'AC-10 — Declared version constraints are not represented as installed versions.' --acceptance 'AC-11 — Unsupported dependency forms produce explicit limitations.' --acceptance 'AC-12 — Every positive finding references a committed source path and blob.' --acceptance 'AC-13 — Observed, declared and inferred evidence remain distinct.' --acceptance 'AC-14 — Missing evidence produces unknowns rather than invented findings.' --acceptance 'AC-15 — Conflicting observations are retained.' --acceptance 'AC-16 — Generated, vendored and nonregular entries do not become first-party findings.' --acceptance 'AC-17 — Malformed and oversized manifests are handled safely.' --acceptance 'AC-18 — No target code, dependency installation or network resolution occurs during mechanical discovery.' --acceptance 'AC-19 — New output fields do not emit raw credentials or arbitrary manifest contents.' --acceptance 'AC-20 — Existing schema 3 registries remain valid previous-review inputs.' --acceptance 'AC-21 — Existing recommendations retain their established semantics.' --acceptance 'AC-22 — Previously approved technology decisions remain preserved.' --acceptance 'AC-23 — Discovery results are deterministic for identical pinned inputs.' --acceptance 'AC-24 — JSON and Markdown representations agree.' --acceptance 'AC-25 — Receipts bind the updated output bytes and exact source revision.' --acceptance 'AC-26 — Existing regression tests pass.' --acceptance 'AC-27 — New positive and negative discovery tests pass on Ubuntu and Windows.' --acceptance 'AC-28 — The approved file envelope and protected file identities are verified.' --note 'Owner-approved CS-ATD-002 r1; exact 13 paths; AC29–31 separate mandatory gates; no merge or release' --owner-approved --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 5
