@@ -1,0 +1,32 @@
+name: Inspect merged Code Stack checkpoint without mutations
+on:
+  push:
+    branches: ['verify/vib-postmerge-1']
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '35fbde94148d445d218bb7d10ba915501bef1fd0'
+          persist-credentials: false
+      - name: Exact VIB checkout
+        run: test "$(git rev-parse HEAD)" = '35fbde94148d445d218bb7d10ba915501bef1fd0'
+      - name: Native merged checkpoint inspection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack --expected-sha 35fbde94148d445d218bb7d10ba915501bef1fd0 inspect --issue 1
+      - name: Native read-only recovery advisory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m tools.session --target vixttha/Code-Stack --expected-sha 35fbde94148d445d218bb7d10ba915501bef1fd0 inspect --issue 1 --recovery-plan
+      - name: Unchanged checkout
+        run: test -z "$(git status --porcelain)"
