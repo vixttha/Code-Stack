@@ -19,13 +19,13 @@ jobs:
           node-version: '24.22.3'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 'fe63590e2de08f959c8e139fc0fff69619be74e6'
+          ref: 'd9edd8773a13109784fce195c983118843705a1b'
           path: provenance
           persist-credentials: false
       - name: Validate exact Provenistem catalog
         working-directory: provenance
         run: |
-          test "$(git rev-parse HEAD)" = 'fe63590e2de08f959c8e139fc0fff69619be74e6'
+          test "$(git rev-parse HEAD)" = 'd9edd8773a13109784fce195c983118843705a1b'
           python tools/library.py check --context
           test -z "$(git status --porcelain)"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
