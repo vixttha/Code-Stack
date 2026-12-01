@@ -1,0 +1,188 @@
+{
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "0d291a47f5ab8f6ea3f9b64aecc82aa3617be052",
+  "title": "Code Stack v0.0.2 feature evidence",
+  "source_files": [
+    "v0.0.2/AUDIT.md",
+    "v0.0.2/LICENSE",
+    "v0.0.2/MIGRATION.md",
+    "v0.0.2/PROPOSAL.md",
+    "v0.0.2/README.md",
+    "v0.0.2/STACK.md",
+    "v0.0.2/STACK_MEMORY.md",
+    "v0.0.2/registry.example.json",
+    "v0.0.2/tools/audit.py",
+    "v0.0.2/tools/test_audit.py",
+    "v0.0.2/workflow.example.yml"
+  ],
+  "features": [
+    {
+      "id": "language-inventory",
+      "label": "Pinned source language and format inventory",
+      "documented_in": [
+        {
+          "path": "v0.0.2/README.md",
+          "anchor": "# Code Stack v0.0.2"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.2/tools/test_audit.py",
+          "anchor": "def test_inventory_reports_languages_formats_and_review_boundaries(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides):"
+        }
+      ]
+    },
+    {
+      "id": "registry-validation",
+      "label": "Registry and evidence validation",
+      "documented_in": [
+        {
+          "path": "v0.0.2/README.md",
+          "anchor": "# Code Stack v0.0.2"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped, sources):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.2/tools/test_audit.py",
+          "anchor": "def test_requires_detected_languages_and_declared_formats(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped, sources):"
+        }
+      ]
+    },
+    {
+      "id": "revision-bound-audit",
+      "label": "Revision-bound audit and checkout validation",
+      "documented_in": [
+        {
+          "path": "v0.0.2/README.md",
+          "anchor": "# Code Stack v0.0.2"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def run(repo, config, live_ref=None, release_ref=None):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.2/tools/test_audit.py",
+          "anchor": "def test_wrong_checkout_and_source_fragments_are_rejected(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def run(repo, config, live_ref=None, release_ref=None):"
+        }
+      ]
+    },
+    {
+      "id": "evidence-provenance",
+      "label": "Repository-file evidence provenance",
+      "documented_in": [
+        {
+          "path": "v0.0.2/README.md",
+          "anchor": "# Code Stack v0.0.2"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def validate_config(config):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.2/tools/test_audit.py",
+          "anchor": "def test_repo_evidence_sha_must_match_pin(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def validate_config(config):"
+        }
+      ]
+    },
+    {
+      "id": "freshness",
+      "label": "Source freshness and drift classification",
+      "documented_in": [
+        {
+          "path": "v0.0.2/README.md",
+          "anchor": "# Code Stack v0.0.2"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def freshness(repo, revision, ref, docs_paths):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.2/tools/test_audit.py",
+          "anchor": "def test_freshness_docs_only_stack_changes_and_release(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def freshness(repo, revision, ref, docs_paths):"
+        }
+      ]
+    },
+    {
+      "id": "classification",
+      "label": "Generated, vendored and ambiguous file classification",
+      "documented_in": [
+        {
+          "path": "v0.0.2/README.md",
+          "anchor": "# Code Stack v0.0.2"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def classify(repo, path, entry, override):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.2/tools/test_audit.py",
+          "anchor": "def test_inventory_reports_languages_formats_and_review_boundaries(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.2/tools/audit.py",
+          "anchor": "def classify(repo, path, entry, override):"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "repository": "vixttha/Code-Stack",
+  "veraphify_version": "v0.0.9",
+  "producer_commit": "6af3c2025be3f51e02dca4e4502088c526aae6d1",
+  "versions": [
+    {
+      "version": "v0.0.1",
+      "source_commit": "1d9c7142599193c43f70769e0f8388761c7d1bd5",
+      "source_ref": "v0.0.1",
+      "status": "historical archive",
+      "manifest": "manifests/v0.0.1.json",
+      "features": 3,
+      "source_files": 9,
+      "archive_status": "pending_native_build"
+    },
+    {
+      "version": "v0.0.2",
+      "source_commit": "0d291a47f5ab8f6ea3f9b64aecc82aa3617be052",
+      "source_ref": "v0.0.2",
+      "status": "historical archive",
+      "manifest": "manifests/v0.0.2.json",
+      "features": 6,
+      "source_files": 11,
+      "archive_status": "pending_native_build"
+    },
+    {
+      "version": "v0.0.3",
+      "source_commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "source_ref": "v0.0.3",
+      "status": "historical archive",
+      "manifest": "manifests/v0.0.3.json",
+      "features": 12,
+      "source_files": 16,
+      "archive_status": "pending_native_build"
+    },
+    {
+      "version": "v0.0.3.1",
+      "source_commit": "da61fb92b41f024481b739709757954bdd56ded1",
+      "source_ref": "main",
+      "status": "integrated snapshot; VIB acceptance pending at observation",
+      "manifest": "manifests/v0.0.3.1.json",
+      "features": 16,
+      "source_files": 27,
+      "archive_status": "pending_native_build"
+    }
+  ],
+  "historical_originals": [
+    {
+      "path": "historical/v0.0.1/graph.json",
+      "sha": "1ebb17e7e52da557e67747fe0221d35ada6ca4c0"
+    },
+    {
+      "path": "historical/v0.0.1/receipt.json",
+      "sha": "3a56be077afd2548a66d518ed400e1ab666366eb"
+    },
+    {
+      "path": "historical/v0.0.2/graph.json",
+      "sha": "e6e912f4668c078c80058c78ab41422b65e6456d"
+    },
+    {
+      "path": "historical/v0.0.2/receipt.json",
+      "sha": "8801dec770e744ad77cfc0c20eba0a4bfd9e41c1"
+    },
+    {
+      "path": "historical/v0.0.3/graph.json",
+      "sha": "ac05af8c673676a05dad97247eea25dc9925fb99"
+    },
+    {
+      "path": "historical/v0.0.3/receipt.json",
+      "sha": "51aca0615e9639676c3db0fa3645ffce6e119e71"
+    }
+  ],
+  "scope": "Curated feature evidence and complete source inventory at each pin. Test references are not execution results. changed_in points to versioned evidence locations, not a claim of an independently verified commit diff. Foundation contracts are document/structural evidence only."
+}

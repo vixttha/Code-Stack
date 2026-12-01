@@ -1,0 +1,65 @@
+name: Veraphify Code Stack version archive
+on:
+  push:
+    branches: [Veraphify]
+    paths:
+      - '.github/workflows/veraphify-archive.yml'
+      - 'tools/build_version_archives.py'
+      - 'manifests/**'
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/Veraphify'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.22.3'
+      - name: Build and verify all pinned versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          export PYTHONDONTWRITEBYTECODE=1
+          python tools/build_version_archives.py
+      - name: Preserve verified evidence artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: veraphify-versions-${{ github.run_attempt }}
+          path: |
+            archives/*.json
+            evidence/**
+            archive-pins.json
+          if-no-files-found: error
+      - name: Append verified archives on Veraphify only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/Veraphify
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Veraphify | cut -f1)" = "$GITHUB_SHA"
+          git add -- archives evidence archive-pins.json
+          python - <<'PY'
+          import subprocess
+          paths = subprocess.check_output(["git", "diff", "--cached", "--name-status"], text=True).splitlines()
+          assert paths
+          for row in paths:
+              status, path = row.split("\t", 1)
+              assert status == "A" and (path == "archive-pins.json" or path.startswith(("archives/", "evidence/"))), row
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c commit.gpgsign=false commit -m 'Archive and verify four Code Stack version snapshots'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/Veraphify

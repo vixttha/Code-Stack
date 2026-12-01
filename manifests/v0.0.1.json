@@ -1,0 +1,102 @@
+{
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "1d9c7142599193c43f70769e0f8388761c7d1bd5",
+  "title": "Code Stack v0.0.1 feature evidence",
+  "source_files": [
+    "v0.0.1/AUDIT.md",
+    "v0.0.1/LICENSE",
+    "v0.0.1/PROPOSAL.md",
+    "v0.0.1/README.md",
+    "v0.0.1/STACK.md",
+    "v0.0.1/STACK_MEMORY.md",
+    "v0.0.1/registry.example.json",
+    "v0.0.1/tools/audit.py",
+    "v0.0.1/tools/test_audit.py"
+  ],
+  "features": [
+    {
+      "id": "language-inventory",
+      "label": "Pinned source language and format inventory",
+      "documented_in": [
+        {
+          "path": "v0.0.1/README.md",
+          "anchor": "# Code Stack v0.0.1"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.1/tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.1/tools/test_audit.py",
+          "anchor": "def test_audits_distinct_languages_and_formats(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.1/tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides):"
+        }
+      ]
+    },
+    {
+      "id": "registry-validation",
+      "label": "Registry and evidence validation",
+      "documented_in": [
+        {
+          "path": "v0.0.1/README.md",
+          "anchor": "# Code Stack v0.0.1"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.1/tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.1/tools/test_audit.py",
+          "anchor": "def test_rejects_an_unregistered_language(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.1/tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped):"
+        }
+      ]
+    },
+    {
+      "id": "revision-bound-audit",
+      "label": "Revision-bound audit and checkout validation",
+      "documented_in": [
+        {
+          "path": "v0.0.1/README.md",
+          "anchor": "# Code Stack v0.0.1"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.1/tools/audit.py",
+          "anchor": "def run(repo, config):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.1/tools/test_audit.py",
+          "anchor": "def test_rejects_a_different_checkout(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.1/tools/audit.py",
+          "anchor": "def run(repo, config):"
+        }
+      ]
+    }
+  ]
+}

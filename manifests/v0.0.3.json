@@ -1,0 +1,361 @@
+{
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+  "title": "Code Stack v0.0.3 feature evidence",
+  "source_files": [
+    "v0.0.3/AUDIT.md",
+    "v0.0.3/LICENSE",
+    "v0.0.3/MIGRATION.md",
+    "v0.0.3/PROPOSAL.md",
+    "v0.0.3/README.md",
+    "v0.0.3/SCOPE.md",
+    "v0.0.3/STACK.md",
+    "v0.0.3/STACK_MEMORY.md",
+    "v0.0.3/registry.example.json",
+    "v0.0.3/tools/audit.py",
+    "v0.0.3/tools/language_profiles.py",
+    "v0.0.3/tools/scan.py",
+    "v0.0.3/tools/stack.py",
+    "v0.0.3/tools/test_audit.py",
+    "v0.0.3/tools/test_stack.py",
+    "v0.0.3/workflow.example.yml"
+  ],
+  "features": [
+    {
+      "id": "language-inventory",
+      "label": "Pinned source language and format inventory",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_audit.py",
+          "anchor": "def test_inventory_reports_languages_formats_and_review_boundaries(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides):"
+        }
+      ]
+    },
+    {
+      "id": "registry-validation",
+      "label": "Registry and evidence validation",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped, sources):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_audit.py",
+          "anchor": "def test_requires_detected_languages_and_declared_formats(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped, sources):"
+        }
+      ]
+    },
+    {
+      "id": "revision-bound-audit",
+      "label": "Revision-bound audit and checkout validation",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def run(repo, config, live_ref=None, release_ref=None):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_audit.py",
+          "anchor": "def test_wrong_checkout_and_source_fragments_are_rejected(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def run(repo, config, live_ref=None, release_ref=None):"
+        }
+      ]
+    },
+    {
+      "id": "evidence-provenance",
+      "label": "Repository-file evidence provenance",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def validate_config(config):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_audit.py",
+          "anchor": "def test_repo_evidence_sha_must_match_pin(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def validate_config(config):"
+        }
+      ]
+    },
+    {
+      "id": "freshness",
+      "label": "Source freshness and drift classification",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def freshness(repo, revision, ref, docs_paths):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_audit.py",
+          "anchor": "def test_freshness_docs_only_stack_changes_and_release(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def freshness(repo, revision, ref, docs_paths):"
+        }
+      ]
+    },
+    {
+      "id": "classification",
+      "label": "Generated, vendored and ambiguous file classification",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def classify(repo, path, entry, override):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_audit.py",
+          "anchor": "def test_inventory_reports_languages_formats_and_review_boundaries(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/audit.py",
+          "anchor": "def classify(repo, path, entry, override):"
+        }
+      ]
+    },
+    {
+      "id": "component-discovery",
+      "label": "Component and toolchain discovery",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/scan.py",
+          "anchor": "def discover(repo, revision, groups, entries, goals):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_stack.py",
+          "anchor": "def test_monorepo_languages_and_forward_plan(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/scan.py",
+          "anchor": "def discover(repo, revision, groups, entries, goals):"
+        }
+      ]
+    },
+    {
+      "id": "stack-recommendations",
+      "label": "Component-specific language recommendations",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def compare_components(components, goals, entries, ci):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_stack.py",
+          "anchor": "def test_monorepo_languages_and_forward_plan(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def compare_components(components, goals, entries, ci):"
+        }
+      ]
+    },
+    {
+      "id": "planned-goals",
+      "label": "Future requirement evaluation",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def goals_from(context):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_stack.py",
+          "anchor": "def test_monorepo_languages_and_forward_plan(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def goals_from(context):"
+        }
+      ]
+    },
+    {
+      "id": "decision-persistence",
+      "label": "Persistent owner decisions and recommendation changes",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def preserve_decisions(previous, reviewed, rows, revision):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_stack.py",
+          "anchor": "def test_refresh_preserves_approvals_and_flags_evidence_changes(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def preserve_decisions(previous, reviewed, rows, revision):"
+        }
+      ]
+    },
+    {
+      "id": "stack-review",
+      "label": "One-run stack registry and review",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def build_registry(repo, ref, project, context, previous, approvals):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_stack.py",
+          "anchor": "def test_pinned_blender_role_and_no_target_execution(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def build_registry(repo, ref, project, context, previous, approvals):"
+        }
+      ]
+    },
+    {
+      "id": "report-output",
+      "label": "Human-readable reports and exact-source receipts",
+      "documented_in": [
+        {
+          "path": "v0.0.3/README.md",
+          "anchor": "# Code Stack Template v0.0.3"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def write_reports(registry, output, template_source):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "v0.0.3/tools/test_stack.py",
+          "anchor": "def test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "v0.0.3/tools/stack.py",
+          "anchor": "def write_reports(registry, output, template_source):"
+        }
+      ]
+    }
+  ]
+}
