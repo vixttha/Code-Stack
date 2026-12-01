@@ -1,0 +1,99 @@
+name: Code Stack v0.0.3.2 bounded Lydite replay correction
+on:
+  push:
+    branches: ['verify/v0032-lydite-replay-r2']
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUTF8: '1'
+jobs:
+  lydite:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'd09750b0f653d78b51fabe458f925cad37d5b37f'
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Validate native catalog and installed inventory
+        run: |
+          python test-vault/validate_catalog.py --catalog project/cases.md --topics project/topics.json
+          python tools/inventory.py
+      - name: Execute all pinned native suites
+        run: python tools/run_code_stack_vault.py run-evidence
+      - name: Retain actual results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-${{ matrix.os }}
+          path: run-evidence/
+          if-no-files-found: error
+  lydite-publish:
+    needs: lydite
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'd09750b0f653d78b51fabe458f925cad37d5b37f'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: evidence-*
+          path: project/receipts/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46688015134'
+          pattern: evidence-*
+          path: project/failed-runs/run-46688015134-attempt-1
+      - name: Validate append-only receipts and publish Lydite only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'd09750b0f653d78b51fabe458f925cad37d5b37f'
+          test "$(git rev-parse HEAD^)" = '1ed9ec2f20f0324ea9d3279d3525b20c79ec8bce'
+          test "$(git rev-parse HEAD^^)" = '49402aca5fc0fdbfae4925916f7d2b98c7bff17b'
+          folder="project/receipts/run-$GITHUB_RUN_ID-attempt-$GITHUB_RUN_ATTEMPT"
+          GITHUB_SHA='d09750b0f653d78b51fabe458f925cad37d5b37f' python tools/check_code_stack_receipts.py "$folder" --require-pass
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD^^:project/case-plan.json']))
+          new=json.loads(Path('project/case-plan.json').read_bytes())
+          assert new['versions'][:-1]==old['versions']
+          assert len(new['cases'])==45 and sum(len(v['tests']) for v in new['versions'])==101
+          for a,b in zip(old['cases'],new['cases']):
+              assert {k:v for k,v in b.items() if k!='versions'}=={k:v for k,v in a.items() if k!='versions'}
+              assert b['versions'][:len(a['versions'])]==a['versions']
+          assert new['versions'][-1]['source_commit']=='5c42f75de16f16070280847dd01cb5983400732b' and len(new['versions'][-1]['tests'])==36
+          PY
+          git add -- "$folder" project/failed-runs/run-46688015134-attempt-1
+          python - <<'PY'
+          import os,subprocess
+          prefix=f'project/receipts/run-{os.environ["GITHUB_RUN_ID"]}-attempt-{os.environ["GITHUB_RUN_ATTEMPT"]}/'
+          rows=subprocess.check_output(['git','diff','--cached','--name-status'],text=True).splitlines()
+          assert len(rows)==40
+          for row in rows:
+              s,p=row.split('\t',1); assert s=='A' and (p.startswith(prefix) or p.startswith('project/failed-runs/run-46688015134-attempt-1/'))
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c commit.gpgsign=false commit -m 'Append actual v0.0.3.2 and retained native Lydite execution receipts'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Lydite-Test-Vault | cut -f1)" = '49402aca5fc0fdbfae4925916f7d2b98c7bff17b'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/Lydite-Test-Vault
+          echo "LYDITE SYNCHRONIZED $(git rev-parse HEAD)"
