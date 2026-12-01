@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "system": "Lydite Test Vault",
+  "version": "v0.0.4",
+  "starter_version": "v0.0.3",
+  "source_repository": "vixttha/Lydite-Test-Vault-Template",
+  "source_commit": "eae4c9d9d56ed132b400d7c0f56a9babfe5cba07",
+  "release_commit": "87d25d80d3154d295052412b64b29a0f0f152c27",
+  "target_repository": "vixttha/Code-Stack",
+  "target_branch": "Lydite-Test-Vault",
+  "product_baseline": "da61fb92b41f024481b739709757954bdd56ded1",
+  "profile": "complete adopter with all published language examples",
+  "source_files": [
+    {
+      "source": ".gitignore",
+      "path": ".gitignore",
+      "blob": "43ae0e2a6c6d8fca34872506ca0f2e64194fec7c",
+      "mode": "100644"
+    },
+    {
+      "source": "ENGINEERING-LAWS.md",
+      "path": "ENGINEERING-LAWS.md",
+      "blob": "8f1956821ee179334c20e3f4a3d49dae2f5cbaf2",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/bash/GUIDE.md",
+      "path": "languages/bash/GUIDE.md",
+      "blob": "31e9986e1f9650e7c87891282881b2cd825fe015",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/bash/metadata.json",
+      "path": "languages/bash/metadata.json",
+      "blob": "32cd300c4fb0bc1772c5e72b6407ceaf78c10907",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/bash/tests/contract.sh",
+      "path": "languages/bash/tests/contract.sh",
+      "blob": "e24a84ff03f3d6174f85487f6ba30cd1c5ffe7ba",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/cpp/GUIDE.md",
+      "path": "languages/cpp/GUIDE.md",
+      "blob": "61c2a0b1159bfd2bae3310077b766842bc191828",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/cpp/metadata.json",
+      "path": "languages/cpp/metadata.json",
+      "blob": "9275ab63ccd526660c89a0303de90b3c67b9009f",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/cpp/tests/contract.cpp",
+      "path": "languages/cpp/tests/contract.cpp",
+      "blob": "212c4e643761e8fd59fce2d683112bda41ac03af",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/csharp/global.json",
+      "path": "languages/csharp/global.json",
+      "blob": "4c4c3ae5ed709aa83aa03569d2c1f6792c553165",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/csharp/GUIDE.md",
+      "path": "languages/csharp/GUIDE.md",
+      "blob": "67c6cfc8af4679679d19d78cf66f60265a5721fe",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/csharp/metadata.json",
+      "path": "languages/csharp/metadata.json",
+      "blob": "c770fdf32db18d2d212f8f7642bf0c5e39ae53dc",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/csharp/tests/Contracts.csproj",
+      "path": "languages/csharp/tests/Contracts.csproj",
+      "blob": "474e49ecec920639bb308e75121b25fa5a816c91",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/csharp/tests/Program.cs",
+      "path": "languages/csharp/tests/Program.cs",
+      "blob": "dc027a48e3e778b195becc56d3b39a4b7ba5343f",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/fsharp/global.json",
+      "path": "languages/fsharp/global.json",
+      "blob": "4c4c3ae5ed709aa83aa03569d2c1f6792c553165",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/fsharp/GUIDE.md",
+      "path": "languages/fsharp/GUIDE.md",
+      "blob": "2856fa65b46d1762391615f393d2b2d833cc2818",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/fsharp/metadata.json",
+      "path": "languages/fsharp/metadata.json",
+      "blob": "1b00ff70c75dbe9f5785821ec2d3328217efa8dc",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/fsharp/tests/contract.fsx",
+      "path": "languages/fsharp/tests/contract.fsx",
+      "blob": "31eeee13972bdfe4bc9d5901cc1c0b6e438efe35",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/go/GUIDE.md",
+      "path": "languages/go/GUIDE.md",
+      "blob": "8a9cd477faae99d5884b4d3e8ab44727c8ff654a",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/go/metadata.json",
+      "path": "languages/go/metadata.json",
+      "blob": "ae7a9bc7c7da22d1928202f6459e106ea2e937cf",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/go/tests/contract_test.go",
+      "path": "languages/go/tests/contract_test.go",
+      "blob": "abf81824340f7e822853edbb47732b81ef3779e5",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/haskell/GUIDE.md",
+      "path": "languages/haskell/GUIDE.md",
+      "blob": "52ae4e0d00b2592d35110a55df82ed23e11a74f2",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/haskell/metadata.json",
+      "path": "languages/haskell/metadata.json",
+      "blob": "cb1331093c8231537d61eb0cbbd30951c935765a",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/haskell/tests/Contract.hs",
+      "path": "languages/haskell/tests/Contract.hs",
+      "blob": "3e59f2226146253e1c0bc8afcff653d6d3064040",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/java/GUIDE.md",
+      "path": "languages/java/GUIDE.md",
+      "blob": "792e1b7e01ab5ddd50a985006d8dda7fc33a6e5b",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/java/metadata.json",
+      "path": "languages/java/metadata.json",
+      "blob": "076e0ca071ba57c5fca9314dbb1b569e48416b9a",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/java/tests/ContractCheck.java",
+      "path": "languages/java/tests/ContractCheck.java",
+      "blob": "5fca6b7887aaad71ccdddc8f6bf199cff3059c35",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/javascript/GUIDE.md",
+      "path": "languages/javascript/GUIDE.md",
+      "blob": "2a653982fe29af2e920f3af17c67ffbe5e7baaf6",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/javascript/metadata.json",
+      "path": "languages/javascript/metadata.json",
+      "blob": "bac820b06934b51bdcca0148b3b3da3478ffe12b",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/javascript/tests/contract.test.mjs",
+      "path": "languages/javascript/tests/contract.test.mjs",
+      "blob": "142d173586f18a40e54a36442187964a10e6e3ef",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/lua/GUIDE.md",
+      "path": "languages/lua/GUIDE.md",
+      "blob": "a87a959f0dad6484734e11f8db8346ab92d38400",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/lua/metadata.json",
+      "path": "languages/lua/metadata.json",
+      "blob": "f514f5f9e55b8cc40d166e9b991e93db14e6f834",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/lua/tests/contract.lua",
+      "path": "languages/lua/tests/contract.lua",
+      "blob": "c9ab3230e98ad20fcc691e2f4538f9ba20aa077b",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/powershell/GUIDE.md",
+      "path": "languages/powershell/GUIDE.md",
+      "blob": "f7627aa64fb8fe56ff8c644a6a706c5a7501e2b3",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/powershell/metadata.json",
+      "path": "languages/powershell/metadata.json",
+      "blob": "a8d60cbda46c39ee8900cec1eb17753e887f6438",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/powershell/tests/contract.ps1",
+      "path": "languages/powershell/tests/contract.ps1",
+      "blob": "462a5e89cc57b8eb18c252821a98fb6f961e84c1",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/python/GUIDE.md",
+      "path": "languages/python/GUIDE.md",
+      "blob": "7444c716c76c6124f9ed7bd1fce99b35ae0af045",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/python/metadata.json",
+      "path": "languages/python/metadata.json",
+      "blob": "2c4cef741512d632532546aac868a239382535be",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/python/tests/test_contract.py",
+      "path": "languages/python/tests/test_contract.py",
+      "blob": "bb2310a3877089f42df8227673788c6814b54eb1",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/ruby/GUIDE.md",
+      "path": "languages/ruby/GUIDE.md",
+      "blob": "ea64d4b48682d319a7c555e789bd0174a61c8c05",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/ruby/metadata.json",
+      "path": "languages/ruby/metadata.json",
+      "blob": "6140a0389bd14853ab8c8e5a719c04c81fe55754",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/ruby/tests/contract.rb",
+      "path": "languages/ruby/tests/contract.rb",
+      "blob": "53a8a88950dc3ceea593e6e0b3b56fa345237ff3",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/rust/GUIDE.md",
+      "path": "languages/rust/GUIDE.md",
+      "blob": "6e44ac580938286fe7cfc598630e64044539387a",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/rust/metadata.json",
+      "path": "languages/rust/metadata.json",
+      "blob": "7b7f56d8e7489f2eaf206b3f13c57d3b18113dd0",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/rust/tests/contract.rs",
+      "path": "languages/rust/tests/contract.rs",
+      "blob": "158cd1da73b5c005b7a8a5140d4a2a39312d0e4c",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/typescript/GUIDE.md",
+      "path": "languages/typescript/GUIDE.md",
+      "blob": "a292cfcb4328291b00ec44b67fc15b9efdbdc6da",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/typescript/metadata.json",
+      "path": "languages/typescript/metadata.json",
+      "blob": "6ef6f37a6c59a64baaa855ede2b1860493de1bbe",
+      "mode": "100644"
+    },
+    {
+      "source": "languages/typescript/tests/contract.test.mts",
+      "path": "languages/typescript/tests/contract.test.mts",
+      "blob": "6abbaf856c6ef4dbffdf90a60a9425b63b957abb",
+      "mode": "100644"
+    },
+    {
+      "source": "LICENSE",
+      "path": "LICENSE",
+      "blob": "30e65839065c0ea88ca00a2de47d65de4313e154",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/.github/workflows/test-vault.yml",
+      "path": ".github/workflows/test-vault.yml",
+      "blob": "14d021d4ad7ada04d9caf37a05cc53dab466aa8e",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/case-and-receipt.md",
+      "path": "test-vault/case-and-receipt.md",
+      "blob": "36b450234cb3f59d3fdcccaeaac13cf26e9572b1",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/cases.md",
+      "path": "test-vault/cases.md",
+      "blob": "2a2bf6dd95c2c3cc5cfe8d25e4e013d1d90204e4",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/CHANGELOG.md",
+      "path": "test-vault/CHANGELOG.md",
+      "blob": "0130479bd9e286a7c96cd0ac2f1c5dcfef246f23",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/evidence.md",
+      "path": "test-vault/evidence.md",
+      "blob": "a1370a5792f5fa507eb16888fd32ad2f6362f94c",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/examples/shared-evidence/app.mjs",
+      "path": "test-vault/examples/shared-evidence/app.mjs",
+      "blob": "03bb4caebfe6ae728c0778bfa616306a2436ff7e",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/examples/shared-evidence/app.test.mjs",
+      "path": "test-vault/examples/shared-evidence/app.test.mjs",
+      "blob": "0dad2e8adf21614012cc16703ceeae1c4e27429d",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/examples/shared-evidence/case.json",
+      "path": "test-vault/examples/shared-evidence/case.json",
+      "blob": "1260096538987ef0cc7c854afde25768b5f08ada",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/examples/shared-evidence/check.py",
+      "path": "test-vault/examples/shared-evidence/check.py",
+      "blob": "29c723aedfa6d4e97608479ea77aed00474b81f7",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/examples/shared-evidence/README.md",
+      "path": "test-vault/examples/shared-evidence/README.md",
+      "blob": "a98dd7368688bc8acfd5e74c8eb45aa06287fba3",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/LICENSE",
+      "path": "test-vault/LICENSE",
+      "blob": "30e65839065c0ea88ca00a2de47d65de4313e154",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/README.md",
+      "path": "test-vault/README.md",
+      "blob": "49dfef7a0264663bec06da2f92c66a142ac16056",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/source_commit.py",
+      "path": "test-vault/source_commit.py",
+      "blob": "c42301b65e19fbcbeb14deb19595878aa1cbc99b",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/UPGRADE.md",
+      "path": "test-vault/UPGRADE.md",
+      "blob": "478431b0da3372a13e6d08c1a266cb08278c25ca",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/validate_catalog.py",
+      "path": "test-vault/validate_catalog.py",
+      "blob": "38d0fbc405705df142ed85987e0819963baa1728",
+      "mode": "100644"
+    },
+    {
+      "source": "starter/test-vault/verify_receipts.py",
+      "path": "test-vault/verify_receipts.py",
+      "blob": "4252aeee9989248c9fb36493643e8d8e961e844e",
+      "mode": "100644"
+    },
+    {
+      "source": "tools/inventory.py",
+      "path": "tools/inventory.py",
+      "blob": "9772bb64448691d30707d176232b7154d5cd6d84",
+      "mode": "100644"
+    },
+    {
+      "source": "tools/native_outcomes.py",
+      "path": "tools/native_outcomes.py",
+      "blob": "1075856131190b3991984a52a7a3a530f84f44f1",
+      "mode": "100644"
+    }
+  ],
+  "native_validation": "not run"
+}
