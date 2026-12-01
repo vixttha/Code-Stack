@@ -1,0 +1,77 @@
+name: CS-CTI-003 exact planning freeze verification
+on:
+  push:
+    branches: ['verify/cs-cti-003-freeze']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '728d80a7f2439d342d4d1e2e0173dfb6e675c9ce'
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Native catalog and exact frozen plan verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '728d80a7f2439d342d4d1e2e0173dfb6e675c9ce'
+          test "$(git rev-parse HEAD^)" = 'a67ad5eb1938619fdc87d146587fe717ff63c051'
+          python3 tools/library.py check --context
+          python3 - <<'PY'
+          import json,re,subprocess,hashlib
+          from pathlib import Path
+          def git(*args): return subprocess.check_output(['git',*args])
+          old='a67ad5eb1938619fdc87d146587fe717ff63c051'
+          prior='b3372a1f49c207841203a4512693815f3b10adef'
+          record='ideas/records/IDEA-000004.json'
+          dossier='context/ideas/IDEA-000004.md'
+          index='ideas/INDEX.md'
+          paths={record,dossier,index}
+          assert set(git('diff','--name-only',old,'HEAD').decode().splitlines())==paths
+          def tree(ref):
+              return dict(line.split('\t',1)[::-1] for line in git('ls-tree','-r',ref).decode().splitlines())
+          a,b=tree(old),tree('HEAD')
+          assert len(a)==len(b)==71 and set(a)==set(b)
+          assert all(a[p]==b[p] for p in a if p not in paths)
+          x=json.loads(git('show',old+':'+record)); y=json.loads(Path(record).read_bytes())
+          assert y['lifecycle_status']=='adopted' and y['implementation_status']=='planned' and y['testing']=={'status':'planned'}
+          assert y['decision']['decided_by']=='owner'
+          assert y['evidence'][:-1]==x['evidence']
+          assert all(y[k]==x[k] for k in x if k not in ('lifecycle_status','implementation_status','testing','evidence'))
+          assert set(y)-set(x)=={'decision'}
+          assert Path(index).read_text()==git('show',old+':'+index).decode().replace('| Component-Level Technology Intelligence | captured | not\\_planned |','| Component-Level Technology Intelligence | adopted | planned |')
+          d=Path(dossier).read_bytes()
+          assert d.startswith(git('show',old+':'+dossier))
+          s=d.decode()
+          for prefix,count in [('D',12),('TC',16),('WP',17),('AC',31),('T',12),('C',7)]:
+              actual=re.findall(r'^\| ('+prefix+r'\d\d)(?: / G\d\d)? \|',s,re.M)
+              assert actual==[f'{prefix}{i:02}' for i in range(1,count+1)],(prefix,actual)
+          paths2=re.findall(r'^\| ((?:tools/|\.github/|skills/|state/)[^| ]+|README\.md|AUDIT\.md|SCOPE\.md|STACK\.md|install-manifest\.example\.json|VERSION) \|',s,re.M)
+          assert len(paths2)==len(set(paths2))==14
+          assert set(paths2)=={ 'tools/component_intelligence.py','tools/test_component_intelligence.py','tools/stack.py','tools/test_discovery.py','tools/test_foundation.py','.github/workflows/code-stack-check.yml','README.md','AUDIT.md','SCOPE.md','STACK.md','skills/code-stack/SKILL.md','state/README.md','install-manifest.example.json','VERSION'}
+          assert len(list(Path('ideas/records').glob('IDEA-*.json')))==11
+          features=list(Path('features/records').glob('FEAT-*.json'))
+          assert len(features)==8
+          total=0
+          for path in features:
+              now=json.loads(path.read_bytes())['acceptance_criteria']
+              assert now==json.loads(git('show',prior+':'+str(path)))['acceptance_criteria']
+              total+=len(now)
+          assert total==25
+          assert '36 existing native regression methods' in s
+          assert 'Do not claim VIB, begin implementation, merge, release or upgrade any installation.' in s
+          print('EXACT FREEZE: 12 decisions, 16 contracts, 17 work packages, 31 obligations, 14 paths, 36 inherited regression obligations, 12 ordinary verification groups')
+          print('PRESERVED: 8 features, 11 ideas, 25 frozen criteria, 68 unchanged blobs')
+          print('DOSSIER_SHA256',hashlib.sha256(d).hexdigest())
+          PY
+          test -z "$(git status --porcelain)"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '4468d5557e968f61966f7c1f980cc0103d676f5a'
+          test "$(git ls-remote origin refs/heads/Provenistem | cut -f1)" = 'a67ad5eb1938619fdc87d146587fe717ff63c051'
