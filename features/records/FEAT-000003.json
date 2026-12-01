@@ -12,8 +12,8 @@
     "IDEA-000005"
   ],
   "acceptance_criteria": [
-    "Accept explicit goals even where source is absent or incomplete.",
-    "Present suitable alternatives with a clear rationale and unresolved assumptions.",
+    "Accept explicit project goals, requirements and constraints even where source is absent or incomplete; disclose missing inputs.",
+    "Recommend a suitable choice or explicitly defer when evidence is insufficient; explain alternatives, rationale and unresolved assumptions.",
     "Keep adoption proposals distinct from owner decisions."
   ],
   "testing": {

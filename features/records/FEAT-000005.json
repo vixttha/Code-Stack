@@ -14,8 +14,8 @@
     "IDEA-000010"
   ],
   "acceptance_criteria": [
-    "Retain source revision and relevant source references.",
-    "Separate documentation, inference and actual runtime evidence.",
+    "Bind recommendations to relevant project inputs and inspectable evidence, including exact source revision when available and relevant upstream references and their currency when material; disclose missing evidence.",
+    "Distinguish observations, documentation and declarations, inference, proposals and actual runtime evidence; never infer runtime validation from static evidence.",
     "Expose uncertainty and evidence required before adoption."
   ],
   "testing": {

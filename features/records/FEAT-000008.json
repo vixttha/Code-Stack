@@ -11,7 +11,7 @@
   ],
   "acceptance_criteria": [
     "Distinguish observed technical organization from proposed organization in new and existing projects.",
-    "Explain relevant file and folder placement, responsibilities, benefits, drawbacks and viable alternatives.",
+    "Explain relevant file and folder placement, responsibilities, authoritative sources of data where relevant, benefits, drawbacks and viable alternatives in terms of project technologies and constraints.",
     "Identify evidence-backed structural constraints and uncertain relationships without inventing dependencies.",
     "Recommend bounded structural improvements and verification requirements without automatically reorganizing repositories."
   ],

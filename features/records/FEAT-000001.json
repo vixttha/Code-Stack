@@ -12,7 +12,7 @@
   ],
   "acceptance_criteria": [
     "Observe tracked source at an exact revision, excluding uncommitted state.",
-    "Separate detected evidence, generated/vendor signals and unknowns.",
+    "Distinguish observed and declared technology signals, inferred usage, generated/vendor signals and unknowns.",
     "Report technology classifications and coverage limits."
   ],
   "testing": {

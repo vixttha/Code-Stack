@@ -14,9 +14,9 @@
     "IDEA-000009"
   ],
   "acceptance_criteria": [
-    "Compare relevant source revisions and disclose unavailable history.",
+    "Reassess relevant source revisions and requirement changes as applicable; disclose unavailable history or prior inputs.",
     "Flag changed recommendation evidence without overwriting prior approvals.",
-    "Provide bounded review and migration proposals without automatically changing application code."
+    "Provide bounded review and migration proposals for retention, adoption, replacement or retirement, including risks, validation and rollback considerations where applicable, without automatically changing application code."
   ],
   "testing": {
     "status": "untested"

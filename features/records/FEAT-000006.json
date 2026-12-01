@@ -12,7 +12,7 @@
   ],
   "acceptance_criteria": [
     "Identify the canonical decision and current project/revision.",
-    "Keep generated advice separate from approvals.",
+    "Record only explicit owner approvals with the selected option, rationale and relevant evidence; distinguish them from generated advice.",
     "Preserve history and recover previously approved decisions."
   ],
   "testing": {

@@ -13,7 +13,7 @@
   ],
   "acceptance_criteria": [
     "Identify the comparison context and current alternatives.",
-    "Describe benefits, costs, compatibility and validation needs.",
+    "Compare benefits, costs, version, runtime, platform and integration constraints and validation needs; distinguish established compatibility from unverified compatibility.",
     "Disclose unsupported technologies and unmeasured claims."
   ],
   "testing": {
