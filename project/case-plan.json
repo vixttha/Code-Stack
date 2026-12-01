@@ -98,7 +98,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -109,7 +110,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -120,7 +122,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -131,7 +134,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -142,7 +146,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -153,7 +158,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -164,7 +170,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -175,7 +182,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -186,7 +194,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -197,7 +206,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -208,7 +218,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -219,7 +230,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -230,7 +242,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -241,7 +254,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -252,7 +266,8 @@
       "versions": [
         "v0.0.2",
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -262,7 +277,8 @@
       "area": "STACK",
       "versions": [
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -272,7 +288,8 @@
       "area": "STACK",
       "versions": [
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -282,7 +299,8 @@
       "area": "STACK",
       "versions": [
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -292,7 +310,8 @@
       "area": "STACK",
       "versions": [
         "v0.0.3",
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -301,7 +320,8 @@
       "title": "historical engine and notices",
       "area": "FOUNDATION",
       "versions": [
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -310,7 +330,8 @@
       "title": "example is not a live installation",
       "area": "FOUNDATION",
       "versions": [
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
       ]
     },
     {
@@ -319,7 +340,134 @@
       "title": "contract entry and skill links",
       "area": "FOUNDATION",
       "versions": [
-        "v0.0.3.1"
+        "v0.0.3.1",
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-001",
+      "native_id": "test_discovery.T01Inventory.test_inherited_inventory_categories_and_normalized_identity",
+      "title": "inherited inventory categories and normalized identity",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-002",
+      "native_id": "test_discovery.T01Inventory.test_component_associations_and_order",
+      "title": "component associations and order",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-003",
+      "native_id": "test_discovery.T02Python.test_direct_optional_and_unsupported",
+      "title": "direct optional and unsupported",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-004",
+      "native_id": "test_discovery.T03JavaScript.test_scoped_sections_versions_and_unsupported",
+      "title": "scoped sections versions and unsupported",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-005",
+      "native_id": "test_discovery.T04Rust.test_tables_and_unsupported",
+      "title": "tables and unsupported",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-006",
+      "native_id": "test_discovery.T05Go.test_direct_requirements_only",
+      "title": "direct requirements only",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-007",
+      "native_id": "test_discovery.T06Evidence.test_pinned_evidence_conflicts_ownership_and_engines",
+      "title": "pinned evidence conflicts ownership and engines",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-008",
+      "native_id": "test_discovery.T06Evidence.test_exact_unity_marker_segments",
+      "title": "exact unity marker segments",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-009",
+      "native_id": "test_discovery.T06Evidence.test_missing_markers_do_not_create_engines",
+      "title": "missing markers do not create engines",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-010",
+      "native_id": "test_discovery.T07Safety.test_malformed_size_depth_and_secret_redaction",
+      "title": "malformed size depth and secret redaction",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-011",
+      "native_id": "test_discovery.T07Safety.test_oversized_runtime_constraint_not_emitted",
+      "title": "oversized runtime constraint not emitted",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-012",
+      "native_id": "test_discovery.T07Safety.test_only_git_read_commands_and_no_network_or_target_execution",
+      "title": "only git read commands and no network or target execution",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-013",
+      "native_id": "test_discovery.T08Compatibility.test_real_legacy_registry_and_decisions",
+      "title": "real legacy registry and decisions",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
+      ]
+    },
+    {
+      "case_id": "CS-DISCOVERY-014",
+      "native_id": "test_discovery.T09Outputs.test_deterministic_output_rendering_and_receipt",
+      "title": "deterministic output rendering and receipt",
+      "area": "DISCOVERY",
+      "versions": [
+        "v0.0.3.2"
       ]
     }
   ],
@@ -784,6 +932,267 @@
           "path": "tools/test_foundation.py",
           "line": 29,
           "blob": "d514367a6637f63dd13e8dabdaee80e2f5f048f4"
+        },
+        {
+          "case_id": "CS-STACK-004",
+          "native_id": "test_stack.PortableStackTests.test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit",
+          "path": "tools/test_stack.py",
+          "line": 132,
+          "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d"
+        },
+        {
+          "case_id": "CS-STACK-002",
+          "native_id": "test_stack.PortableStackTests.test_monorepo_languages_and_forward_plan",
+          "path": "tools/test_stack.py",
+          "line": 83,
+          "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d"
+        },
+        {
+          "case_id": "CS-STACK-001",
+          "native_id": "test_stack.PortableStackTests.test_pinned_blender_role_and_no_target_execution",
+          "path": "tools/test_stack.py",
+          "line": 63,
+          "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d"
+        },
+        {
+          "case_id": "CS-STACK-003",
+          "native_id": "test_stack.PortableStackTests.test_refresh_preserves_approvals_and_flags_evidence_changes",
+          "path": "tools/test_stack.py",
+          "line": 109,
+          "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d"
+        }
+      ]
+    },
+    {
+      "version": "v0.0.3.2",
+      "source_commit": "5c42f75de16f16070280847dd01cb5983400732b",
+      "source_ref": "v0.0.3.2",
+      "test_dir": "tools",
+      "status": "integrated, issue #5 closed completed; native production verification separate",
+      "tests": [
+        {
+          "case_id": "CS-AUDIT-023",
+          "native_id": "test_audit.AuditTests.test_dirty_work_is_excluded",
+          "path": "tools/test_audit.py",
+          "line": 208,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-011",
+          "native_id": "test_audit.AuditTests.test_discovers_and_audits_as_a_copied_kit",
+          "path": "tools/test_audit.py",
+          "line": 99,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-014",
+          "native_id": "test_audit.AuditTests.test_divergent_comparison_is_unknown",
+          "path": "tools/test_audit.py",
+          "line": 145,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-021",
+          "native_id": "test_audit.AuditTests.test_explicit_overrides_and_stale_review",
+          "path": "tools/test_audit.py",
+          "line": 188,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-012",
+          "native_id": "test_audit.AuditTests.test_freshness_docs_only_stack_changes_and_release",
+          "path": "tools/test_audit.py",
+          "line": 129,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-022",
+          "native_id": "test_audit.AuditTests.test_generated_and_vendored_overrides_disallow_a_name",
+          "path": "tools/test_audit.py",
+          "line": 198,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-010",
+          "native_id": "test_audit.AuditTests.test_inventory_reports_languages_formats_and_review_boundaries",
+          "path": "tools/test_audit.py",
+          "line": 88,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-015",
+          "native_id": "test_audit.AuditTests.test_malformed_values_have_field_diagnostics",
+          "path": "tools/test_audit.py",
+          "line": 152,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-013",
+          "native_id": "test_audit.AuditTests.test_missing_comparison_is_unknown",
+          "path": "tools/test_audit.py",
+          "line": 141,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-017",
+          "native_id": "test_audit.AuditTests.test_repo_evidence_links_must_match_bound_location",
+          "path": "tools/test_audit.py",
+          "line": 162,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-018",
+          "native_id": "test_audit.AuditTests.test_repo_evidence_path_must_exist",
+          "path": "tools/test_audit.py",
+          "line": 167,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-019",
+          "native_id": "test_audit.AuditTests.test_repo_evidence_sha_must_match_pin",
+          "path": "tools/test_audit.py",
+          "line": 174,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-020",
+          "native_id": "test_audit.AuditTests.test_requires_detected_languages_and_declared_formats",
+          "path": "tools/test_audit.py",
+          "line": 179,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-016",
+          "native_id": "test_audit.AuditTests.test_stale_and_missing_evidence_ids_are_rejected",
+          "path": "tools/test_audit.py",
+          "line": 157,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-AUDIT-024",
+          "native_id": "test_audit.AuditTests.test_wrong_checkout_and_source_fragments_are_rejected",
+          "path": "tools/test_audit.py",
+          "line": 212,
+          "blob": "3c2a679571089203951c2466da78e540a5489037"
+        },
+        {
+          "case_id": "CS-DISCOVERY-002",
+          "native_id": "test_discovery.T01Inventory.test_component_associations_and_order",
+          "path": "tools/test_discovery.py",
+          "line": 92,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-001",
+          "native_id": "test_discovery.T01Inventory.test_inherited_inventory_categories_and_normalized_identity",
+          "path": "tools/test_discovery.py",
+          "line": 73,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-003",
+          "native_id": "test_discovery.T02Python.test_direct_optional_and_unsupported",
+          "path": "tools/test_discovery.py",
+          "line": 105,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-004",
+          "native_id": "test_discovery.T03JavaScript.test_scoped_sections_versions_and_unsupported",
+          "path": "tools/test_discovery.py",
+          "line": 127,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-005",
+          "native_id": "test_discovery.T04Rust.test_tables_and_unsupported",
+          "path": "tools/test_discovery.py",
+          "line": 142,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-006",
+          "native_id": "test_discovery.T05Go.test_direct_requirements_only",
+          "path": "tools/test_discovery.py",
+          "line": 169,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-008",
+          "native_id": "test_discovery.T06Evidence.test_exact_unity_marker_segments",
+          "path": "tools/test_discovery.py",
+          "line": 228,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-009",
+          "native_id": "test_discovery.T06Evidence.test_missing_markers_do_not_create_engines",
+          "path": "tools/test_discovery.py",
+          "line": 233,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-007",
+          "native_id": "test_discovery.T06Evidence.test_pinned_evidence_conflicts_ownership_and_engines",
+          "path": "tools/test_discovery.py",
+          "line": 191,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-010",
+          "native_id": "test_discovery.T07Safety.test_malformed_size_depth_and_secret_redaction",
+          "path": "tools/test_discovery.py",
+          "line": 241,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-012",
+          "native_id": "test_discovery.T07Safety.test_only_git_read_commands_and_no_network_or_target_execution",
+          "path": "tools/test_discovery.py",
+          "line": 262,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-011",
+          "native_id": "test_discovery.T07Safety.test_oversized_runtime_constraint_not_emitted",
+          "path": "tools/test_discovery.py",
+          "line": 256,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-013",
+          "native_id": "test_discovery.T08Compatibility.test_real_legacy_registry_and_decisions",
+          "path": "tools/test_discovery.py",
+          "line": 281,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-DISCOVERY-014",
+          "native_id": "test_discovery.T09Outputs.test_deterministic_output_rendering_and_receipt",
+          "path": "tools/test_discovery.py",
+          "line": 303,
+          "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887"
+        },
+        {
+          "case_id": "CS-FOUNDATION-003",
+          "native_id": "test_foundation.FoundationTests.test_contract_entry_and_skill_links",
+          "path": "tools/test_foundation.py",
+          "line": 53,
+          "blob": "eecce64aace1493267652e0d6a757e049db30026"
+        },
+        {
+          "case_id": "CS-FOUNDATION-002",
+          "native_id": "test_foundation.FoundationTests.test_example_is_not_a_live_installation",
+          "path": "tools/test_foundation.py",
+          "line": 37,
+          "blob": "eecce64aace1493267652e0d6a757e049db30026"
+        },
+        {
+          "case_id": "CS-FOUNDATION-001",
+          "native_id": "test_foundation.FoundationTests.test_historical_engine_and_notices",
+          "path": "tools/test_foundation.py",
+          "line": 29,
+          "blob": "eecce64aace1493267652e0d6a757e049db30026"
         },
         {
           "case_id": "CS-STACK-004",

@@ -97,7 +97,7 @@ def main(output):
     committed = subprocess.check_output(["git", "-C", str(ROOT), "show", "HEAD:project/case-plan.json"])
     assert PLAN.read_bytes().replace(b"\r\n", b"\n") == committed, "Case plan differs from committed bytes"
     assert plan["repository"] == "vixttha/Code-Stack"
-    assert len(plan["versions"]) == 4
+    assert len(plan["versions"]) == 5
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
     with tempfile.TemporaryDirectory() as td:
         for row in plan["versions"]:
