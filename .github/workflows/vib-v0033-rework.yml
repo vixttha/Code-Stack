@@ -1,0 +1,28 @@
+name: Native bounded rework CS-CTI-003
+on:
+  push:
+    branches: ['verify/vib-v0033-rework']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  rework:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '284584fddf715557a6551813acb0e1108b56d3b4'
+          persist-credentials: false
+      - name: Exact approved rework
+        run: |
+          test "$(git rev-parse HEAD)" = '284584fddf715557a6551813acb0e1108b56d3b4'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 284584fddf715557a6551813acb0e1108b56d3b4 advance --issue 7 --rework --note 'Owner-approved IA-003-001 and IA-003-002 only; archive original candidate and evidence; failed audit https://github.com/vixttha/Code-Stack/actions/runs/46704216792/attempts/1; preserve frozen criteria and all tests; no stage or merge'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 284584fddf715557a6551813acb0e1108b56d3b4 advance --issue 7 --rework --note 'Owner-approved IA-003-001 and IA-003-002 only; archive original candidate and evidence; failed audit https://github.com/vixttha/Code-Stack/actions/runs/46704216792/attempts/1; preserve frozen criteria and all tests; no stage or merge' --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
