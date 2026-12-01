@@ -304,3 +304,52 @@ class T09Outputs(ArchitectureFixture):
         self.assertEqual(receipt["external_links_fetched"], 0)
         for name, sha in receipt["outputs_sha256"].items():
             self.assertEqual(hashlib.sha256((out1/name).read_bytes()).hexdigest(), sha)
+
+
+class T01BoundaryRework(ArchitectureFixture):
+    def test_planned_root_is_not_observed_fallback(self):
+        self.commit({"app/package.json": "{}", "app/main.js": "x\n"})
+        goals = [{"component": ".", "role": "service", "need": "planned root service"}]
+        root = self.profiles(self.arch(goals=goals))["."]
+        self.assertEqual(root["status"], "planned-only")
+        self.assertTrue(root["inherited_component"])
+        self.assertFalse(root["root_fallback"])
+        self.assertFalse(root["technologies"])
+        self.assertTrue(all(b["kind"] == "goal" for b in root["boundary_basis"]))
+        self.commit({"main.py": "pass\n"})
+        root = self.profiles(self.arch(goals=goals))["."]
+        self.assertEqual(root["status"], "mixed")
+        self.assertTrue(root["root_fallback"])
+        self.commit({"pyproject.toml": "[project]\n"})
+        root = self.profiles(self.arch(goals=goals))["."]
+        self.assertEqual(root["status"], "mixed")
+        self.assertFalse(root["root_fallback"])
+
+    def test_unsafe_first_sample_recovers_retained_safe_source_boundary(self):
+        ref = self.commit({"a&unsafe.py": "pass\n", "z.py": "pass\n",
+                           "vendor/skip.py": "pass\n", "dist/skip.py": "pass\n"})
+        result = self.registry(ref)
+        inherited = next(p for p in result["components"] if p["path"] == ".")
+        self.assertEqual(inherited["language_samples"]["Python"], "a&unsafe.py")
+        root = self.profiles(result["component_intelligence"])["."]
+        self.assertEqual(root["status"], "observed")
+        self.assertTrue(root["root_fallback"])
+        boundary = [b for b in root["boundary_basis"] if b["kind"] == "source-backed"]
+        self.assertEqual(len(boundary), 1)
+        evidence = boundary[0]["evidence"]
+        self.assertEqual(evidence["path"], "z.py")
+        self.assertEqual(evidence["source_commit"], ref)
+        self.assertEqual(evidence["blob"], self.git("rev-parse", ref + ":z.py"))
+        self.assertEqual(evidence["classification"], "observed")
+        self.assertEqual(evidence["locator"], "inherited-languages")
+        self.assertTrue(any(evidence == ev for t in root["technologies"] for ev in t["evidence"]))
+        self.assertNotIn("a&unsafe.py", json.dumps(root))
+        self.assertEqual(result, self.registry(ref))
+        # Only retained, valid evidence is eligible; exhaustion stays explicit.
+        with patch.object(ci, "MAX_ASSOCIATIONS", 4):
+            capped = self.registry(ref)["component_intelligence"]
+        self.assertLessEqual(capped["coverage"]["association_units"], 4)
+        self.assertTrue(capped["coverage"]["limited"])
+        self.assertEqual(capped["coverage"]["status"], "partial")
+        self.assertFalse(any(b["kind"] == "source-backed"
+                             for p in capped["components"] for b in p["boundary_basis"]))

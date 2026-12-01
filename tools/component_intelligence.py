@@ -83,7 +83,7 @@ class Mapping:
                 return None
             self.components[path] = {
                 "path": path, "inherited_component": path in self.roots,
-                "root_fallback": path == "." and path not in self.roots,
+                "root_fallback": False,
                 "boundary_basis": [], "status": "unresolved", "roles": [],
                 "technologies": [], "runtime_verified": False,
             }
@@ -235,13 +235,24 @@ class Mapping:
         # Derive status only from retained evidence; goals never supply observed evidence.
         observed = set()
         for root, p in sorted(self.components.items()):
+            # IA-003-002: the inherited first sample may be unsafe. Recover a
+            # boundary only from already validated and retained language evidence.
+            if not any(x["kind"] == "source-backed" for x in p["boundary_basis"]):
+                sample = next((ev for t in p["technologies"]
+                               if t["category"] == "programming_language"
+                               for ev in t["evidence"]
+                               if ev["classification"] == "observed"
+                               and ev["locator"] == "inherited-languages"), None)
+                if sample is not None:
+                    self.boundary(p, "source-backed", sample)
             source = any(x["evidence"] is not None for x in p["boundary_basis"]) or bool(p["technologies"]) or any(x["evidence"] is not None for x in p["roles"])
             planned = any(x["kind"] == "goal" for x in p["boundary_basis"])
             if source:
                 observed.add(root)
             p["status"] = "mixed" if source and planned else "observed" if source else "planned-only" if planned else "unresolved"
-            if root == "." and not any(x["kind"] == "manifest-backed" for x in p["boundary_basis"]):
-                p["root_fallback"] = True
+            # IA-003-001: a planned or unresolved root is not observed ownership.
+            p["root_fallback"] = (root == "." and source
+                                  and not any(x["kind"] == "manifest-backed" for x in p["boundary_basis"]))
             if not any(x["kind"] == "functional" and x["classification"] == "inferred" for x in p["roles"]):
                 self.diag("unresolved-functional-responsibility", root)
         # Nearest observed ancestor, not a prefix match or all-pairs expansion.
