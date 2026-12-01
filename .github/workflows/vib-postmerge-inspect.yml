@@ -1,4 +1,4 @@
-name: Inspect merged Code Stack checkpoint without mutations
+name: Reproduce exact VIB closure compatibility blockers
 on:
   push:
     branches: ['verify/vib-postmerge-1']
@@ -8,7 +8,7 @@ permissions:
   pull-requests: read
   actions: read
 jobs:
-  inspect:
+  read-only-reproduction:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -18,15 +18,55 @@ jobs:
         with:
           ref: '35fbde94148d445d218bb7d10ba915501bef1fd0'
           persist-credentials: false
-      - name: Exact VIB checkout
+      - name: Exact installed checkout
         run: test "$(git rev-parse HEAD)" = '35fbde94148d445d218bb7d10ba915501bef1fd0'
-      - name: Native merged checkpoint inspection
+      - name: Native policy and lifecycle refusal reproduction
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m tools.session --target vixttha/Code-Stack --expected-sha 35fbde94148d445d218bb7d10ba915501bef1fd0 inspect --issue 1
-      - name: Native read-only recovery advisory
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m tools.session --target vixttha/Code-Stack --expected-sha 35fbde94148d445d218bb7d10ba915501bef1fd0 inspect --issue 1 --recovery-plan
+        run: |
+          python - <<'PY'
+          import os
+          from tools import install, session, standard, lifecycle
+          api=install.GitHub(os.environ['GH_TOKEN'])
+          repo='vixttha/Code-Stack'
+          state=session.load(api,repo,'35fbde94148d445d218bb7d10ba915501bef1fd0')
+          active=state['handoff']['active']
+          assert active['issue']==1 and active['phase']=='Head'
+          assert state['product_sha']=='da61fb92b41f024481b739709757954bdd56ded1'
+          row=state['ledger']['issues'][0]
+          assert len(row['acceptance'])==24
+          policy={'schema_version':1,'repository':repo,'repository_id':state['manifest']['target_repository_id'],
+                  'product_branch':'main','source_sha':state['manifest']['source_sha'],
+                  'installed_sha':state['ref'],'pull_request':2,'head_sha':active['candidate_sha'],
+                  'base_sha':active['integration_base_sha'],'merge_sha':state['product_sha'],
+                  'issues':[{'issue':1,'version':row['version'],'fix_sha':active['fix_sha'],
+                             'criteria':[{'text':x,'checks':[]} for x in row['acceptance']]}]}
+          # Deliberately incomplete negative-control policy: no fabricated test mappings.
+          def refusal(label, call, expected):
+              try:
+                  call()
+              except ValueError as exc:
+                  assert expected in str(exc), (label,str(exc))
+                  print(label+': EXPECTED REFUSAL: '+str(exc))
+              else:
+                  raise AssertionError(label+' unexpectedly accepted')
+          refusal('A: mixed-evidence policy cannot omit workflow checks',
+                  lambda:standard.validate_policy(policy),'checks')
+          refusal('B: native lifecycle refuses active upgrade',
+                  lambda:lifecycle.idle_state(api,repo,state['ref']),'Finish active work')
+          preview={**policy,'merge_sha':active['integration_merge_sha']}
+          for suffix in ('','/attempts/1'):
+              run=api.request('GET',state['prefix']+'/actions/runs/46560590856'+suffix)
+              print('Current premerge association count:',len(run.get('pull_requests',[])),suffix or 'latest')
+              if not run.get('pull_requests') and run.get('head_sha')!=preview['merge_sha']:
+                  refusal('C: historical preview association missing',
+                          lambda:standard.check_pr_run(run,preview,46560590856,1,api=api,prefix=state['prefix']),
+                          'Run PR association')
+              else:
+                  print('C: association available or exact preview head; review actual identity')
+          assert install.read_ref(api,state['prefix'],install.BRANCH)==state['ref']
+          assert install.read_ref(api,state['prefix'],'main')==state['product_sha']
+          print('Read-only reproduction complete; no ledger, package, product or issue mutation.')
+          PY
       - name: Unchanged checkout
         run: test -z "$(git status --porcelain)"
