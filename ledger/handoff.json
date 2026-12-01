@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "d80080cc7dd320ea09840262a016e8791e48a1aa",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "d80080cc7dd320ea09840262a016e8791e48a1aa",
+    "integration_base_sha": "da61fb92b41f024481b739709757954bdd56ded1",
+    "integration_merge_sha": "4533792e2cb56c528f2e7e982b6d36fe4884fc65",
     "issue": 5,
-    "next_action": "Owner-approved CS-ATD-002 r1; exact 13 paths; AC29\u201331 separate mandatory gates; no merge or release",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Exact 13-path candidate and PR preview bound; qualify T01\u2013T12 on both public runners; AC29\u201331 remain separate gates",
+    "phase": "Validate",
+    "pull_request": 6,
     "version": "v0.0.3.2"
   },
   "history": [
