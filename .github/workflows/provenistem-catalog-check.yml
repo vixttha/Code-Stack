@@ -1,4 +1,4 @@
-name: Validate corrected Provenistem catalog
+name: Validate frozen CS-ATD-002 planning catalog
 on:
   push:
     branches:
@@ -9,14 +9,16 @@ jobs:
   catalog:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - name: Checkout exact corrected catalog
+      - name: Checkout exact planning catalog
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: '1c33e520f65be572acf5f26cd6a32dcbc799bf7b'
+          ref: 'd6c045091cb1f9b656b6c2fd17bf7a66e0e658cc'
           persist-credentials: false
       - name: Confirm source revision
-        run: test "$(git rev-parse HEAD)" = '1c33e520f65be572acf5f26cd6a32dcbc799bf7b'
+        run: test "$(git rev-parse HEAD)" = 'd6c045091cb1f9b656b6c2fd17bf7a66e0e658cc'
       - name: Native catalog and dossier validation
         run: python3 tools/library.py check --context
       - name: Confirm read-only validation
