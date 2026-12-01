@@ -1,0 +1,79 @@
+test_dirty_work_is_excluded (test_audit.AuditTests.test_dirty_work_is_excluded) ... ok
+test_discovers_and_audits_as_a_copied_kit (test_audit.AuditTests.test_discovers_and_audits_as_a_copied_kit) ... ok
+test_divergent_comparison_is_unknown (test_audit.AuditTests.test_divergent_comparison_is_unknown) ... ok
+test_explicit_overrides_and_stale_review (test_audit.AuditTests.test_explicit_overrides_and_stale_review) ... ok
+test_freshness_docs_only_stack_changes_and_release (test_audit.AuditTests.test_freshness_docs_only_stack_changes_and_release) ... ok
+test_generated_and_vendored_overrides_disallow_a_name (test_audit.AuditTests.test_generated_and_vendored_overrides_disallow_a_name) ... ok
+test_inventory_reports_languages_formats_and_review_boundaries (test_audit.AuditTests.test_inventory_reports_languages_formats_and_review_boundaries) ... ok
+test_malformed_values_have_field_diagnostics (test_audit.AuditTests.test_malformed_values_have_field_diagnostics) ... ok
+test_missing_comparison_is_unknown (test_audit.AuditTests.test_missing_comparison_is_unknown) ... ok
+test_repo_evidence_links_must_match_bound_location (test_audit.AuditTests.test_repo_evidence_links_must_match_bound_location) ... ok
+test_repo_evidence_path_must_exist (test_audit.AuditTests.test_repo_evidence_path_must_exist) ... ok
+test_repo_evidence_sha_must_match_pin (test_audit.AuditTests.test_repo_evidence_sha_must_match_pin) ... ok
+test_requires_detected_languages_and_declared_formats (test_audit.AuditTests.test_requires_detected_languages_and_declared_formats) ... ok
+test_stale_and_missing_evidence_ids_are_rejected (test_audit.AuditTests.test_stale_and_missing_evidence_ids_are_rejected) ... ok
+test_wrong_checkout_and_source_fragments_are_rejected (test_audit.AuditTests.test_wrong_checkout_and_source_fragments_are_rejected) ... ok
+test_component_associations_and_order (test_discovery.T01Inventory.test_component_associations_and_order) ... ok
+test_inherited_inventory_categories_and_normalized_identity (test_discovery.T01Inventory.test_inherited_inventory_categories_and_normalized_identity) ... fatal: path 'tools/stack.py' exists on disk, but not in 'da61fb92b41f024481b739709757954bdd56ded1'
+ERROR
+test_direct_optional_and_unsupported (test_discovery.T02Python.test_direct_optional_and_unsupported) ... ok
+test_scoped_sections_versions_and_unsupported (test_discovery.T03JavaScript.test_scoped_sections_versions_and_unsupported) ... ok
+test_tables_and_unsupported (test_discovery.T04Rust.test_tables_and_unsupported) ... ok
+test_direct_requirements_only (test_discovery.T05Go.test_direct_requirements_only) ... ok
+test_exact_unity_marker_segments (test_discovery.T06Evidence.test_exact_unity_marker_segments) ... ok
+test_missing_markers_do_not_create_engines (test_discovery.T06Evidence.test_missing_markers_do_not_create_engines) ... ok
+test_pinned_evidence_conflicts_ownership_and_engines (test_discovery.T06Evidence.test_pinned_evidence_conflicts_ownership_and_engines) ... ok
+test_malformed_size_depth_and_secret_redaction (test_discovery.T07Safety.test_malformed_size_depth_and_secret_redaction) ... ok
+test_only_git_read_commands_and_no_network_or_target_execution (test_discovery.T07Safety.test_only_git_read_commands_and_no_network_or_target_execution) ... ok
+test_oversized_runtime_constraint_not_emitted (test_discovery.T07Safety.test_oversized_runtime_constraint_not_emitted) ... ok
+test_real_legacy_registry_and_decisions (test_discovery.T08Compatibility.test_real_legacy_registry_and_decisions) ... fatal: path 'tools/stack.py' exists on disk, but not in 'da61fb92b41f024481b739709757954bdd56ded1'
+ERROR
+test_deterministic_output_rendering_and_receipt (test_discovery.T09Outputs.test_deterministic_output_rendering_and_receipt) ... ok
+test_contract_entry_and_skill_links (test_foundation.FoundationTests.test_contract_entry_and_skill_links) ... ok
+test_example_is_not_a_live_installation (test_foundation.FoundationTests.test_example_is_not_a_live_installation) ... ok
+test_historical_engine_and_notices (test_foundation.FoundationTests.test_historical_engine_and_notices) ... ok
+test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit (test_stack.PortableStackTests.test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit) ... ok
+test_monorepo_languages_and_forward_plan (test_stack.PortableStackTests.test_monorepo_languages_and_forward_plan) ... ok
+test_pinned_blender_role_and_no_target_execution (test_stack.PortableStackTests.test_pinned_blender_role_and_no_target_execution) ... ok
+test_refresh_preserves_approvals_and_flags_evidence_changes (test_stack.PortableStackTests.test_refresh_preserves_approvals_and_flags_evidence_changes) ... ok
+
+======================================================================
+ERROR: test_inherited_inventory_categories_and_normalized_identity (test_discovery.T01Inventory.test_inherited_inventory_categories_and_normalized_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmpe6h2cms8/v0.0.3.2/tools/test_discovery.py", line 79, in test_inherited_inventory_categories_and_normalized_identity
+    old = self.legacy().build_registry(self.repo, rev, "fixture", None, {}, [])
+          ^^^^^^^^^^^^^
+  File "/tmp/tmpe6h2cms8/v0.0.3.2/tools/test_discovery.py", line 66, in legacy
+    raw = subprocess.check_output(["git", "-C", str(ROOT), "show", BASE+":tools/stack.py"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/tmp/tmpe6h2cms8/v0.0.3.2', 'show', 'da61fb92b41f024481b739709757954bdd56ded1:tools/stack.py']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_real_legacy_registry_and_decisions (test_discovery.T08Compatibility.test_real_legacy_registry_and_decisions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmpe6h2cms8/v0.0.3.2/tools/test_discovery.py", line 284, in test_real_legacy_registry_and_decisions
+    legacy=self.legacy()
+           ^^^^^^^^^^^^^
+  File "/tmp/tmpe6h2cms8/v0.0.3.2/tools/test_discovery.py", line 66, in legacy
+    raw = subprocess.check_output(["git", "-C", str(ROOT), "show", BASE+":tools/stack.py"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/tmp/tmpe6h2cms8/v0.0.3.2', 'show', 'da61fb92b41f024481b739709757954bdd56ded1:tools/stack.py']' returned non-zero exit status 128.
+
+----------------------------------------------------------------------
+Ran 36 tests in 2.445s
+
+FAILED (errors=2)
+CODE_STACK_REVIEW_RECEIPT {"evidence_paths_bound": 2, "external_links_fetched": 0, "outputs_sha256": {"REPORT.md": "b8a48d6095844d32d4cd33d6de575c710a8d64b84c47dd71d12024610d32b958", "code-stack.json": "2e3ba584d4e8b3e977a550e49f92891e6f1bd85fcec77076a0f68050b163e226"}, "package_version": "v0.0.3.2", "receipt_version": 1, "recommendations": 4, "result": "pass", "runtime_validated": false, "source_commit": "02bd98eb3fb7ade146553b6ccae51cbcb47c5573", "source_ref": "02bd98eb3fb7ade146553b6ccae51cbcb47c5573", "source_repository": null, "template_commit": "da61fb92b41f024481b739709757954bdd56ded1", "template_version": "v0.0.3", "tracked_entries": 2}
+CODE_STACK_REVIEW_RECEIPT {"evidence_paths_bound": 2, "external_links_fetched": 0, "outputs_sha256": {"REPORT.md": "b8a48d6095844d32d4cd33d6de575c710a8d64b84c47dd71d12024610d32b958", "code-stack.json": "2e3ba584d4e8b3e977a550e49f92891e6f1bd85fcec77076a0f68050b163e226"}, "package_version": "v0.0.3.2", "receipt_version": 1, "recommendations": 4, "result": "pass", "runtime_validated": false, "source_commit": "02bd98eb3fb7ade146553b6ccae51cbcb47c5573", "source_ref": "02bd98eb3fb7ade146553b6ccae51cbcb47c5573", "source_repository": null, "template_commit": "da61fb92b41f024481b739709757954bdd56ded1", "template_version": "v0.0.3", "tracked_entries": 2}

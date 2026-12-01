@@ -1,0 +1,354 @@
+{
+  "case_plan_sha256": "205f4303de66bf796652c4fb19f09b79b20a12f6ff124cfd3dc76eed9720670b",
+  "cases": [
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-023",
+      "detail": "",
+      "line": 208,
+      "native_id": "test_audit.AuditTests.test_dirty_work_is_excluded",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-011",
+      "detail": "",
+      "line": 99,
+      "native_id": "test_audit.AuditTests.test_discovers_and_audits_as_a_copied_kit",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-014",
+      "detail": "",
+      "line": 145,
+      "native_id": "test_audit.AuditTests.test_divergent_comparison_is_unknown",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-021",
+      "detail": "",
+      "line": 188,
+      "native_id": "test_audit.AuditTests.test_explicit_overrides_and_stale_review",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-012",
+      "detail": "",
+      "line": 129,
+      "native_id": "test_audit.AuditTests.test_freshness_docs_only_stack_changes_and_release",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-022",
+      "detail": "",
+      "line": 198,
+      "native_id": "test_audit.AuditTests.test_generated_and_vendored_overrides_disallow_a_name",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-010",
+      "detail": "",
+      "line": 88,
+      "native_id": "test_audit.AuditTests.test_inventory_reports_languages_formats_and_review_boundaries",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-015",
+      "detail": "",
+      "line": 152,
+      "native_id": "test_audit.AuditTests.test_malformed_values_have_field_diagnostics",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-013",
+      "detail": "",
+      "line": 141,
+      "native_id": "test_audit.AuditTests.test_missing_comparison_is_unknown",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-017",
+      "detail": "",
+      "line": 162,
+      "native_id": "test_audit.AuditTests.test_repo_evidence_links_must_match_bound_location",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-018",
+      "detail": "",
+      "line": 167,
+      "native_id": "test_audit.AuditTests.test_repo_evidence_path_must_exist",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-019",
+      "detail": "",
+      "line": 174,
+      "native_id": "test_audit.AuditTests.test_repo_evidence_sha_must_match_pin",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-020",
+      "detail": "",
+      "line": 179,
+      "native_id": "test_audit.AuditTests.test_requires_detected_languages_and_declared_formats",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-016",
+      "detail": "",
+      "line": 157,
+      "native_id": "test_audit.AuditTests.test_stale_and_missing_evidence_ids_are_rejected",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "3c2a679571089203951c2466da78e540a5489037",
+      "case_id": "CS-AUDIT-024",
+      "detail": "",
+      "line": 212,
+      "native_id": "test_audit.AuditTests.test_wrong_checkout_and_source_fragments_are_rejected",
+      "outcome": "PASS",
+      "path": "tools/test_audit.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-002",
+      "detail": "",
+      "line": 92,
+      "native_id": "test_discovery.T01Inventory.test_component_associations_and_order",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-001",
+      "detail": "",
+      "line": 73,
+      "native_id": "test_discovery.T01Inventory.test_inherited_inventory_categories_and_normalized_identity",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-003",
+      "detail": "",
+      "line": 105,
+      "native_id": "test_discovery.T02Python.test_direct_optional_and_unsupported",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-004",
+      "detail": "",
+      "line": 127,
+      "native_id": "test_discovery.T03JavaScript.test_scoped_sections_versions_and_unsupported",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-005",
+      "detail": "",
+      "line": 142,
+      "native_id": "test_discovery.T04Rust.test_tables_and_unsupported",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-006",
+      "detail": "",
+      "line": 169,
+      "native_id": "test_discovery.T05Go.test_direct_requirements_only",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-008",
+      "detail": "",
+      "line": 228,
+      "native_id": "test_discovery.T06Evidence.test_exact_unity_marker_segments",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-009",
+      "detail": "",
+      "line": 233,
+      "native_id": "test_discovery.T06Evidence.test_missing_markers_do_not_create_engines",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-007",
+      "detail": "",
+      "line": 191,
+      "native_id": "test_discovery.T06Evidence.test_pinned_evidence_conflicts_ownership_and_engines",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-010",
+      "detail": "",
+      "line": 241,
+      "native_id": "test_discovery.T07Safety.test_malformed_size_depth_and_secret_redaction",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-012",
+      "detail": "",
+      "line": 262,
+      "native_id": "test_discovery.T07Safety.test_only_git_read_commands_and_no_network_or_target_execution",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-011",
+      "detail": "",
+      "line": 256,
+      "native_id": "test_discovery.T07Safety.test_oversized_runtime_constraint_not_emitted",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-013",
+      "detail": "",
+      "line": 281,
+      "native_id": "test_discovery.T08Compatibility.test_real_legacy_registry_and_decisions",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "a51b2709d6e4800f3cf1208c8851e6315243d887",
+      "case_id": "CS-DISCOVERY-014",
+      "detail": "",
+      "line": 303,
+      "native_id": "test_discovery.T09Outputs.test_deterministic_output_rendering_and_receipt",
+      "outcome": "PASS",
+      "path": "tools/test_discovery.py"
+    },
+    {
+      "blob": "eecce64aace1493267652e0d6a757e049db30026",
+      "case_id": "CS-FOUNDATION-003",
+      "detail": "",
+      "line": 53,
+      "native_id": "test_foundation.FoundationTests.test_contract_entry_and_skill_links",
+      "outcome": "PASS",
+      "path": "tools/test_foundation.py"
+    },
+    {
+      "blob": "eecce64aace1493267652e0d6a757e049db30026",
+      "case_id": "CS-FOUNDATION-002",
+      "detail": "",
+      "line": 37,
+      "native_id": "test_foundation.FoundationTests.test_example_is_not_a_live_installation",
+      "outcome": "PASS",
+      "path": "tools/test_foundation.py"
+    },
+    {
+      "blob": "eecce64aace1493267652e0d6a757e049db30026",
+      "case_id": "CS-FOUNDATION-001",
+      "detail": "",
+      "line": 29,
+      "native_id": "test_foundation.FoundationTests.test_historical_engine_and_notices",
+      "outcome": "PASS",
+      "path": "tools/test_foundation.py"
+    },
+    {
+      "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d",
+      "case_id": "CS-STACK-004",
+      "detail": "",
+      "line": 132,
+      "native_id": "test_stack.PortableStackTests.test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit",
+      "outcome": "PASS",
+      "path": "tools/test_stack.py"
+    },
+    {
+      "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d",
+      "case_id": "CS-STACK-002",
+      "detail": "",
+      "line": 83,
+      "native_id": "test_stack.PortableStackTests.test_monorepo_languages_and_forward_plan",
+      "outcome": "PASS",
+      "path": "tools/test_stack.py"
+    },
+    {
+      "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d",
+      "case_id": "CS-STACK-001",
+      "detail": "",
+      "line": 63,
+      "native_id": "test_stack.PortableStackTests.test_pinned_blender_role_and_no_target_execution",
+      "outcome": "PASS",
+      "path": "tools/test_stack.py"
+    },
+    {
+      "blob": "8e0d76207e267e2c2ce5209488bbaed31af2c69d",
+      "case_id": "CS-STACK-003",
+      "detail": "",
+      "line": 109,
+      "native_id": "test_stack.PortableStackTests.test_refresh_preserves_approvals_and_flags_evidence_changes",
+      "outcome": "PASS",
+      "path": "tools/test_stack.py"
+    }
+  ],
+  "command": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "execution": "unittest discovery with instrumented TextTestResult; no modified product files",
+  "python": "3.12.10",
+  "repository": "vixttha/Code-Stack",
+  "run_attempt": "1",
+  "run_id": "46688388292",
+  "runner_image": "win25-vs2026",
+  "runner_os": "Windows",
+  "schema_version": 1,
+  "source_commit": "5c42f75de16f16070280847dd01cb5983400732b",
+  "source_tree": "7ecf568e3a77f59170cb4d4e7c3cc37046cdbcc0",
+  "successful": true,
+  "tests_run": 36,
+  "vault_commit": "d09750b0f653d78b51fabe458f925cad37d5b37f",
+  "version": "v0.0.3.2"
+}

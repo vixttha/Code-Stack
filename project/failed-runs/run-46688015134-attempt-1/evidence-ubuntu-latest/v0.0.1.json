@@ -1,0 +1,111 @@
+{
+  "case_plan_sha256": "205f4303de66bf796652c4fb19f09b79b20a12f6ff124cfd3dc76eed9720670b",
+  "cases": [
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-001",
+      "detail": "",
+      "line": 49,
+      "native_id": "test_audit.AuditTests.test_audits_distinct_languages_and_formats",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-002",
+      "detail": "",
+      "line": 59,
+      "native_id": "test_audit.AuditTests.test_rejects_a_different_checkout",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-006",
+      "detail": "",
+      "line": 81,
+      "native_id": "test_audit.AuditTests.test_rejects_a_missing_required_path",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-003",
+      "detail": "",
+      "line": 64,
+      "native_id": "test_audit.AuditTests.test_rejects_a_moving_ref",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-004",
+      "detail": "",
+      "line": 69,
+      "native_id": "test_audit.AuditTests.test_rejects_an_unregistered_language",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-005",
+      "detail": "",
+      "line": 76,
+      "native_id": "test_audit.AuditTests.test_rejects_review_path_until_classified_or_recorded",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-008",
+      "detail": "",
+      "line": 91,
+      "native_id": "test_audit.AuditTests.test_rejects_source_drift",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-007",
+      "detail": "",
+      "line": 86,
+      "native_id": "test_audit.AuditTests.test_rejects_unsubstantiated_technology",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    },
+    {
+      "blob": "2a2ca3fc38d91e4ebfc48fd74dba56f254ceff1b",
+      "case_id": "CS-AUDIT-009",
+      "detail": "",
+      "line": 96,
+      "native_id": "test_audit.AuditTests.test_uncommitted_files_do_not_enter_the_inventory",
+      "outcome": "PASS",
+      "path": "v0.0.1/tools/test_audit.py"
+    }
+  ],
+  "command": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "v0.0.1/tools",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "execution": "unittest discovery with instrumented TextTestResult; no modified product files",
+  "python": "3.12.16",
+  "repository": "vixttha/Code-Stack",
+  "run_attempt": "1",
+  "run_id": "46688015134",
+  "runner_image": "ubuntu26",
+  "runner_os": "Linux",
+  "schema_version": 1,
+  "source_commit": "1d9c7142599193c43f70769e0f8388761c7d1bd5",
+  "source_tree": "ee80aaea8f8d34681ed2954c3091b3d0a6f11d75",
+  "successful": true,
+  "tests_run": 9,
+  "vault_commit": "1ed9ec2f20f0324ea9d3279d3525b20c79ec8bce",
+  "version": "v0.0.1"
+}
