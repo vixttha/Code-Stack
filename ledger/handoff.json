@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "e83eeb42481d7e73c4bf3f5852d14e2ce03d7ced",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "e83eeb42481d7e73c4bf3f5852d14e2ce03d7ced",
+    "integration_base_sha": "802e352157a7e5a25a70f69fca265efbe5dae76d",
+    "integration_merge_sha": "146e317f96cce80fb7d33819872e33b09b1f353d",
     "issue": 1,
-    "next_action": "Owner-approved CS-TAF-001 r1, 20-file envelope, Layers 1\u20133, no merge or release",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Exact 20-path candidate; verify ordinary regression and structural checks",
+    "phase": "Validate",
+    "pull_request": 2,
     "version": "v0.0.3.1"
   },
   "history": [],
