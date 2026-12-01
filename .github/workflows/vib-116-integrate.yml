@@ -1,0 +1,126 @@
+name: Owner-approved native Code Stack integration disposition
+on:
+  push:
+    branches: ['verify/vib-116-integrate-1']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '33175d8ffd74e6f031fb3e6465928d17bf956f80'
+          persist-credentials: false
+      - name: Exact installed source checkout
+        run: test "$(git rev-parse HEAD)" = '33175d8ffd74e6f031fb3e6465928d17bf956f80'
+      - name: Native integrated disposition with guarded transport
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os,time,copy,json
+          from tools import install,session,standard,lifecycle
+          target='vixttha/Code-Stack'
+          old='33175d8ffd74e6f031fb3e6465928d17bf956f80'
+          source='8d9a6e0e173906ef47429991b7dd0aa10c230678'
+          product='da61fb92b41f024481b739709757954bdd56ded1'
+          basis='a0f5e2a71c664e677c73f9e4130baed3522f3d010f94e4f73367439bb2b82a3c'
+          prefix=install.repo_path(target)
+          upstream=install.repo_path(install.SOURCE)
+          writes=[]
+          ticket={}
+          expected={}
+          class Guarded(install.GitHub):
+              def request(self,method,path,body=None):
+                  if method=='GET':
+                      return super().request(method,path,body)
+                  if method=='POST' and path==prefix+'/git/trees':
+                      assert body['base_tree']==original_tree
+                      assert {v['path'] for v in body['tree']}=={session.LEDGER,session.HANDOFF}
+                      assert len(body['tree'])==2
+                      for v in body['tree']:
+                          assert v['type']=='blob' and v['mode']=='100644'
+                          assert v['content']==install.render(expected[v['path']])
+                  elif method=='POST' and path==prefix+'/git/commits':
+                      assert body['parents']==[old]
+                  elif method=='PATCH' and path==prefix+'/git/refs/heads/'+install.BRANCH:
+                      assert body=={'sha':ticket['candidate_sha'],'force':False}
+                      assert install.read_ref(self,prefix,install.BRANCH)==old
+                      assert install.read_ref(self,prefix,'main')==product
+                      assert install.read_ref(self,upstream,'main')==source
+                      assert install.read_ref(self,upstream,install.BRANCH)=='d15dc8df0adc4112677bf3adb36fdf7c4e90afb2'
+                      assert session.get_issue(self,state,1)['state']=='open'
+                      standard.incident_approval(policy)
+                      tree,entries=lifecycle.tree_entries(self,prefix,ticket['candidate_sha'])
+                      assert tree==ticket['tree_sha']
+                      after={p:v for p,v in entries.items() if v[0]!='tree'}
+                      assert set(after)==set(before)
+                      assert {p for p in before if before[p]!=after[p]}=={session.LEDGER,session.HANDOFF}
+                  else:
+                      raise ValueError('Unapproved mutation refused: '+method+' '+path)
+                  assert (method,path) not in writes
+                  writes.append((method,path))
+                  return super().request(method,path,body)
+          api=Guarded(os.environ['GH_TOKEN'])
+          state=session.load(api,target,old)
+          assert state['product_sha']==product and state['manifest']['source_sha']==source
+          assert install.read_ref(api,upstream,'main')==source
+          assert install.read_ref(api,upstream,install.BRANCH)=='d15dc8df0adc4112677bf3adb36fdf7c4e90afb2'
+          assert session.get_issue(api,state,1)['state']=='open'
+          original_tree,entries=lifecycle.tree_entries(api,prefix,old)
+          before={p:v for p,v in entries.items() if v[0]!='tree'}
+          head,pr=standard.incident_state(api,state)
+          receipt=api.request('GET',prefix+'/issues/comments/7300245745')['body']
+          policy=json.loads(receipt.split('```json\n',1)[1].split('\n```',1)[0])
+          assert 'approval' not in policy and session.closure_digest(policy)==basis
+          assert policy['head_digest']==session.closure_digest(head)
+          now=int(time.time())
+          decision="Owner approves exact unsigned Code Stack VIB closure policy basis a0f5e2a71c664e677c73f9e4130baed3522f3d010f94e4f73367439bb2b82a3c at installed revision 33175d8ffd74e6f031fb3e6465928d17bf956f80, accepts documented mixed-evidence mappings and residual limitations, and authorizes native integrated disposition only after reconfirmation of every binding. Preserve all 24 immutable criteria, previous receipts and frozen production revision. Do not close GitHub issues, publish a release or begin v0.0.3.2."
+          policy['approval']={'policy_sha256':basis,'owner_decision':decision,'approved_at':now,'expires_at':now+3600}
+          assert standard.incident_approval(policy)==decision
+          digest=session.closure_digest(policy)
+          print('APPROVED_CLOSURE_POLICY_SHA256='+digest,flush=True)
+          print('BEGIN_APPROVED_CLOSURE_POLICY',flush=True)
+          print(install.render(policy),end='',flush=True)
+          print('END_APPROVED_CLOSURE_POLICY',flush=True)
+          ledger,handoff=session.finish(api,state,'integrated',decision,policy=policy,issue=1)
+          assert len(ledger['issues'])==1
+          assert ledger['issues'][0]=={**state['ledger']['issues'][0],'state':'integrated'}
+          assert handoff['active'] is None and handoff['history'][:-1]==state['handoff']['history']
+          assert len(handoff['history'])==len(state['handoff']['history'])+1
+          record=handoff['history'][-1]
+          assert record['merged_sha']==product and record['disposition']=='integrated'
+          assert record['decision']==session.integration_decision(decision,policy)
+          assert record['handoff']['evidence']==head['evidence']+['https://github.com/vixttha/Code-Stack/actions/runs/46561146915/attempts/1']
+          expected.update({session.LEDGER:ledger,session.HANDOFF:handoff})
+          def retain(t):
+              ticket.update(t)
+              print('RECOVERY_TICKET='+json.dumps(t,sort_keys=True),flush=True)
+          result=session.save(api,state,ledger,handoff,apply=True,issue=1,policy=policy,incident_approved=True,operation_id=digest,on_recovery_ticket=retain)
+          assert result['status']=='saved'
+          new=result['installed_sha']
+          assert new==ticket['candidate_sha']
+          observed=session.load(api,target,new)
+          assert observed['ledger']==ledger and observed['handoff']==handoff
+          assert observed['manifest']==state['manifest'] and observed['product_sha']==product
+          assert install.read_ref(api,prefix,install.BRANCH)==new
+          assert install.read_ref(api,prefix,'main')==product
+          assert session.get_issue(api,observed,1)['state']=='open'
+          assert install.read_ref(api,upstream,install.BRANCH)=='d15dc8df0adc4112677bf3adb36fdf7c4e90afb2'
+          print('BEGIN_NATIVE_INTEGRATION_RESULT',flush=True)
+          print(install.render(result),end='',flush=True)
+          print('END_NATIVE_INTEGRATION_RESULT',flush=True)
+          print('LEDGER_SHA256='+session.closure_digest(observed['ledger']),flush=True)
+          print('HANDOFF_SHA256='+session.closure_digest(observed['handoff']),flush=True)
+          print('INTEGRATED_ARCHIVE_SHA256='+session.closure_digest(record),flush=True)
+          print('NATIVE_READBACK_VERIFIED; ISSUE_OPEN; PRODUCT_UNCHANGED',flush=True)
+          PY
+      - name: Unchanged source checkout
+        run: test -z "$(git status --porcelain)"
