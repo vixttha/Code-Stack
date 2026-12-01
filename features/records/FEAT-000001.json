@@ -25,6 +25,13 @@
       "source_sha": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
       "source_path": "v0.0.3/tools/scan.py",
       "receipt": "https://github.com/vixttha/Code-Stack/blob/61a894a2fe8157a2a23c4e2ea2ecf850a9e700de/v0.0.3/tools/scan.py"
+    },
+    {
+      "kind": "implementation",
+      "claim": "Advanced Technology Discovery v0.0.3.2 implements bounded static discovery across supported categories with exact evidence and explicit limits; broader feature coverage remains open.",
+      "source_sha": "5c42f75de16f16070280847dd01cb5983400732b",
+      "source_path": "tools/discovery.py",
+      "receipt": "https://github.com/vixttha/Code-Stack/actions/runs/46586155813/attempts/1"
     }
   ],
   "release_membership": "NOT_ASSERTED"
