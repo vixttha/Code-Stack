@@ -1,0 +1,28 @@
+name: Native Worker to Validate corrected v0.0.3.3
+on:
+  push:
+    branches: ['verify/vib-v0033-r2-validate']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'feb2641c5261249f832db5cea0ff7824b1a7d634'
+          persist-credentials: false
+      - name: Native exact candidate transition
+        run: |
+          test "$(git rev-parse HEAD)" = 'feb2641c5261249f832db5cea0ff7824b1a7d634'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha feb2641c5261249f832db5cea0ff7824b1a7d634 advance --issue 7 --fix 0c46bb9451ced7953fc349b88e768089b3cd16aa --candidate 0c46bb9451ced7953fc349b88e768089b3cd16aa --pr 8 --note 'Correct IA-003-001 and IA-003-002 only; original 13 focused methods preserved plus two; exact candidate and preview; no staging'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha feb2641c5261249f832db5cea0ff7824b1a7d634 advance --issue 7 --fix 0c46bb9451ced7953fc349b88e768089b3cd16aa --candidate 0c46bb9451ced7953fc349b88e768089b3cd16aa --pr 8 --note 'Correct IA-003-001 and IA-003-002 only; original 13 focused methods preserved plus two; exact candidate and preview; no staging' --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
