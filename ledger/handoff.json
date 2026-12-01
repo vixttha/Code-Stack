@@ -1,13 +1,15 @@
 {
   "active": {
     "candidate_sha": "0c46bb9451ced7953fc349b88e768089b3cd16aa",
-    "evidence": [],
+    "evidence": [
+      "https://github.com/vixttha/Code-Stack/actions/runs/46710101271/attempts/1"
+    ],
     "fix_sha": "0c46bb9451ced7953fc349b88e768089b3cd16aa",
     "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
     "integration_merge_sha": "9f007e2e6cd0e12fa104cb62e4bc8bcb4322188a",
     "issue": 7,
-    "next_action": "Correct IA-003-001 and IA-003-002 only; original 13 focused methods preserved plus two; exact candidate and preview; no staging",
-    "phase": "Validate",
+    "next_action": "Corrected exact preview passed all T01-T12 on Ubuntu and Windows; 36 inherited and 15 focused tests per OS; enter same-agent Internal Auditor; no staging",
+    "phase": "Internal Auditor",
     "pull_request": 8,
     "version": "v0.0.3.3"
   },
