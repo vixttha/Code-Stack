@@ -1,0 +1,24 @@
+test_dirty_work_is_excluded (test_audit.AuditTests.test_dirty_work_is_excluded) ... ok
+test_discovers_and_audits_as_a_copied_kit (test_audit.AuditTests.test_discovers_and_audits_as_a_copied_kit) ... ok
+test_divergent_comparison_is_unknown (test_audit.AuditTests.test_divergent_comparison_is_unknown) ... ok
+test_explicit_overrides_and_stale_review (test_audit.AuditTests.test_explicit_overrides_and_stale_review) ... ok
+test_freshness_docs_only_stack_changes_and_release (test_audit.AuditTests.test_freshness_docs_only_stack_changes_and_release) ... ok
+test_generated_and_vendored_overrides_disallow_a_name (test_audit.AuditTests.test_generated_and_vendored_overrides_disallow_a_name) ... ok
+test_inventory_reports_languages_formats_and_review_boundaries (test_audit.AuditTests.test_inventory_reports_languages_formats_and_review_boundaries) ... ok
+test_malformed_values_have_field_diagnostics (test_audit.AuditTests.test_malformed_values_have_field_diagnostics) ... ok
+test_missing_comparison_is_unknown (test_audit.AuditTests.test_missing_comparison_is_unknown) ... ok
+test_repo_evidence_links_must_match_bound_location (test_audit.AuditTests.test_repo_evidence_links_must_match_bound_location) ... ok
+test_repo_evidence_path_must_exist (test_audit.AuditTests.test_repo_evidence_path_must_exist) ... ok
+test_repo_evidence_sha_must_match_pin (test_audit.AuditTests.test_repo_evidence_sha_must_match_pin) ... ok
+test_requires_detected_languages_and_declared_formats (test_audit.AuditTests.test_requires_detected_languages_and_declared_formats) ... ok
+test_stale_and_missing_evidence_ids_are_rejected (test_audit.AuditTests.test_stale_and_missing_evidence_ids_are_rejected) ... ok
+test_wrong_checkout_and_source_fragments_are_rejected (test_audit.AuditTests.test_wrong_checkout_and_source_fragments_are_rejected) ... ok
+test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit (test_stack.PortableStackTests.test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit) ... ok
+test_monorepo_languages_and_forward_plan (test_stack.PortableStackTests.test_monorepo_languages_and_forward_plan) ... ok
+test_pinned_blender_role_and_no_target_execution (test_stack.PortableStackTests.test_pinned_blender_role_and_no_target_execution) ... ok
+test_refresh_preserves_approvals_and_flags_evidence_changes (test_stack.PortableStackTests.test_refresh_preserves_approvals_and_flags_evidence_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.592s
+
+OK

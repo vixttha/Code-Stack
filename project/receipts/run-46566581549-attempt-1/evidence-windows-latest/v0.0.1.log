@@ -1,0 +1,14 @@
+test_audits_distinct_languages_and_formats (test_audit.AuditTests.test_audits_distinct_languages_and_formats) ... ok
+test_rejects_a_different_checkout (test_audit.AuditTests.test_rejects_a_different_checkout) ... ok
+test_rejects_a_missing_required_path (test_audit.AuditTests.test_rejects_a_missing_required_path) ... ok
+test_rejects_a_moving_ref (test_audit.AuditTests.test_rejects_a_moving_ref) ... ok
+test_rejects_an_unregistered_language (test_audit.AuditTests.test_rejects_an_unregistered_language) ... ok
+test_rejects_review_path_until_classified_or_recorded (test_audit.AuditTests.test_rejects_review_path_until_classified_or_recorded) ... ok
+test_rejects_source_drift (test_audit.AuditTests.test_rejects_source_drift) ... ok
+test_rejects_unsubstantiated_technology (test_audit.AuditTests.test_rejects_unsubstantiated_technology) ... ok
+test_uncommitted_files_do_not_enter_the_inventory (test_audit.AuditTests.test_uncommitted_files_do_not_enter_the_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.376s
+
+OK
