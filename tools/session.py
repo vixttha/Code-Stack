@@ -159,6 +159,72 @@ _HISTORICAL_ARCHIVE_DIGESTS = {
     80: "81576e11242eed6a108c55af6fec584e7c1bdbecd604aecb8d23c4620b4ec5fc",
 }
 
+# Final Head acceptance was appended as archive occurrence 99. Its additional
+# metadata and mixed evidence references are accepted only for this exact,
+# immutable record. This is a read-compatibility projection, not a new writer
+# schema or a relaxation of active handoff validation.
+_FINAL_HEAD_ARCHIVE_DIGESTS = {
+    99: "8113a3744aff4d263800619b792aca139f56b84228236f0bb5a9483994ba7100",
+}
+_FINAL_HEAD_ARCHIVE_METADATA = {
+    "archive_index": 99,
+    "canonical_candidate_sha": "091ced289f90b9784cc087f24104d337cad987ff",
+    "canonical_parent_sha": "f159ade0c40350e0db88fce1216c3eb2c66e554b",
+    "canonical_tree_sha": "fc884551208c7c4274c41c02ca91210e2fade50d",
+    "closure_event_id": 37586012361,
+    "closure_event_commit": "824c13ac7a8970c887a0d31a0640c694715973cf",
+    "strict_validation": "BLOCKED",
+}
+
+
+def _final_head_evidence_kind(repo, link):
+    """Classify only the typed evidence references in the pinned final Head receipt."""
+    if not isinstance(link, str):
+        raise ValueError("Invalid final Head evidence URL")
+    try:
+        evidence_run(repo, link)
+        return "run"
+    except ValueError:
+        pass
+    prefix = r"https://github\.com/" + re.escape(repo)
+    patterns = (
+        ("commit", prefix + r"/commit/[0-9a-f]{40}"),
+        ("pull", prefix + r"/pull/107"),
+        ("review_comment", prefix + r"/pull/107#issuecomment-7269578795"),
+        ("issue", prefix + r"/issues/96"),
+    )
+    for kind, pattern in patterns:
+        if re.fullmatch(pattern, link):
+            return kind
+    raise ValueError("Unsupported final Head evidence URL")
+
+
+def _final_head_archive_projection(repo, index, record):
+    """Return the strict operational view of the one pinned final Head archive."""
+    digest = _FINAL_HEAD_ARCHIVE_DIGESTS.get(index)
+    if repo != install.SOURCE or digest is None or closure_digest(record) != digest:
+        return None
+    archived = record["handoff"]
+    expected_keys = ACTIVE_KEYS | PIN_KEYS | set(_FINAL_HEAD_ARCHIVE_METADATA)
+    if set(archived) != expected_keys:
+        raise ValueError("Invalid final Head archive metadata schema")
+    if any(archived.get(key) != value for key, value in _FINAL_HEAD_ARCHIVE_METADATA.items()):
+        raise ValueError("Invalid final Head archive metadata")
+    evidence = archived["evidence"]
+    if (not isinstance(evidence, list) or len(evidence) != 9
+            or any(not isinstance(link, str) for link in evidence)
+            or len(set(evidence)) != 9):
+        raise ValueError("Invalid final Head evidence set")
+    kinds = [_final_head_evidence_kind(repo, link) for link in evidence]
+    expected_counts = {"run": 4, "commit": 2, "pull": 1, "review_comment": 1, "issue": 1}
+    if any(kinds.count(kind) != count for kind, count in expected_counts.items()):
+        raise ValueError("Invalid final Head evidence types")
+    operational = {key: archived[key] for key in ACTIVE_KEYS | PIN_KEYS}
+    operational["evidence"] = [
+        link for link, kind in zip(evidence, kinds) if kind == "run"
+    ]
+    return operational
+
 
 def _archive_operational_handoff(repo, index, record):
     """Project only exact historical occurrences onto repository-local evidence.
@@ -168,6 +234,9 @@ def _archive_operational_handoff(repo, index, record):
     strict path. Retain local evidence for all existing stale-run safeguards.
     """
     archived = record["handoff"]
+    final_head = _final_head_archive_projection(repo, index, record)
+    if final_head is not None:
+        return final_head
     digest = _HISTORICAL_ARCHIVE_DIGESTS.get(index)
     if repo != install.SOURCE or digest is None or closure_digest(record) != digest:
         return archived
@@ -1786,6 +1855,9 @@ def finish(api, state, disposition, decision, *, policy=None, issue=None, deferr
             if pr.get("state") != "closed" or pr.get("merged") is not True:
                 raise ValueError("GitHub does not report a closed, merged PR")
             from tools import standard
+            if isinstance(policy,dict) and policy.get("outcome")==standard.CODE_STACK_RECOVERY:
+                if standard.incident_approval(policy)!=decision:
+                    raise ValueError("Incident owner decision differs from reviewed policy")
             merged, links = standard.verify_integration(api, state, active, pr, policy)
             active["evidence"] = list(dict.fromkeys(active["evidence"] + links))
             decision = integration_decision(decision, policy)
@@ -2496,13 +2568,24 @@ class HandoffRejected(install.ApiError):
 
 def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=None,
          on_recovery_ticket=None, policy=None, engineering_approved=False, closure_approved=False,
-         deferral_approved=False, recovery_approved=False):
+         deferral_approved=False, recovery_approved=False, incident_approved=False):
     if operation_id is not None and (not isinstance(operation_id, str)
             or not re.fullmatch(r"[0-9a-f]{64}", operation_id)):
         raise ValueError("Invalid operation identity")
     # Freeze caller-owned publication inputs before any callback or validation.
     state, ledger, handoff, policy = copy.deepcopy((state, ledger, handoff, policy))
     check_issue_delta(state, ledger, handoff, issue)
+    incident = isinstance(policy,dict) and policy.get("outcome")=="code_stack_1_mixed_evidence_v1"
+    if incident:
+        if apply and incident_approved is not True:
+            raise ValueError("Explicit owner-approved incident publication required")
+        appended = handoff["history"][len(state["handoff"]["history"]):]
+        if (issue != 1 or handoff["active"] is not None or len(appended)!=1
+                or appended[0]["disposition"]!="integrated" or appended[0]["handoff"]["issue"]!=1
+                or not any(r["issue"]==1 and r["state"]=="integrated" for r in ledger["issues"])):
+            raise ValueError("Incident policy applies only to exact Head integration")
+    elif incident_approved:
+        raise ValueError("Incident approval cannot authorize ordinary publication")
     if ledger == state["ledger"] and handoff == state["handoff"]:
         return {"status": "unchanged", "installed_sha": state["ref"]}
     unresolved = pending_closure(state["handoff"])
@@ -2625,7 +2708,7 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                             for k in PIN_KEYS | {"fix_sha", "candidate_sha", "pull_request"})
                             or not set(prior["evidence"]).issubset(proposed["evidence"])):
                         raise ValueError("Integration publication must preserve original handoff pins")
-                    if isinstance(policy, dict) and policy.get("outcome") == "active_head_recovery":
+                    if isinstance(policy, dict) and policy.get("outcome") in ("active_head_recovery","code_stack_1_mixed_evidence_v1"):
                         from tools import standard
                         merged, links = standard.verify_integration(api, state, prior,
                             get_pr(api, state, prior), policy)
@@ -2633,7 +2716,9 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
                         suffix = "\nPost-merge policy: " + json.dumps(
                             policy, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
                         if (proposed != expected or record["merged_sha"] != merged
-                                or not record["decision"].endswith(suffix)):
+                                or not record["decision"].endswith(suffix)
+                                or (policy.get("outcome")==standard.CODE_STACK_RECOVERY and
+                                    record["decision"]!=integration_decision(standard.incident_approval(policy),policy))):
                             raise ValueError("Active Head recovery publication differs from reviewed proof")
                 require_all_fixes_resolved(state, ledger, handoff, row["issue"])
         blocked = [r for r in appended if r["disposition"] == "blocked" and closure_receipt(r) is None]
@@ -2790,6 +2875,10 @@ def save(api, state, ledger, handoff, apply=False, *, issue=None, operation_id=N
         if isinstance(proof, dict) and "replacement" in proof:
             record = state["handoff"]["history"][proof["archive_index"]]
             check_replacement_approval(proof, record, proof["replacement"]["owner_decision"])
+    if isinstance(policy,dict) and policy.get("outcome")=="code_stack_1_mixed_evidence_v1":
+        from tools import standard
+        standard.incident_state(api,state)
+        standard.incident_approval(policy)
     now = time.time()
     for proof in historical:
         if isinstance(proof, dict) and "replacement" in proof:
@@ -3238,7 +3327,9 @@ def main():
                 else:
                     result = save(api, state, ledger, handoff, args.apply, issue=scope, policy=policy,
                                   deferral_approved=bounded_deferral and args.owner_approved,
-                                  recovery_approved=args.command == "claim" and args.owner_approved)
+                                  recovery_approved=args.command == "claim" and args.owner_approved,
+                                  **({"incident_approved":args.owner_approved} if args.command=="finish"
+                                     and isinstance(policy,dict) and policy.get("outcome")=="code_stack_1_mixed_evidence_v1" else {}))
         print(install.render(result), end="")
     except (ValueError, KeyError, TypeError, OSError, install.ApiError) as exc:
         install.cli_error(p, "VIB session stopped", exc)

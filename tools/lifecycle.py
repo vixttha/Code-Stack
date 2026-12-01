@@ -177,8 +177,51 @@ def check_deferred_package_policy(policy, binding):
         raise ValueError("Deferred package preservation approval expired or invalid")
 
 
+# Exact incident only; no change to ordinary idle-state or staged/deferred modes.
+PRESERVE_CODE_STACK_HEAD_V1 = True
+
+def code_stack_head_state(api,target,expected_sha):
+    from tools import standard
+    state=session.load(api,target,expected_sha)
+    if (state["ref"]!=standard.INCIDENT_OLD or state["manifest"]["source_sha"]!=standard.INCIDENT_SOURCE
+            or session.unresolved_integration_debt(state)):
+        raise ValueError("Incident upgrade requires exact original active state without other debt")
+    standard.incident_state(api,state)
+    return state
+
+def code_stack_head_binding(api,state,source_sha,base_tree,old_files,new_files):
+    from tools import standard
+    standard.incident_state(api,state)
+    if (set(old_files)!=set(new_files)
+            or set(p for p in old_files if old_files[p]!=new_files[p])!=
+                {"tools/standard.py","tools/session.py","tools/lifecycle.py","STANDARD.md","LIFECYCLE.md","WORKFLOW.md"}
+            or "PRESERVE_CODE_STACK_HEAD_V1 = True" not in new_files["tools/lifecycle.py"].splitlines()
+            or "CODE_STACK_RECOVERY = \"code_stack_1_mixed_evidence_v1\"" not in new_files["tools/standard.py"].splitlines()):
+        raise ValueError("Incident upgrade package scope or capability differs")
+    upstream=install.repo_path(install.SOURCE)
+    if install.read_ref(api,upstream,"main")!=source_sha:
+        raise ValueError("Incident upgrade requires reviewed published upstream main source")
+    return {"schema_version":1,"operation":"preserve_code_stack_head",
+            "repository":state["manifest"]["target_repository"],"repository_id":state["manifest"]["target_repository_id"],
+            "installed_sha":state["ref"],"installed_tree":base_tree,"product_sha":state["product_sha"],
+            "old_source":state["manifest"]["source_sha"],"new_source":source_sha,
+            "manifest_sha256":session.closure_digest(state["manifest"]),
+            "ledger_sha256":session.closure_digest(state["ledger"]),"handoff_sha256":session.closure_digest(state["handoff"]),
+            "old_package":digest_files(old_files),"new_package":digest_files(new_files)}
+
+def check_code_stack_head_policy(policy,binding):
+    from tools import standard
+    if not isinstance(policy,dict) or set(policy)!={"binding","approval"} or policy["binding"]!=binding:
+        raise ValueError("Incident exact package preservation binding required")
+    standard.incident_approval(policy)
+
 def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approved=False, prepare_only=False,
-            preserve_staged=False, staged_scope_sha256=None, preserve_deferred=False, deferred_policy=None):
+            preserve_staged=False, staged_scope_sha256=None, preserve_deferred=False, deferred_policy=None,
+            preserve_active_head=False, active_head_policy=None):
+    active_head_policy=copy.deepcopy(active_head_policy)
+    if (preserve_active_head and (preserve_staged or preserve_deferred) or
+            active_head_policy is not None and not preserve_active_head):
+        raise ValueError("Incident active preservation is a separate explicit mode")
     deferred_policy = copy.deepcopy(deferred_policy)
     if (preserve_deferred and preserve_staged) or (deferred_policy is not None and not preserve_deferred):
         raise ValueError("Deferred package preservation is a separate explicit mode")
@@ -187,7 +230,8 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
     install.require(install.SHA, source_sha, "new pinned source")
     if staged_scope_sha256 is not None and not preserve_staged:
         raise ValueError("Staged scope digest requires explicit preserve-staged mode")
-    state = idle_state(api, target, expected_sha, preserve_staged=preserve_staged)
+    state = (code_stack_head_state(api,target,expected_sha) if preserve_active_head else
+             idle_state(api, target, expected_sha, preserve_staged=preserve_staged))
     manifest, prefix = state["manifest"], state["prefix"]
     old_source = manifest["source_sha"]
     if source_sha == old_source:
@@ -282,6 +326,14 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
         if deferred_policy is not None or apply:
             check_deferred_package_policy(deferred_policy,deferred_binding)
             plan["deferred_policy_sha256"] = session.closure_digest(deferred_policy)
+    active_binding=None
+    if preserve_active_head:
+        active_binding=code_stack_head_binding(api,state,source_sha,base_tree,old_files,new_files)
+        plan['active_head_binding']=active_binding
+        plan['active_head_integration_verified']=False
+        if active_head_policy is not None or apply:
+            check_code_stack_head_policy(active_head_policy,active_binding)
+            plan['active_head_policy_sha256']=session.closure_digest(active_head_policy)
     if not apply:
         return plan
     if not owner_approved:
@@ -291,6 +343,8 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
         "base_tree":base_tree, "tree":[{"path":p,"type":"blob","mode":"100644","content":s}
                                    for p,s in sorted(changes.items())]})["sha"], "upgrade tree")
     message = "Owner-approved pinned VIB package upgrade"
+    if active_binding is not None:
+        message += "\n\nVIB-Active-Head-Policy: " + plan["active_head_policy_sha256"]
     if deferred_binding is not None:
         message += "\n\nVIB-Deferred-Package-Policy: " + plan["deferred_policy_sha256"]
     commit = install.require(install.SHA, api.request("POST", prefix + "/git/commits", {
@@ -317,6 +371,11 @@ def upgrade(api, target, expected_sha, source_sha, *, apply=False, owner_approve
             fresh,source_sha,base_tree,old_files,new_files))
         current(api,fresh)
         check_deferred_package_policy(deferred_policy,deferred_binding)
+    if active_binding is not None:
+        fresh=code_stack_head_state(api,target,expected_sha)
+        check_code_stack_head_policy(active_head_policy,code_stack_head_binding(api,fresh,source_sha,base_tree,old_files,new_files))
+        current(api,fresh)
+        check_code_stack_head_policy(active_head_policy,active_binding)
     if prepare_only:
         return {**plan,"status":"prepared","prepared_sha":commit,"tree_sha":tree,"ref_moved":False}
     api.request("PATCH",prefix+"/git/refs/heads/"+install.BRANCH,{"sha":commit,"force":False})
@@ -365,6 +424,8 @@ def main():
     u.add_argument("--staged-scope-sha256", help="Exact digest from reviewed staged-preserving plan")
     u.add_argument("--preserve-deferred",action="store_true",help="VIB self-use idle package-only deferred preservation")
     u.add_argument("--deferred-policy",help="Exact owner-reviewed preservation policy JSON")
+    u.add_argument("--preserve-active-head",action="store_true",help="Exact Code Stack #1 incident preservation")
+    u.add_argument("--active-head-policy",help="Exact owner-reviewed incident package policy JSON")
     r=sub.add_parser("prepare-retirement")
     for command in (u,r):
         command.add_argument("--apply",action="store_true")
@@ -383,9 +444,15 @@ def main():
             deferred_policy = checkpoint.parse_json(Path(args.deferred_policy).read_text(encoding="utf-8"))
             if not isinstance(deferred_policy,dict):
                 raise ValueError("Deferred package policy must be a JSON object")
+        active_policy=None
+        if args.command=="upgrade" and args.active_head_policy is not None:
+            active_policy=checkpoint.parse_json(Path(args.active_head_policy).read_text(encoding="utf-8"))
+            if not isinstance(active_policy,dict):
+                raise ValueError("Incident package policy must be an object")
         result=(upgrade(api,args.target,args.expected_sha,args.source_sha,prepare_only=args.prepare_only, preserve_staged=args.preserve_staged,
                        staged_scope_sha256=args.staged_scope_sha256, preserve_deferred=args.preserve_deferred,
-                       deferred_policy=deferred_policy, **opts) if args.command=="upgrade"
+                       deferred_policy=deferred_policy,preserve_active_head=args.preserve_active_head,
+                       active_head_policy=active_policy, **opts) if args.command=="upgrade"
                 else prepare_retirement(api,args.target,args.expected_sha,**opts))
         print(install.render(result),end="")
     except (ValueError, KeyError, TypeError, OSError, install.ApiError) as exc:
