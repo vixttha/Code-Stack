@@ -1,0 +1,28 @@
+name: Native Validate to Internal Auditor v0.0.3.3
+on:
+  push:
+    branches: ['verify/vib-v0033-auditor']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '47658c431cd3ae6c923203598767975e3349cbec'
+          persist-credentials: false
+      - name: Native exact PR evidence transition
+        run: |
+          test "$(git rev-parse HEAD)" = '47658c431cd3ae6c923203598767975e3349cbec'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 47658c431cd3ae6c923203598767975e3349cbec advance --issue 7 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46701356427/attempts/1 --note 'Both ordinary public runner jobs passed exact PR preview; 36 inherited and 13 focused tests per OS; T01–T12 relevant checks reviewed; enter same-agent Internal Auditor; no stage'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 47658c431cd3ae6c923203598767975e3349cbec advance --issue 7 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46701356427/attempts/1 --note 'Both ordinary public runner jobs passed exact PR preview; 36 inherited and 13 focused tests per OS; T01–T12 relevant checks reviewed; enter same-agent Internal Auditor; no stage' --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
