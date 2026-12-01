@@ -1,0 +1,81 @@
+name: Code Stack self-adoption read-only dogfood
+on:
+  push:
+    branches: ['verify/code-stack-self-adoption']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '7445f20a6702e2e2a6fdaf1ef520f4e13897356c'
+          path: installed
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'da61fb92b41f024481b739709757954bdd56ded1'
+          path: product
+          persist-credentials: false
+      - name: Validate exact installation and source bindings
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          def git(repo,*args):
+              return subprocess.check_output(['git','-C',repo,*args],text=True).strip()
+          assert git('installed','rev-parse','HEAD')=='7445f20a6702e2e2a6fdaf1ef520f4e13897356c'
+          assert git('product','rev-parse','HEAD')=='da61fb92b41f024481b739709757954bdd56ded1'
+          m=json.loads(Path('installed/install-manifest.json').read_text())
+          assert m['example_only'] is False and m['package_version']=='v0.0.3.1'
+          assert m['source_commit']==m['target_baseline_sha']=='da61fb92b41f024481b739709757954bdd56ded1'
+          assert m['source_repository']==m['target_repository']=='vixttha/Code-Stack'
+          assert m['install_branch']=='Code-Stack' and m['product_branch']=='main'
+          def tree(repo):
+              rows=git(repo,'ls-tree','-r','HEAD').splitlines()
+              return {p:dict(zip(('mode','type','sha'),meta.split())) for meta,p in (row.split('\t',1) for row in rows)}
+          a,b=tree('installed'),tree('product')
+          assert set(a)==set(m['package_files'])|{'install-manifest.json'}
+          assert set(b)-set(m['package_files'])=={'.github/workflows/code-stack-check.yml'}
+          for p,pin in m['package_files'].items():
+              assert a[p]==b[p]=={'mode':pin['mode'],'type':'blob','sha':pin['sha']}
+          assert list(Path('installed/state').iterdir())==[Path('installed/state/README.md')]
+          print('26 exact package paths verified; empty initial state')
+          PY
+      - name: Execute installed engine on pinned product source
+        run: |
+          python3 installed/tools/stack.py --repo product --ref 'da61fb92b41f024481b739709757954bdd56ded1' --project Code-Stack --template-commit 'da61fb92b41f024481b739709757954bdd56ded1' --out "$RUNNER_TEMP/code-stack-review"
+      - name: Verify receipt and show read-only results
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'code-stack-review'
+          r=json.loads((p/'receipt.json').read_text())
+          s=json.loads((p/'code-stack.json').read_text())
+          assert r['source_commit']==s['source_commit']=='da61fb92b41f024481b739709757954bdd56ded1'
+          assert r['template_commit']=='da61fb92b41f024481b739709757954bdd56ded1'
+          assert s['schema_version']==3 and r['runtime_validated'] is False
+          for name in ('REPORT.md','code-stack.json'):
+              digest=hashlib.sha256((p/name).read_bytes()).hexdigest()
+              assert digest in json.dumps(r), (name,digest)
+          print('BEGIN_DOGFOOD_RECEIPT')
+          print(json.dumps(r,indent=2))
+          print('END_DOGFOOD_RECEIPT')
+          print('BEGIN_DOGFOOD_REPORT')
+          print((p/'REPORT.md').read_text())
+          print('END_DOGFOOD_REPORT')
+          print('OUTPUT_HASHES_VERIFIED')
+          PY
+          test -z "$(git -C installed status --porcelain)"
+          test -z "$(git -C product status --porcelain)"
+      - name: Retain disposable review outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: code-stack-self-review-v0031
+          path: ${{ runner.temp }}/code-stack-review/
+          retention-days: 7
