@@ -5,7 +5,7 @@
 | ID | Idea | Lifecycle | Implementation |
 | --- | --- | --- | --- |
 | [IDEA-000001](records/IDEA-000001.json) | Technology Architecture Foundation | adopted | planned |
-| [IDEA-000002](records/IDEA-000002.json) | Advanced Technology Discovery | captured | not\_planned |
+| [IDEA-000002](records/IDEA-000002.json) | Advanced Technology Discovery | adopted | planned |
 | [IDEA-000003](records/IDEA-000003.json) | New Project Technology Planning | captured | not\_planned |
 | [IDEA-000004](records/IDEA-000004.json) | Component-Level Technology Intelligence | captured | not\_planned |
 | [IDEA-000005](records/IDEA-000005.json) | Technology Comparison Engine | captured | not\_planned |

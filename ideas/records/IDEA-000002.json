@@ -8,10 +8,10 @@
     "created_by": "assistant",
     "source": "Code Stack product mapping, 2026-11-30; proposed future direction, no version assignment or owner implementation approval."
   },
-  "lifecycle_status": "captured",
-  "implementation_status": "not_planned",
+  "lifecycle_status": "adopted",
+  "implementation_status": "planned",
   "testing": {
-    "status": "untested"
+    "status": "planned"
   },
   "importance": "unknown",
   "complexity": "unknown",
@@ -36,6 +36,18 @@
       "repository": "vixttha/Code-Stack",
       "commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
       "path": "v0.0.3/tools/scan.py"
+    },
+    {
+      "relation": "context",
+      "claim": "Frozen production source reviewed for additive discovery planning; no v0.0.3.2 implementation evidence.",
+      "repository": "vixttha/Code-Stack",
+      "commit": "da61fb92b41f024481b739709757954bdd56ded1",
+      "path": "tools/stack.py"
     }
-  ]
+  ],
+  "decision": {
+    "decided_by": "owner",
+    "decided_at": "2026-12-01T02:38:29Z",
+    "reason": "Owner approved Option C and D01–D16, CS-ATD-002 Revision 1 planning only; timestamp records the decision capture. Freeze prior production; no new VIB claim or implementation before closure and separate authorization."
+  }
 }
