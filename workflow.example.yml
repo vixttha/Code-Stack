@@ -1,4 +1,4 @@
-name: Code Stack language review
+name: Code Stack language review (optional legacy example)
 
 on:
   workflow_dispatch:
@@ -27,3 +27,6 @@ jobs:
           name: code-stack-review
           path: stack-review/
           retention-days: 1
+
+# Optional inherited mechanical execution example; adapt only with owner approval.
+# This is not an installed workflow, required CLI layer, or permission grant.

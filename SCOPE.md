@@ -1,3 +1,11 @@
+# CS-TAF-001 Revision 1 · v0.0.3.1
+
+Approved foundation-only scope: BNAI Layers 1–3; existing mechanical engine plus agent reasoning; dedicated `Code-Stack` installation branch; structured canonical records and readable views; owner-approved decisions; repository-backed recovery; one primary portable skill; independent optional tool references; cloud-first ordinary structural and regression verification; prospective PolyForm Strict with historical rights preserved.
+
+The exact [owner-authorized checkpoint](https://github.com/vixttha/Code-Stack/issues/1) and [frozen plan](https://github.com/vixttha/Code-Stack/blob/1c33e520f65be572acf5f26cd6a32dcbc799bf7b/context/ideas/IDEA-000001.md) govern product development. No new intelligence engine, new dependency, automated migration, portfolio analysis, Layer 4 CLI product, Layer 5 MCP, paid runner or advanced qualification. Seven protected source/fixture files remain unchanged. Candidate integration, release and live installation of unreleased package bytes are separate owner decisions.
+
+## Historical v0.0.3 scope retained
+
 # Approved scope · Code Stack Template v0.0.3
 
 The owner approved the reusable one-run language audit for this version.

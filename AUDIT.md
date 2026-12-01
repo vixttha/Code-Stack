@@ -44,3 +44,7 @@ Rerunning into the same output directory automatically uses its prior registry. 
 [workflow.example.yml](workflow.example.yml) is an optional workflow for a public repository. Place it in its default branch to use the manual trigger. It reads the triggering commit and retains the resulting report. The template archive workflow checks the portable kit on multiple pinned projects.
 
 The [legacy audit tool](tools/audit.py) and its tests are included for existing schema 2 registries. Run a new review to generate schema 3. Carry any earlier owner decision with explicit approval input on its corresponding recommendation. Schema 2 records remain readable through the legacy entry point and as their original archival evidence.
+
+## Foundation operating boundary
+
+Before invoking the existing engine, follow [AGENTS.md](AGENTS.md), [WORKFLOW.md](WORKFLOW.md) and [LIFECYCLE.md](LIFECYCLE.md). The command is an inherited mechanical capability, not a new Layer 4 CLI product. Source-only reasoning is permitted when compute is unavailable; disclose that the command did not run. Keep outputs disposable until authorized state publication. Read [state/README.md](state/README.md) for authority and receipt checks. The existing engine and tests remain unchanged.

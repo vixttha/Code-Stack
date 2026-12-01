@@ -1,13 +1,5 @@
-# Stack memory · Project template
+# Stack continuity entry
 
-| Field | Project record |
-| --- | --- |
-| Canonical repository and hub ref | |
-| Application ref, commit and release state | |
-| Last audited scope and evidence | |
-| Active language rationale | |
-| Open ideas and decision links | |
-| Pending checks and exclusions | |
-| Owner-approved language decisions | |
+This reusable source contains no adopter memory, active assignment, decision or project-specific state. On each activation, read the exact installation's `install-manifest.json`, then [state/README.md](state/README.md) and any present authorized state records. Establish the target identity, source and installation revisions, actual pending operations and previous owner decisions. Missing records in an initialized empty installation are valid; missing binding is not.
 
-Add dated entries with source commit, reason, test evidence and proposal links. Keep the project's durable technical context here. Use Git history to trace prior conclusions. Each new session can begin with the README and this file.
+Read `state/context.json` for optional planned goals, `state/code-stack.json` for the canonical inherited registry and explicit decisions, `state/receipt.json` for output binding, and `state/handoff.json` for continuity when present. `state/REPORT.md` is derived. Check receipt integrity and freshness before relying on state. Never invent an approval, timestamp, test, dependency or issue assignment; re-resolve refs before writing. Preserve prior revisions and original receipts in Git history. See [LIFECYCLE.md](LIFECYCLE.md).
