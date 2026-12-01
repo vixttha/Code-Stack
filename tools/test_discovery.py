@@ -225,6 +225,11 @@ class T06Evidence(Fixture):
         self.assertFalse(self.tech(s,"npm:bad"))
         self.assertFalse(self.tech(s,"go:example.org/bad"))
 
+    def test_exact_unity_marker_segments(self):
+        self.commit({"NotProjectSettings/ProjectVersion.txt":"version",
+                     "NotPackages/manifest.json":"{}", "README.md":"# No app"})
+        self.assertFalse(self.tech(self.section(),"engine:unity"))
+
     def test_missing_markers_do_not_create_engines(self):
         self.commit({"README.md":"# No application\n","ProjectSettings/ProjectVersion.txt":"version"})
         s=self.section()
@@ -247,6 +252,12 @@ class T07Safety(Fixture):
         self.assertNotIn("PRIVATE_TOKEN",json.dumps(s))
         self.assertTrue(self.tech(s,"npm:ok"))
         self.assertFalse(self.tech(s,"npm:secret"))
+
+    def test_oversized_runtime_constraint_not_emitted(self):
+        self.commit({"go.mod":"module example.org/app\ngo "+"1"*200+".2\n"})
+        s=self.section()
+        self.assertFalse(self.tech(s,"runtime:go"))
+        self.diagnostic(s,"unsupported-runtime-constraint","go.mod")
 
     def test_only_git_read_commands_and_no_network_or_target_execution(self):
         rev=self.commit({"package.json":'{"scripts":{"install":"not-a-command"},"dependencies":{"react":"1"}}',
@@ -304,7 +315,11 @@ class T09Outputs(Fixture):
         report=(a/"REPORT.md").read_text(encoding="utf-8")
         self.assertIn("Technology discovery",report)
         for row in result["technology_discovery"]["technologies"]:
-            self.assertIn(stack.safe(row["technology_id"]),report)
+            evidence = "; ".join(stack.safe(e["classification"]) + " · " + stack.safe(e["path"]) + " · " + stack.safe(e["locator"]) + (" · constraint " + stack.safe(e["declared_constraint"]) if e["declared_constraint"] is not None else "") for e in row["evidence"])
+            line = "| " + " | ".join([stack.safe(row["technology_id"]), stack.safe(row["category"] or "unknown"), stack.safe(row["component"]), stack.safe(row["dependency_scope"] or "not applicable"), evidence]) + " |"
+            self.assertIn(line,report.splitlines())
+        for c in result["technology_discovery"]["coverage"]:
+            self.assertIn("- "+stack.safe(c["category"])+" · "+stack.safe(c["status"])+" · "+stack.safe(", ".join(c["detectors"]) or "no detector"),report.splitlines())
         for d in result["technology_discovery"]["diagnostics"]:
             self.assertIn(stack.safe(d["code"]),report)
         receipt=json.loads((a/"receipt.json").read_bytes())
