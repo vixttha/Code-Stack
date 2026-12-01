@@ -1,0 +1,83 @@
+name: Code Stack Lydite historical test evidence
+on:
+  push:
+    branches: [Lydite-Test-Vault]
+    paths:
+      - 'project/case-plan.json'
+      - 'project/cases.md'
+      - 'tools/run_code_stack_vault.py'
+      - '.github/workflows/code-stack-vault.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Validate native catalog and installed inventory
+        run: |
+          python test-vault/validate_catalog.py --catalog project/cases.md --topics project/topics.json
+          python tools/inventory.py
+      - name: Run all pinned versions
+        run: python tools/run_code_stack_vault.py run-evidence
+      - name: Retain actual outcomes and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-${{ matrix.os }}
+          path: run-evidence/
+          if-no-files-found: error
+  publish:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/Lydite-Test-Vault'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: evidence-*
+          path: project/receipts/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+      - name: Validate and append exact execution receipts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Lydite-Test-Vault | cut -f1)" = "$GITHUB_SHA"
+          folder="project/receipts/run-$GITHUB_RUN_ID-attempt-$GITHUB_RUN_ATTEMPT"
+          python tools/check_code_stack_receipts.py "$folder"
+          git add -- "$folder"
+          python - <<'PY'
+          import os, subprocess
+          folder = f'project/receipts/run-{os.environ["GITHUB_RUN_ID"]}-attempt-{os.environ["GITHUB_RUN_ATTEMPT"]}/'
+          rows = subprocess.check_output(["git", "diff", "--cached", "--name-status"], text=True).splitlines()
+          assert rows
+          for row in rows:
+              status, path = row.split("\t", 1)
+              assert status == "A" and path.startswith(folder), row
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c commit.gpgsign=false commit -m "Append Code Stack Lydite native test receipts"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/Lydite-Test-Vault
+      - name: Report nonpassing or blocked native cases
+        run: python tools/check_code_stack_receipts.py "project/receipts/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}" --require-pass

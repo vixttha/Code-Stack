@@ -7,3 +7,7 @@ Start with [catalog and receipt guide](test-vault/README.md), [engineering laws]
 <!-- agent-capability:v1
 {"schema_version":1,"id":"lydite","branch":"Lydite-Test-Vault","entrypoint":"README.md","scope":"Test catalog and execution receipts","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
 -->
+
+## Code Stack project test records
+
+See [project test catalog and case plan](project/README.md). Native historical suites are executed against pinned source revisions; actual receipts remain separate from the synthetic examples.
