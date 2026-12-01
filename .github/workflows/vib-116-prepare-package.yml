@@ -1,0 +1,84 @@
+name: Native Code Stack VIB recovery object preparation only
+on:
+  push:
+    branches: ['verify/vib-116-prepare-package-1']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: 'vixttha/Version-Issues-Hub'
+          ref: '8d9a6e0e173906ef47429991b7dd0aa10c230678'
+          persist-credentials: false
+      - name: Exact approved VIB production source
+        run: test "$(git rev-parse HEAD)" = '8d9a6e0e173906ef47429991b7dd0aa10c230678'
+      - name: Native prepare-only with object-write allowlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os,time
+          from tools import install, lifecycle, session
+          target='vixttha/Code-Stack'
+          source='8d9a6e0e173906ef47429991b7dd0aa10c230678'
+          old='35fbde94148d445d218bb7d10ba915501bef1fd0'
+          product='da61fb92b41f024481b739709757954bdd56ded1'
+          basis_digest='e58283195dbefaae75376bb971d332d2728ef4bce3b8cb6c9455a1d00db0203e'
+          prefix=install.repo_path(target)
+          class ObjectOnly(install.GitHub):
+              def request(self, method,path,body=None):
+                  if method != 'GET' and not (method=='POST' and path in (prefix+'/git/trees',prefix+'/git/commits')):
+                      raise ValueError('Prepare-only transport refused mutation: '+method+' '+path)
+                  return super().request(method,path,body)
+          api=ObjectOnly(os.environ['GH_TOKEN'])
+          upstream=install.repo_path(install.SOURCE)
+          assert install.read_ref(api,upstream,'main')==source
+          assert install.read_ref(api,prefix,install.BRANCH)==old
+          assert install.read_ref(api,prefix,'main')==product
+          plan=lifecycle.upgrade(api,target,old,source,preserve_active_head=True)
+          assert plan['status']=='planned' and plan['active_head_integration_verified'] is False
+          assert plan['product_sha']==product
+          assert set(plan['changed_paths'])=={'STANDARD.md','LIFECYCLE.md','WORKFLOW.md','tools/session.py','tools/standard.py','tools/lifecycle.py','vib-install.json'}
+          basis={'binding':plan['active_head_binding']}
+          assert session.closure_digest(basis)==basis_digest
+          now=int(time.time())
+          policy={**basis,'approval':{'policy_sha256':basis_digest,'owner_decision':"Owner authorizes bounded Code Stack VIB package recovery object preparation using unsigned policy basis e58283195dbefaae75376bb971d332d2728ef4bce3b8cb6c9455a1d00db0203e and VIB source 8d9a6e0e173906ef47429991b7dd0aa10c230678, conditional on successful final Windows production verification. Reconfirm all exact bindings and preserve original ledger, handoff, criteria, receipts and product revision. Native prepare-only recovery; return exact candidate, parent, tree and approved policy digest for separate publication approval. No live installation ref move, issue closure, release or v0.0.3.2.",'approved_at':now,'expires_at':now+3600}}
+          print('BEGIN_APPROVED_POLICY',flush=True)
+          print(install.render(policy),end='',flush=True)
+          print('END_APPROVED_POLICY',flush=True)
+          digest=session.closure_digest(policy)
+          result=lifecycle.upgrade(api,target,old,source,apply=True,owner_approved=True,prepare_only=True,preserve_active_head=True,active_head_policy=policy)
+          assert result['status']=='prepared' and result['ref_moved'] is False
+          assert result['active_head_policy_sha256']==digest
+          commit=api.request('GET',prefix+'/git/commits/'+result['prepared_sha'])
+          assert [p['sha'] for p in commit['parents']]==[old]
+          assert commit['tree']['sha']==result['tree_sha']
+          assert commit['message'].splitlines()[-1]=='VIB-Active-Head-Policy: '+digest
+          _,before=lifecycle.tree_entries(api,prefix,old)
+          _,after=lifecycle.tree_entries(api,prefix,result['prepared_sha'])
+          leaves=lambda t:{p:v for p,v in t.items() if v[0]!='tree'}
+          before,after=leaves(before),leaves(after)
+          assert set(before)==set(after)
+          assert {p for p in before if before[p]!=after[p]}==set(plan['changed_paths'])
+          for p in (session.LEDGER,session.HANDOFF):
+              assert before[p]==after[p]
+          assert install.read_ref(api,prefix,install.BRANCH)==old
+          assert install.read_ref(api,prefix,'main')==product
+          assert install.read_ref(api,upstream,'main')==source
+          print('BEGIN_PREPARED_RESULT',flush=True)
+          print(install.render(result),end='',flush=True)
+          print('END_PREPARED_RESULT',flush=True)
+          print('PRESERVED_LEAF_COUNT='+str(len(before)-len(plan['changed_paths'])),flush=True)
+          print('NO_REF_MUTATION; ORIGINAL_LEDGER_AND_HANDOFF_PRESERVED',flush=True)
+          PY
+      - name: Unchanged source checkout
+        run: test -z "$(git status --porcelain)"
