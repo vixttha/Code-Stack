@@ -1,0 +1,317 @@
+name: Code Stack v0.0.3.2 ordinary ecosystem synchronization
+on:
+  push:
+    branches: ['verify/v0032-ecosystem-sync']
+permissions:
+  contents: read
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUTF8: '1'
+jobs:
+  provenistem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'a67ad5eb1938619fdc87d146587fe717ff63c051'
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify native catalog and frozen requirements
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'a67ad5eb1938619fdc87d146587fe717ff63c051'
+          test "$(git rev-parse HEAD^)" = 'b3372a1f49c207841203a4512693815f3b10adef'
+          python3 tools/library.py check --context
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          def old(path): return subprocess.check_output(['git','show','b3372a1f49c207841203a4512693815f3b10adef:'+path])
+          expected={'ideas/records/IDEA-000002.json','ideas/INDEX.md','context/ideas/IDEA-000002.md','features/records/FEAT-000001.json','context/features/FEAT-000001.md'}
+          assert set(subprocess.check_output(['git','diff','--name-only','HEAD^','HEAD'],text=True).splitlines())==expected
+          for path in Path('features/records').glob('FEAT-*.json'):
+              a=json.loads(old(str(path))); b=json.loads(path.read_bytes())
+              assert a['acceptance_criteria']==b['acceptance_criteria']
+              if path.name=='FEAT-000001.json':
+                  assert b['evidence'][:-1]==a['evidence']
+                  b['evidence']=a['evidence']
+              assert a==b
+          assert len(list(Path('ideas/records').glob('IDEA-*.json')))==11
+          assert len(list(Path('features/records').glob('FEAT-*.json')))==8
+          assert sum(len(json.loads(x.read_bytes())['acceptance_criteria']) for x in Path('features/records').glob('FEAT-*.json'))==25
+          for path in ('context/ideas/IDEA-000002.md','context/features/FEAT-000001.md'):
+              assert Path(path).read_bytes().startswith(old(path))
+          path='ideas/records/IDEA-000002.json'
+          a=json.loads(old(path)); b=json.loads(Path(path).read_bytes())
+          assert b['implementation_status']=='implemented' and b['testing']['outcome']=='pass'
+          assert b['evidence'][:-2]==a['evidence']
+          for k in a:
+              if k not in ('implementation_status','testing','evidence'): assert a[k]==b[k]
+          print('8 features, 11 ideas, 25 frozen criteria, original dossiers and exact bounded status/evidence delta verified')
+          PY
+          test -z "$(git status --porcelain)"
+      - name: Publish authorized Provenistem synchronization only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/v0.0.3.2 | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Provenistem | cut -f1)" = 'b3372a1f49c207841203a4512693815f3b10adef'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/Provenistem
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Provenistem | cut -f1)" = 'a67ad5eb1938619fdc87d146587fe717ff63c051'
+  veraphify:
+    needs: provenistem
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'b564187e786aa77001c2b4e270c4c23cd6e160e9'
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.22.3'
+      - name: Replay frozen archives and build fifth native archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'b564187e786aa77001c2b4e270c4c23cd6e160e9'
+          python tools/verify_frozen_batch.py
+          python - <<'PY'
+          import sys, os, tempfile, json, subprocess
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from build_version_archives import ROOT, REPO, PRODUCER, run, digest, read, write
+          sha='5c42f75de16f16070280847dd01cb5983400732b'; version='v0.0.3.2'
+          catalog=read(ROOT/'catalog.json')
+          assert not any(x['version']==version for x in catalog['versions'])
+          mf=ROOT/'manifests'/f'{version}.json'
+          manifest=read(mf)
+          assert manifest['source_commit']==sha and manifest['repository']==REPO
+          with tempfile.TemporaryDirectory() as td:
+              work=Path(td); source=work/'source'; kit=work/'kit'
+              for path in (source,kit):
+                  path.mkdir(); run(['git','init','-q'],path)
+              run(['git','fetch','-q','--no-tags','--depth=1',f'https://github.com/{REPO}.git',sha],source)
+              assert run(['git','rev-parse',sha+'^{commit}'],source).decode().strip()==sha
+              assert sorted(run(['git','ls-tree','-r','--name-only',sha],source).decode().splitlines())==sorted(manifest['source_files'])
+              run(['git','fetch','-q','--no-tags','--depth=1','https://github.com/vixttha/Blender-Agent-Refinement-Toolkit.git',PRODUCER],kit)
+              run(['git','checkout','-q','--detach',PRODUCER],kit)
+              assert run(['git','rev-parse','HEAD'],kit).decode().strip()==PRODUCER
+              producer=kit/'versions'/'v0.0.8'; env=work/'venv'
+              run([sys.executable,'-m','venv',env]); python=env/'bin'/'python'
+              run([python,'-m','pip','install','--require-hashes','--no-deps','--only-binary=:all:','-r',producer/'requirements.txt'])
+              run([python,'-m','pip','check'])
+              os.environ['PATH']=str(env/'bin')+os.pathsep+os.environ['PATH']
+              os.environ['GRAPHIFY_QUERY_LOG_DISABLE']='1'; os.environ['PYTHONHASHSEED']='0'
+              out=ROOT/'evidence'/version
+              assert not out.exists()
+              print(run([python,producer/'evidence_map.py',mf,out],source).decode(),flush=True)
+              receipt=read(out/'receipt.json')
+              assert receipt['mcp_verified'] is True and receipt['source_commit']==sha and receipt['repository']==REPO
+              assert digest(out/'graph.json')==receipt['graph_sha256']
+              print(run([python,producer/'evidence_map.py',mf,out,'--check'],source).decode(),flush=True)
+              archive=ROOT/'archives'; cli=ROOT/'veraphifiy.mjs'
+              opts=['--archive',archive,'--project',REPO,'--version',version,'--source',sha]
+              before={p.name:digest(p) for p in archive.glob('*.json')}
+              imported=json.loads(run(['node',cli,'import',*opts,'--checkout',source,'--evidence',out]))
+              pin=imported['archive_sha256']; added=set(p.name for p in archive.glob('*.json'))-set(before)
+              assert len(added)==1 and all(digest(archive/name)==h for name,h in before.items())
+              entry=archive/added.pop(); assert digest(entry)==pin
+              verified=json.loads(run(['node',cli,'verify',*opts,'--archive-sha256',pin]))
+              assert verified['archive_sha256']==pin
+              lookups=[]
+              for feature in manifest['features']:
+                  if 'implemented_in' not in feature: continue
+                  identity='feature:'+feature['id']
+                  lookup=json.loads(run(['node',cli,'lookup',*opts,'--archive-sha256',pin,'--feature',identity]))
+                  expected=[]
+                  for ref in feature['implemented_in']:
+                      lines=run(['git','show',f'{sha}:{ref["path"]}'],source).decode().splitlines()
+                      matches=[i for i,line in enumerate(lines,1) if line.strip()==ref['anchor']]
+                      assert len(matches)==1
+                      expected.append({'path':ref['path'],'line':matches[0]})
+                  assert lookup['citations']==expected
+                  lookups.append({'feature':identity,'result':lookup})
+              assert len(lookups)==18 and len(manifest['features'])==22
+              write(out/'verification.json',{'import':imported,'verify':verified,'lookups':lookups,'run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'build_commit':'b564187e786aa77001c2b4e270c4c23cd6e160e9'})
+              row={'version':version,'source_commit':sha,'source_ref':version,'status':'integrated; issue #5 closed completed','manifest':mf.relative_to(ROOT).as_posix(),'features':len(manifest['features']),'source_files':len(manifest['source_files']),'archive_status':'native_verified_candidate','archive_path':entry.relative_to(ROOT).as_posix(),'archive_sha256':pin,'graph_sha256':receipt['graph_sha256'],'verification_receipt':(out/'verification.json').relative_to(ROOT).as_posix(),'implementation_lookups':len(lookups)}
+              write(ROOT/'archive-pins-v0.0.3.2.json',{'schema_version':1,'repository':REPO,'producer_commit':PRODUCER,'veraphify_version':'v0.0.9','build_commit':'b564187e786aa77001c2b4e270c4c23cd6e160e9','run_id':os.environ['GITHUB_RUN_ID'],'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],'versions':[row]})
+              catalog['versions'].append(row)
+              (ROOT/'catalog.json').write_text(json.dumps(catalog,indent=2)+'\n',encoding='utf-8')
+              with (ROOT/'README.md').open('a',encoding='utf-8') as f:
+                  f.write('\nCandidate v0.0.3.2: [manifest](manifests/v0.0.3.2.json), [batch pins](archive-pins-v0.0.3.2.json), [verification](evidence/v0.0.3.2/verification.json). Native verified candidate; publication to Veraphify requires separate owner approval.\n')
+              print(json.dumps(row,indent=2),flush=True)
+          PY
+      - name: Commit candidate only and verify old archive batch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -- catalog.json README.md archive-pins-v0.0.3.2.json archives evidence/v0.0.3.2
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-status'],text=True).splitlines()
+          for row in paths:
+              status,path=row.split('\t',1)
+              assert (status=='M' and path in ('catalog.json','README.md')) or (status=='A' and (path=='archive-pins-v0.0.3.2.json' or path.startswith(('archives/','evidence/v0.0.3.2/')))),row
+          assert len(paths)==7
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c commit.gpgsign=false commit -m 'Prepare verified fifth Veraphify archive; publication held'
+          python tools/verify_frozen_batch.py
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Veraphify | cut -f1)" = '6c5ef50ef60e595cafbf063013e5bae80b55e0d8'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/review/veraphify-v0032-sync | cut -f1)" = 'b564187e786aa77001c2b4e270c4c23cd6e160e9'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/review/veraphify-v0032-sync
+          echo "EXACT VERAPHIFY CANDIDATE $(git rev-parse HEAD)"
+  lydite:
+    needs: provenistem
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '1ed9ec2f20f0324ea9d3279d3525b20c79ec8bce'
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Validate native catalog and installed inventory
+        run: |
+          python test-vault/validate_catalog.py --catalog project/cases.md --topics project/topics.json
+          python tools/inventory.py
+      - name: Execute all pinned native suites
+        run: python tools/run_code_stack_vault.py run-evidence
+      - name: Retain actual results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-${{ matrix.os }}
+          path: run-evidence/
+          if-no-files-found: error
+  lydite-publish:
+    needs: lydite
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '1ed9ec2f20f0324ea9d3279d3525b20c79ec8bce'
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: evidence-*
+          path: project/receipts/run-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+      - name: Validate append-only receipts and publish Lydite only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '1ed9ec2f20f0324ea9d3279d3525b20c79ec8bce'
+          test "$(git rev-parse HEAD^)" = '49402aca5fc0fdbfae4925916f7d2b98c7bff17b'
+          folder="project/receipts/run-$GITHUB_RUN_ID-attempt-$GITHUB_RUN_ATTEMPT"
+          GITHUB_SHA='1ed9ec2f20f0324ea9d3279d3525b20c79ec8bce' python tools/check_code_stack_receipts.py "$folder" --require-pass
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','HEAD^:project/case-plan.json']))
+          new=json.loads(Path('project/case-plan.json').read_bytes())
+          assert new['versions'][:-1]==old['versions']
+          assert len(new['cases'])==45 and sum(len(v['tests']) for v in new['versions'])==101
+          for a,b in zip(old['cases'],new['cases']):
+              assert {k:v for k,v in b.items() if k!='versions'}=={k:v for k,v in a.items() if k!='versions'}
+              assert b['versions'][:len(a['versions'])]==a['versions']
+          assert new['versions'][-1]['source_commit']=='5c42f75de16f16070280847dd01cb5983400732b' and len(new['versions'][-1]['tests'])==36
+          PY
+          git add -- "$folder"
+          python - <<'PY'
+          import os,subprocess
+          prefix=f'project/receipts/run-{os.environ["GITHUB_RUN_ID"]}-attempt-{os.environ["GITHUB_RUN_ATTEMPT"]}/'
+          rows=subprocess.check_output(['git','diff','--cached','--name-status'],text=True).splitlines()
+          assert len(rows)==20
+          for row in rows:
+              s,p=row.split('\t',1); assert s=='A' and p.startswith(prefix)
+          PY
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c commit.gpgsign=false commit -m 'Append actual v0.0.3.2 and retained native Lydite execution receipts'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/Lydite-Test-Vault | cut -f1)" = '49402aca5fc0fdbfae4925916f7d2b98c7bff17b'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/Lydite-Test-Vault
+          echo "LYDITE SYNCHRONIZED $(git rev-parse HEAD)"
+  self-install:
+    needs: provenistem
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '6aa9820d11812cf132d2b8374a1aee1f2d175fbf'
+          path: installed
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '5c42f75de16f16070280847dd01cb5983400732b'
+          path: product
+          persist-credentials: false
+      - name: Verify exact candidate package bindings and adopter state
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def git(repo,*args): return subprocess.check_output(['git','-C',repo,*args],text=True).strip()
+          assert git('installed','rev-parse','HEAD')=='6aa9820d11812cf132d2b8374a1aee1f2d175fbf' and git('product','rev-parse','HEAD')=='5c42f75de16f16070280847dd01cb5983400732b'
+          m=json.loads(Path('installed/install-manifest.json').read_bytes())
+          assert m['package_version']=='v0.0.3.2' and m['source_commit']==m['target_baseline_sha']=='5c42f75de16f16070280847dd01cb5983400732b'
+          assert m['example_only'] is False and m['install_branch']=='Code-Stack' and m['product_branch']=='main'
+          def tree(repo):
+              return {p:dict(zip(('mode','type','sha'),meta.split())) for meta,p in (row.split('\t',1) for row in git(repo,'ls-tree','-r','HEAD').splitlines())}
+          a,b=tree('installed'),tree('product')
+          assert len(m['package_files'])==28
+          assert set(a)==set(m['package_files'])|{'install-manifest.json'}
+          assert set(b)-set(m['package_files'])=={'.github/workflows/code-stack-check.yml'}
+          for p,pin in m['package_files'].items(): assert a[p]==b[p]=={'mode':pin['mode'],'type':'blob','sha':pin['sha']}
+          assert list(Path('installed/state').iterdir())==[Path('installed/state/README.md')]
+          print('28 portable paths identical; empty adopter state retained')
+          PY
+      - name: Run read-only candidate self-review
+        run: |
+          python3 installed/tools/stack.py --repo product --ref '5c42f75de16f16070280847dd01cb5983400732b' --project Code-Stack --template-commit '5c42f75de16f16070280847dd01cb5983400732b' --out "$RUNNER_TEMP/code-stack-review"
+          python3 - <<'PY'
+          import json,hashlib,os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'code-stack-review'
+          r=json.loads((p/'receipt.json').read_bytes()); s=json.loads((p/'code-stack.json').read_bytes())
+          assert r['source_commit']==s['source_commit']=='5c42f75de16f16070280847dd01cb5983400732b' and r['template_commit']=='5c42f75de16f16070280847dd01cb5983400732b'
+          assert s['schema_version']==3 and r['runtime_validated'] is False
+          for name in ('REPORT.md','code-stack.json'):
+              assert hashlib.sha256((p/name).read_bytes()).hexdigest() in json.dumps(r)
+          print(json.dumps(r,indent=2))
+          PY
+          test -z "$(git -C installed status --porcelain)"
+          test -z "$(git -C product status --porcelain)"
+      - name: Retain disposable exact review outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: code-stack-self-review-v0032
+          path: ${{ runner.temp }}/code-stack-review/
+          retention-days: 7
