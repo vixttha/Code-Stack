@@ -1,0 +1,34 @@
+name: Native owner-approved VIB claim v0.0.3.3
+on:
+  push:
+    branches: ['verify/vib-claim-v0033']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '4468d5557e968f61966f7c1f980cc0103d676f5a'
+          persist-credentials: false
+      - name: Exact installed state
+        run: |
+          test "$(git rev-parse HEAD)" = '4468d5557e968f61966f7c1f980cc0103d676f5a'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote origin refs/heads/Provenistem | cut -f1)" = '728d80a7f2439d342d4d1e2e0173dfb6e675c9ce'
+      - name: Native claim preview
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 4468d5557e968f61966f7c1f980cc0103d676f5a claim 7 --acceptance 'AC01 — Component architecture is bound to the requested exact Git revision.' --acceptance 'AC02 — Existing detected component paths remain unchanged.' --acceptance 'AC03 — Nested and root-fallback ownership is represented accurately.' --acceptance 'AC04 — Manifest-backed and source-backed component boundaries are distinguishable.' --acceptance 'AC05 — Planned-only components are not described as implemented.' --acceptance 'AC06 — Existing technology identities are preserved without unintended duplication.' --acceptance 'AC07 — Technology associations retain their correct component and dependency scope.' --acceptance 'AC08 — Unknown technology classifications remain unknown.' --acceptance 'AC09 — Role attribution uses supported evidence rules.' --acceptance 'AC10 — Ecosystem membership is not confused with functional responsibility.' --acceptance 'AC11 — Observed, declared, inferred and planned assertions remain distinguishable.' --acceptance 'AC12 — Multiple role assertions and conflicting signals are retained accurately.' --acceptance 'AC13 — Unsupported role attributions remain unresolved.' --acceptance 'AC14 — Component containment uses normalized path boundaries, not ambiguous string prefixes.' --acceptance 'AC15 — Shared technology identities do not imply inter-component dependencies.' --acceptance 'AC16 — Static evidence never establishes runtime use, compatibility or communication.' --acceptance 'AC17 — All source-derived architectural assertions have valid source evidence bindings.' --acceptance 'AC18 — Generated, vendored and unsafe source evidence does not enter the new mapping.' --acceptance 'AC19 — Malformed inputs and processing limits produce explicit incomplete-coverage results.' --acceptance 'AC20 — New processing remains deterministic, bounded, network-free and non-executing.' --acceptance 'AC21 — Structured architecture conforms to its additive schema.' --acceptance 'AC22 — Human-readable architecture matches the structured representation.' --acceptance 'AC23 — Existing schema 3 registries and approval records remain compatible.' --acceptance 'AC24 — Inherited recommendations, discovery results and approval fingerprints retain their semantics.' --acceptance 'AC25 — Existing receipt hashes accurately bind the expanded outputs.' --acceptance 'AC26 — All 36 existing native regression methods retain their assertions and pass.' --acceptance 'AC27 — New component intelligence tests pass on Ubuntu and Windows.' --acceptance 'AC28 — Exact implementation envelope, protected files and historical snapshots are preserved.' --note 'Owner-approved CS-CTI-003 r1; 14 paths; AC29–31 mandatory separate gates; 56 mappings/82 step references; stop on failure; no stage, merge or release' --owner-approved
+      - name: Apply approved claim
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 4468d5557e968f61966f7c1f980cc0103d676f5a claim 7 --acceptance 'AC01 — Component architecture is bound to the requested exact Git revision.' --acceptance 'AC02 — Existing detected component paths remain unchanged.' --acceptance 'AC03 — Nested and root-fallback ownership is represented accurately.' --acceptance 'AC04 — Manifest-backed and source-backed component boundaries are distinguishable.' --acceptance 'AC05 — Planned-only components are not described as implemented.' --acceptance 'AC06 — Existing technology identities are preserved without unintended duplication.' --acceptance 'AC07 — Technology associations retain their correct component and dependency scope.' --acceptance 'AC08 — Unknown technology classifications remain unknown.' --acceptance 'AC09 — Role attribution uses supported evidence rules.' --acceptance 'AC10 — Ecosystem membership is not confused with functional responsibility.' --acceptance 'AC11 — Observed, declared, inferred and planned assertions remain distinguishable.' --acceptance 'AC12 — Multiple role assertions and conflicting signals are retained accurately.' --acceptance 'AC13 — Unsupported role attributions remain unresolved.' --acceptance 'AC14 — Component containment uses normalized path boundaries, not ambiguous string prefixes.' --acceptance 'AC15 — Shared technology identities do not imply inter-component dependencies.' --acceptance 'AC16 — Static evidence never establishes runtime use, compatibility or communication.' --acceptance 'AC17 — All source-derived architectural assertions have valid source evidence bindings.' --acceptance 'AC18 — Generated, vendored and unsafe source evidence does not enter the new mapping.' --acceptance 'AC19 — Malformed inputs and processing limits produce explicit incomplete-coverage results.' --acceptance 'AC20 — New processing remains deterministic, bounded, network-free and non-executing.' --acceptance 'AC21 — Structured architecture conforms to its additive schema.' --acceptance 'AC22 — Human-readable architecture matches the structured representation.' --acceptance 'AC23 — Existing schema 3 registries and approval records remain compatible.' --acceptance 'AC24 — Inherited recommendations, discovery results and approval fingerprints retain their semantics.' --acceptance 'AC25 — Existing receipt hashes accurately bind the expanded outputs.' --acceptance 'AC26 — All 36 existing native regression methods retain their assertions and pass.' --acceptance 'AC27 — New component intelligence tests pass on Ubuntu and Windows.' --acceptance 'AC28 — Exact implementation envelope, protected files and historical snapshots are preserved.' --note 'Owner-approved CS-CTI-003 r1; 14 paths; AC29–31 mandatory separate gates; 56 mappings/82 step references; stop on failure; no stage, merge or release' --owner-approved --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
