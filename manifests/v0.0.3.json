@@ -33,7 +33,7 @@
       "changed_in": [
         {
           "path": "v0.0.3/tools/audit.py",
-          "anchor": "def inventory(repo, revision, overrides):"
+          "anchor": "def inventory(repo, revision, overrides, *, require_checkout=True):"
         }
       ],
       "tested_by": [
@@ -45,7 +45,7 @@
       "implemented_in": [
         {
           "path": "v0.0.3/tools/audit.py",
-          "anchor": "def inventory(repo, revision, overrides):"
+          "anchor": "def inventory(repo, revision, overrides, *, require_checkout=True):"
         }
       ]
     },
