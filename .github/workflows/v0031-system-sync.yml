@@ -1,0 +1,73 @@
+name: Read-only v0.0.3.1 independent system synchronization checks
+on:
+  push:
+    branches: ['verify/v0031-system-sync']
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.22.3'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'd12447959857b82b9b70336282c008b1637abc8d'
+          path: provenance
+          persist-credentials: false
+      - name: Validate exact Provenistem catalog
+        working-directory: provenance
+        run: |
+          test "$(git rev-parse HEAD)" = 'd12447959857b82b9b70336282c008b1637abc8d'
+          python tools/library.py check --context
+          test -z "$(git status --porcelain)"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '6c5ef50ef60e595cafbf063013e5bae80b55e0d8'
+          path: veraphify
+          persist-credentials: false
+      - name: Replay exact frozen Veraphify batch
+        working-directory: veraphify
+        run: |
+          test "$(git rev-parse HEAD)" = '6c5ef50ef60e595cafbf063013e5bae80b55e0d8'
+          python tools/verify_frozen_batch.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '49402aca5fc0fdbfae4925916f7d2b98c7bff17b'
+          path: vault
+          persist-credentials: false
+      - name: Validate Lydite catalog and retained successful execution receipts
+        working-directory: vault
+        run: |
+          test "$(git rev-parse HEAD)" = '49402aca5fc0fdbfae4925916f7d2b98c7bff17b'
+          python test-vault/validate_catalog.py --catalog project/cases.md --topics project/topics.json
+          python tools/inventory.py
+          GITHUB_SHA=4e49f98208f0cfa89e0623f9ebf6dd1f6494c518 GITHUB_RUN_ID=46566581549 GITHUB_RUN_ATTEMPT=1 python tools/check_code_stack_receipts.py project/receipts/run-46566581549-attempt-1 --require-pass
+          test -z "$(git status --porcelain)"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '5a3573e7a8082b5467dd1c7af5d1a24f491e1a44'
+          path: readme
+          persist-credentials: false
+      - name: Check README HQ local status and absence of drafts
+        working-directory: readme
+        run: |
+          test "$(git rev-parse HEAD)" = '5a3573e7a8082b5467dd1c7af5d1a24f491e1a44'
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path('installation.json').read_text())
+          assert p['product_baseline']=='da61fb92b41f024481b739709757954bdd56ded1'
+          assert p['native_validation']=='not run'
+          assert 'Product-source synchronization' in Path('versions/README.md').read_text()
+          assert 'No drafts exist.' in Path('workspace/README.md').read_text()
+          assert sorted(x.name for x in Path('archives').iterdir())==['.gitkeep']
+          PY
+          test -z "$(git status --porcelain)"
