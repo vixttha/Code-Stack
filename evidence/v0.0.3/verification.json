@@ -1,0 +1,281 @@
+{
+  "build_commit": "0a3b464642eac3ace34dbfc786b705e8636323a8",
+  "import": {
+    "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+    "format": 1,
+    "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+    "producer": "0.9.109",
+    "project": "vixttha/Code-Stack",
+    "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+    "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+    "veraphifiy_version": "v0.0.9",
+    "version": "v0.0.3"
+  },
+  "lookups": [
+    {
+      "feature": "feature:language-inventory",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 260,
+            "path": "v0.0.3/tools/audit.py"
+          }
+        ],
+        "feature": "feature:language-inventory",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:registry-validation",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 286,
+            "path": "v0.0.3/tools/audit.py"
+          }
+        ],
+        "feature": "feature:registry-validation",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:revision-bound-audit",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 352,
+            "path": "v0.0.3/tools/audit.py"
+          }
+        ],
+        "feature": "feature:revision-bound-audit",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:evidence-provenance",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 113,
+            "path": "v0.0.3/tools/audit.py"
+          }
+        ],
+        "feature": "feature:evidence-provenance",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:freshness",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 324,
+            "path": "v0.0.3/tools/audit.py"
+          }
+        ],
+        "feature": "feature:freshness",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:classification",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 229,
+            "path": "v0.0.3/tools/audit.py"
+          }
+        ],
+        "feature": "feature:classification",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:component-discovery",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 127,
+            "path": "v0.0.3/tools/scan.py"
+          }
+        ],
+        "feature": "feature:component-discovery",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:stack-recommendations",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 104,
+            "path": "v0.0.3/tools/stack.py"
+          }
+        ],
+        "feature": "feature:stack-recommendations",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:planned-goals",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 56,
+            "path": "v0.0.3/tools/stack.py"
+          }
+        ],
+        "feature": "feature:planned-goals",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:decision-persistence",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 167,
+            "path": "v0.0.3/tools/stack.py"
+          }
+        ],
+        "feature": "feature:decision-persistence",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:stack-review",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 211,
+            "path": "v0.0.3/tools/stack.py"
+          }
+        ],
+        "feature": "feature:stack-review",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    },
+    {
+      "feature": "feature:report-output",
+      "result": {
+        "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+        "citations": [
+          {
+            "line": 312,
+            "path": "v0.0.3/tools/stack.py"
+          }
+        ],
+        "feature": "feature:report-output",
+        "format": 1,
+        "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+        "producer": "0.9.109",
+        "project": "vixttha/Code-Stack",
+        "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+        "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+        "veraphifiy_version": "v0.0.9",
+        "version": "v0.0.3"
+      }
+    }
+  ],
+  "run_attempt": "1",
+  "run_id": "46564834036",
+  "verify": {
+    "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+    "format": 1,
+    "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+    "producer": "0.9.109",
+    "project": "vixttha/Code-Stack",
+    "receipt_sha256": "1e3450cb4b89e922162c686d3467e7795ff85d204f8202955d20741b4ca0ab43",
+    "source": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+    "veraphifiy_version": "v0.0.9",
+    "version": "v0.0.3"
+  }
+}

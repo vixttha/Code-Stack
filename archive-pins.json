@@ -1,0 +1,59 @@
+{
+  "build_commit": "0a3b464642eac3ace34dbfc786b705e8636323a8",
+  "producer_commit": "6af3c2025be3f51e02dca4e4502088c526aae6d1",
+  "repository": "vixttha/Code-Stack",
+  "run_attempt": "1",
+  "run_id": "46564834036",
+  "schema_version": 1,
+  "veraphify_version": "v0.0.9",
+  "versions": [
+    {
+      "archive_path": "archives/3ba1a5b6495ba527a1adacbfa5b9f5319fb03488533068cc0fb39537b49c5e99.json",
+      "archive_sha256": "f9b792d707a1a02299f1694082a6bba9ef549326c5eb64f4ba78a3f882875c71",
+      "edges": 34,
+      "features": 3,
+      "graph_sha256": "a943ebda90217da4f9f255558759803648fb0fea157de2b7494d793319848e21",
+      "implementation_lookups": 3,
+      "nodes": 23,
+      "source_commit": "1d9c7142599193c43f70769e0f8388761c7d1bd5",
+      "status": "historical archive",
+      "version": "v0.0.1"
+    },
+    {
+      "archive_path": "archives/4482298307d4c24cbe1a27a2f9e50994e34265260fb44140d35f2497cc9b5b0c.json",
+      "archive_sha256": "71732f6456f7dec76e7cc6adfe375abd726f79e99a4963d889dadf8735252383",
+      "edges": 59,
+      "features": 6,
+      "graph_sha256": "d4a866e98537c3c0922967d94cc691c8a7f66d74539a9075ac77b2118bb026ca",
+      "implementation_lookups": 6,
+      "nodes": 36,
+      "source_commit": "0d291a47f5ab8f6ea3f9b64aecc82aa3617be052",
+      "status": "historical archive",
+      "version": "v0.0.2"
+    },
+    {
+      "archive_path": "archives/e930a6a911bd1036e1fc26cc2498f0259ed135770e7f68a2c1fcfa10532de2fd.json",
+      "archive_sha256": "ce0c5841ee86393523130fa5ad387d8074ffbe093936726a8fc2776bad9c68a8",
+      "edges": 110,
+      "features": 12,
+      "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+      "implementation_lookups": 12,
+      "nodes": 63,
+      "source_commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "status": "historical archive",
+      "version": "v0.0.3"
+    },
+    {
+      "archive_path": "archives/961f627f61bd7d2fce4ab2a6582765f558e0d9920e4640a26624be0ce1d01c14.json",
+      "archive_sha256": "7e14699ddd07bec8921771277bbd0cc7cc4c4633cc592f5e72f73286de612244",
+      "edges": 148,
+      "features": 16,
+      "graph_sha256": "9dd87e54609c35412e4aecbd5119055a2d141ae2083f9e73a1babf595e9800a1",
+      "implementation_lookups": 12,
+      "nodes": 89,
+      "source_commit": "da61fb92b41f024481b739709757954bdd56ded1",
+      "status": "integrated snapshot; VIB acceptance pending at observation",
+      "version": "v0.0.3.1"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "0d291a47f5ab8f6ea3f9b64aecc82aa3617be052",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "d4a866e98537c3c0922967d94cc691c8a7f66d74539a9075ac77b2118bb026ca",
+  "nodes": 36,
+  "edges": 59,
+  "feature_links": {
+    "feature:classification": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:evidence-provenance": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:freshness": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:language-inventory": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:registry-validation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:revision-bound-audit": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    }
+  },
+  "source_files": [
+    "v0.0.2/AUDIT.md",
+    "v0.0.2/LICENSE",
+    "v0.0.2/MIGRATION.md",
+    "v0.0.2/PROPOSAL.md",
+    "v0.0.2/README.md",
+    "v0.0.2/STACK.md",
+    "v0.0.2/STACK_MEMORY.md",
+    "v0.0.2/registry.example.json",
+    "v0.0.2/tools/audit.py",
+    "v0.0.2/tools/test_audit.py",
+    "v0.0.2/workflow.example.yml"
+  ],
+  "source_sha256": {
+    "v0.0.2/AUDIT.md": "14a1cfa3cfeadf100210e04c7f9f27f3f40d4133dc233b3f5817670c42c61542",
+    "v0.0.2/LICENSE": "95ac17cc5c068c33be2c9b13c6b2fcb10fcc56d113e8a4790ed4feadc0fc8acd",
+    "v0.0.2/MIGRATION.md": "b5f8be0bd252995cb0e44dab65016ad5e233efc4613d46a3367f70c7bba1c45b",
+    "v0.0.2/PROPOSAL.md": "8937e39d950bc23279eb3afebdd934a042bc4059d786a6bcbd925e984fead8fc",
+    "v0.0.2/README.md": "8dc7b7c9ea85cfbf7dc33a3dd5ab5e1f883b20b1ed020bb4799774b64646b216",
+    "v0.0.2/STACK.md": "845e901325910532e3c93bbe3bbbb676a01227381dafdb3a75f588ce7469be3d",
+    "v0.0.2/STACK_MEMORY.md": "f4f74fc88f04bf827b77e7b5dd7baa4b848eaa1749fa55919456031cd6468899",
+    "v0.0.2/registry.example.json": "4437390a03195f8c5427274bd037dac28254b34c514f98f3d2f4cab096f89d36",
+    "v0.0.2/tools/audit.py": "f0fc7f2575a6fe97727addd116cc607b972d12e20884fa1533f2d84bfcccf6c2",
+    "v0.0.2/tools/test_audit.py": "da240f4245ca7262ad4f2e1b98dadfbe3bd19b9a4f5be6fd327f3e2258d981ae",
+    "v0.0.2/workflow.example.yml": "32200852988e990c4e033b4d4e3d3787c33e398b033b0edaa29698f6f4629e1b"
+  },
+  "mcp_verified": true
+}

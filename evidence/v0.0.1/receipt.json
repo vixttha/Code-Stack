@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "1d9c7142599193c43f70769e0f8388761c7d1bd5",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "a943ebda90217da4f9f255558759803648fb0fea157de2b7494d793319848e21",
+  "nodes": 23,
+  "edges": 34,
+  "feature_links": {
+    "feature:language-inventory": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:registry-validation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:revision-bound-audit": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    }
+  },
+  "source_files": [
+    "v0.0.1/AUDIT.md",
+    "v0.0.1/LICENSE",
+    "v0.0.1/PROPOSAL.md",
+    "v0.0.1/README.md",
+    "v0.0.1/STACK.md",
+    "v0.0.1/STACK_MEMORY.md",
+    "v0.0.1/registry.example.json",
+    "v0.0.1/tools/audit.py",
+    "v0.0.1/tools/test_audit.py"
+  ],
+  "source_sha256": {
+    "v0.0.1/AUDIT.md": "8d6c763cc13920d5a13f20ef9d6aefb4c8a123684e4145bdd3b7d6b99be80531",
+    "v0.0.1/LICENSE": "95ac17cc5c068c33be2c9b13c6b2fcb10fcc56d113e8a4790ed4feadc0fc8acd",
+    "v0.0.1/PROPOSAL.md": "8937e39d950bc23279eb3afebdd934a042bc4059d786a6bcbd925e984fead8fc",
+    "v0.0.1/README.md": "3d60e72e8aeb4432e62b4643c37b52a39447e7d80a2037f2ffd4f49e6c7b8fc6",
+    "v0.0.1/STACK.md": "845e901325910532e3c93bbe3bbbb676a01227381dafdb3a75f588ce7469be3d",
+    "v0.0.1/STACK_MEMORY.md": "f4f74fc88f04bf827b77e7b5dd7baa4b848eaa1749fa55919456031cd6468899",
+    "v0.0.1/registry.example.json": "31e1f4c9adab7388b8d1e3572ce0657f0422904e8ac3d1d131176f412fb479f4",
+    "v0.0.1/tools/audit.py": "8e73d1c6534f324ec5c619890b435e567ae3c423ff5355bd6ecff308642247ef",
+    "v0.0.1/tools/test_audit.py": "54c1a2d2f09522137d57606765f91e69c906e680367d91039fe2cc54d28b4257"
+  },
+  "mcp_verified": true
+}

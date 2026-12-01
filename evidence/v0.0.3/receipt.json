@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "6afaed901771687bcd3029155217c280daac05e40e97895bfb520e1b7f4c1e06",
+  "nodes": 63,
+  "edges": 110,
+  "feature_links": {
+    "feature:classification": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:component-discovery": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:decision-persistence": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:evidence-provenance": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:freshness": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:language-inventory": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:planned-goals": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:registry-validation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:report-output": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:revision-bound-audit": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:stack-recommendations": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:stack-review": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    }
+  },
+  "source_files": [
+    "v0.0.3/AUDIT.md",
+    "v0.0.3/LICENSE",
+    "v0.0.3/MIGRATION.md",
+    "v0.0.3/PROPOSAL.md",
+    "v0.0.3/README.md",
+    "v0.0.3/SCOPE.md",
+    "v0.0.3/STACK.md",
+    "v0.0.3/STACK_MEMORY.md",
+    "v0.0.3/registry.example.json",
+    "v0.0.3/tools/audit.py",
+    "v0.0.3/tools/language_profiles.py",
+    "v0.0.3/tools/scan.py",
+    "v0.0.3/tools/stack.py",
+    "v0.0.3/tools/test_audit.py",
+    "v0.0.3/tools/test_stack.py",
+    "v0.0.3/workflow.example.yml"
+  ],
+  "source_sha256": {
+    "v0.0.3/AUDIT.md": "ffff4ac63d15145e03234dd3dd3065bc620460c9343def17ec4f2e28fc6416bf",
+    "v0.0.3/LICENSE": "95ac17cc5c068c33be2c9b13c6b2fcb10fcc56d113e8a4790ed4feadc0fc8acd",
+    "v0.0.3/MIGRATION.md": "d2765ed15125969faf02d1e431d7288cea5208f125a81fd9ade92767c84ba4e4",
+    "v0.0.3/PROPOSAL.md": "8937e39d950bc23279eb3afebdd934a042bc4059d786a6bcbd925e984fead8fc",
+    "v0.0.3/README.md": "444b99d88fff73648a509eb3fa212442b42def63378ea1ba61f8fb95b1683516",
+    "v0.0.3/SCOPE.md": "95bcb2e9d8b49c25c28c7d3a267af21c189525891e41b5af47cc819600efd65b",
+    "v0.0.3/STACK.md": "a2e752f1851aaa4bbf8129515d5685ff90d406d575f58b2b69f495b2b5c0a6f9",
+    "v0.0.3/STACK_MEMORY.md": "f4f74fc88f04bf827b77e7b5dd7baa4b848eaa1749fa55919456031cd6468899",
+    "v0.0.3/registry.example.json": "4437390a03195f8c5427274bd037dac28254b34c514f98f3d2f4cab096f89d36",
+    "v0.0.3/tools/audit.py": "73d42e333c0d67fefab3ee98a86005f63c4a5a7cee306671bae8469db93c63bc",
+    "v0.0.3/tools/language_profiles.py": "3d936b0217d5c7c86594619ba70c17459ab6e4bb9f3cefe2b8b164e8398ea55a",
+    "v0.0.3/tools/scan.py": "17a986ab8a582f9e161ef1a4d4770f891f382748d1f8abe25bbcd8a8248e3a93",
+    "v0.0.3/tools/stack.py": "a2118558546d642c77772283210642d4e35af6f36e3f0e75e8b338f37c6a1836",
+    "v0.0.3/tools/test_audit.py": "da240f4245ca7262ad4f2e1b98dadfbe3bd19b9a4f5be6fd327f3e2258d981ae",
+    "v0.0.3/tools/test_stack.py": "cdf12f9e5f9970296b6e5ce075a5add05c7b7d6ae22fc20298250f20187040f7",
+    "v0.0.3/workflow.example.yml": "954aa5b67034e800e8fdfca3a81e0d1ea78f6e2a33fa9f36b372b76e2c2085c5"
+  },
+  "mcp_verified": true
+}

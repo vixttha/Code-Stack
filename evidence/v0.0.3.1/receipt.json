@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "template_version": "v0.0.8",
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "da61fb92b41f024481b739709757954bdd56ded1",
+  "pull_request": null,
+  "scope": "feature-evidence",
+  "graphify_version": "0.9.109",
+  "graph_sha256": "9dd87e54609c35412e4aecbd5119055a2d141ae2083f9e73a1babf595e9800a1",
+  "nodes": 89,
+  "edges": 148,
+  "feature_links": {
+    "feature:agent-contract": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1
+    },
+    "feature:classification": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:component-discovery": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:decision-persistence": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:evidence-provenance": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:freshness": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:historical-preservation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1
+    },
+    "feature:language-inventory": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:planned-goals": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:registry-validation": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:report-output": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:revision-bound-audit": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:skill-contract": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1
+    },
+    "feature:stack-recommendations": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:stack-review": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1,
+      "implemented_in": 1
+    },
+    "feature:state-contract": {
+      "documented_in": 1,
+      "changed_in": 1,
+      "tested_by": 1
+    }
+  },
+  "source_files": [
+    ".github/workflows/code-stack-check.yml",
+    "AGENTS.md",
+    "AUDIT.md",
+    "LICENSE",
+    "LICENSES/MIT-v0.0.3.txt",
+    "LIFECYCLE.md",
+    "MIGRATION.md",
+    "NOTICE.md",
+    "PROPOSAL.md",
+    "README.md",
+    "SCOPE.md",
+    "STACK.md",
+    "STACK_MEMORY.md",
+    "VERSION",
+    "WORKFLOW.md",
+    "install-manifest.example.json",
+    "registry.example.json",
+    "skills/code-stack/SKILL.md",
+    "state/README.md",
+    "tools/audit.py",
+    "tools/language_profiles.py",
+    "tools/scan.py",
+    "tools/stack.py",
+    "tools/test_audit.py",
+    "tools/test_foundation.py",
+    "tools/test_stack.py",
+    "workflow.example.yml"
+  ],
+  "source_sha256": {
+    ".github/workflows/code-stack-check.yml": "8a269f316fd9ddf1b72a23e8607b6957f6278a88a70e6e9895d1514cfbf3edb5",
+    "AGENTS.md": "8c98fc7a1cb3542d45865272a20ba8a2364797610a95859c24a9dda7600a9c3c",
+    "AUDIT.md": "2a028da5ba5d5d519c6eda22f8a3f4737c2d1739094484a60da817d965f77ef1",
+    "LICENSE": "9eb48619fbc193ab7bb327b090cfcc703000265b83e670f81f231d0b1c43c56e",
+    "LICENSES/MIT-v0.0.3.txt": "95ac17cc5c068c33be2c9b13c6b2fcb10fcc56d113e8a4790ed4feadc0fc8acd",
+    "LIFECYCLE.md": "2d2f020d180581d4456980fd67e982957e1fc745e672160f65f60e1529bcb3f1",
+    "MIGRATION.md": "5eebafd51244c35b7e10194b539acd250581b92558a5eeb5099d2911b4ef9b39",
+    "NOTICE.md": "cf1d4ee2cd0f577f71563ed08a05ece0b605db557ed96e8b9b6b1521bdfd0d9f",
+    "PROPOSAL.md": "bc05894c9a3e210c7b3942ec9c5c4e4729ed153e4437cd4dfa7a99e8e6ab85af",
+    "README.md": "707668c776b15879a210ffcdd5b863a93ce5ea44e001d571d1b626c350cdd9a3",
+    "SCOPE.md": "7e043520879cb46af129417291ee7d52103ea66fd2d05de1f6da74db89d0823f",
+    "STACK.md": "02aaedb6d88b78883f7cc9fea9ec64937b6de6346ee51bd6fc10e8c3c1c671ce",
+    "STACK_MEMORY.md": "471d98cbab64f9980df59b5449767aa32442d87450890b869e04404cf0ddf45d",
+    "VERSION": "2c9cc224a5bf725d860e215b9254ee7c46275fff3df5a30f70d3f3d0f46ea8cf",
+    "WORKFLOW.md": "38522dbc4e85e0df293af3e4c4ba637ef6419a8746bf9465a8041d03ddf14496",
+    "install-manifest.example.json": "e91e8cdad7fd07a986580125f085275eb8d5c43bc2592f3c74594638d42c738e",
+    "registry.example.json": "4437390a03195f8c5427274bd037dac28254b34c514f98f3d2f4cab096f89d36",
+    "skills/code-stack/SKILL.md": "fb39348925c3833aec152d4498ed11ec4ec84362c35948e7d33782b173777e41",
+    "state/README.md": "e22e367e4c62c5e4ae735c8e4314119cee791e906c8f4583fd97c855af0398a0",
+    "tools/audit.py": "73d42e333c0d67fefab3ee98a86005f63c4a5a7cee306671bae8469db93c63bc",
+    "tools/language_profiles.py": "3d936b0217d5c7c86594619ba70c17459ab6e4bb9f3cefe2b8b164e8398ea55a",
+    "tools/scan.py": "17a986ab8a582f9e161ef1a4d4770f891f382748d1f8abe25bbcd8a8248e3a93",
+    "tools/stack.py": "a2118558546d642c77772283210642d4e35af6f36e3f0e75e8b338f37c6a1836",
+    "tools/test_audit.py": "da240f4245ca7262ad4f2e1b98dadfbe3bd19b9a4f5be6fd327f3e2258d981ae",
+    "tools/test_foundation.py": "729e1542438d6b77c8befd81f28ac6c5afa6105f13f62c188a786ad2af32a010",
+    "tools/test_stack.py": "cdf12f9e5f9970296b6e5ce075a5add05c7b7d6ae22fc20298250f20187040f7",
+    "workflow.example.yml": "d3a56dcb86d02e6e0c3a2988643007d7b5ceefb0d0233601ec2be948a7613e34"
+  },
+  "mcp_verified": true
+}
