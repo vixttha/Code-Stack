@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "example_only": false,
+  "package": "Code-Stack",
+  "package_version": "v0.0.3.1",
+  "source_repository": "vixttha/Code-Stack",
+  "source_commit": "da61fb92b41f024481b739709757954bdd56ded1",
+  "target_repository": "vixttha/Code-Stack",
+  "product_branch": "main",
+  "target_baseline_sha": "da61fb92b41f024481b739709757954bdd56ded1",
+  "install_branch": "Code-Stack",
+  "package_files": {
+    "AGENTS.md": {
+      "sha": "3a6ee2a03463469b661dfaff32491416f1c16fc8",
+      "mode": "100644"
+    },
+    "AUDIT.md": {
+      "sha": "13ab322c1059d664e8c044eb83ca7e63c5ab263d",
+      "mode": "100644"
+    },
+    "LICENSE": {
+      "sha": "90abd0e6c64a135f42451762337a397bf27f4862",
+      "mode": "100644"
+    },
+    "LICENSES/MIT-v0.0.3.txt": {
+      "sha": "3a31b6b1dcedea9bb0ca27243d3d7b0cb504a4f5",
+      "mode": "100644"
+    },
+    "LIFECYCLE.md": {
+      "sha": "14ff27858fef51e7874edb3d4ce0241cd1b230d3",
+      "mode": "100644"
+    },
+    "MIGRATION.md": {
+      "sha": "2a6253081aa6606bd3999db235a472ac4d1bc514",
+      "mode": "100644"
+    },
+    "NOTICE.md": {
+      "sha": "7fc3f5755202e297f9fe52e00ef132e515b2f1e6",
+      "mode": "100644"
+    },
+    "PROPOSAL.md": {
+      "sha": "b8e58cb9041810603ef0298b241d13faab390c16",
+      "mode": "100644"
+    },
+    "README.md": {
+      "sha": "324096e8192ad0efb8f0f5fbbe7940eeebaf1742",
+      "mode": "100644"
+    },
+    "SCOPE.md": {
+      "sha": "a32f512a723ffcb4a9cc7d145e35f927524e96f9",
+      "mode": "100644"
+    },
+    "STACK.md": {
+      "sha": "3bc6b5e5d300eb9ef33190dbca9bf08a14ef82eb",
+      "mode": "100644"
+    },
+    "STACK_MEMORY.md": {
+      "sha": "e5581b4afa5c885a399bf7ef4ba622dc20be2964",
+      "mode": "100644"
+    },
+    "VERSION": {
+      "sha": "54e34d2536c44c9bf8b077ddccb508fc5acb499f",
+      "mode": "100644"
+    },
+    "WORKFLOW.md": {
+      "sha": "80b478278f00e857e653e7aa1a86ffba55e896ed",
+      "mode": "100644"
+    },
+    "install-manifest.example.json": {
+      "sha": "0a1e06bd347aa986c38b34e33f31942159e92132",
+      "mode": "100644"
+    },
+    "registry.example.json": {
+      "sha": "bc2f20717097dd94e49d3650358994e2565599b8",
+      "mode": "100644"
+    },
+    "skills/code-stack/SKILL.md": {
+      "sha": "302ecef01a5061d8be3696cf4e714e0e832ba302",
+      "mode": "100644"
+    },
+    "state/README.md": {
+      "sha": "d35b46caae074df71e4e65a105ab375f8affafc9",
+      "mode": "100644"
+    },
+    "tools/audit.py": {
+      "sha": "19b16c2c4e2a0d5122c455aaebfe230e91292f00",
+      "mode": "100644"
+    },
+    "tools/language_profiles.py": {
+      "sha": "4e9075322effa437f980388ecd7197466e9b410e",
+      "mode": "100644"
+    },
+    "tools/scan.py": {
+      "sha": "c7e10e72efdf59880bb9de6040af712dcc333250",
+      "mode": "100644"
+    },
+    "tools/stack.py": {
+      "sha": "ecf8ee218239de43db74d699edee4ec7433a2d2d",
+      "mode": "100644"
+    },
+    "tools/test_audit.py": {
+      "sha": "3c2a679571089203951c2466da78e540a5489037",
+      "mode": "100644"
+    },
+    "tools/test_foundation.py": {
+      "sha": "d514367a6637f63dd13e8dabdaee80e2f5f048f4",
+      "mode": "100644"
+    },
+    "tools/test_stack.py": {
+      "sha": "8e0d76207e267e2c2ce5209488bbaed31af2c69d",
+      "mode": "100644"
+    },
+    "workflow.example.yml": {
+      "sha": "f3756abfc1979c76df90b43c8e2642d203f660a9",
+      "mode": "100644"
+    }
+  }
+}
