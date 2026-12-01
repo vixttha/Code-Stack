@@ -1,0 +1,630 @@
+{
+  "repository": "vixttha/Code-Stack",
+  "source_commit": "5c42f75de16f16070280847dd01cb5983400732b",
+  "title": "Code Stack v0.0.3.2 feature evidence",
+  "source_files": [
+    ".github/workflows/code-stack-check.yml",
+    "AGENTS.md",
+    "AUDIT.md",
+    "LICENSE",
+    "LICENSES/MIT-v0.0.3.txt",
+    "LIFECYCLE.md",
+    "MIGRATION.md",
+    "NOTICE.md",
+    "PROPOSAL.md",
+    "README.md",
+    "SCOPE.md",
+    "STACK.md",
+    "STACK_MEMORY.md",
+    "VERSION",
+    "WORKFLOW.md",
+    "install-manifest.example.json",
+    "registry.example.json",
+    "skills/code-stack/SKILL.md",
+    "state/README.md",
+    "tools/audit.py",
+    "tools/discovery.py",
+    "tools/language_profiles.py",
+    "tools/scan.py",
+    "tools/stack.py",
+    "tools/test_audit.py",
+    "tools/test_discovery.py",
+    "tools/test_foundation.py",
+    "tools/test_stack.py",
+    "workflow.example.yml"
+  ],
+  "features": [
+    {
+      "id": "language-inventory",
+      "label": "Pinned source language and format inventory",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides, *, require_checkout=True):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_audit.py",
+          "anchor": "def test_inventory_reports_languages_formats_and_review_boundaries(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def inventory(repo, revision, overrides, *, require_checkout=True):"
+        }
+      ]
+    },
+    {
+      "id": "registry-validation",
+      "label": "Registry and evidence validation",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped, sources):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_audit.py",
+          "anchor": "def test_requires_detected_languages_and_declared_formats(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def check_registry(config, repo, entries, grouped, sources):"
+        }
+      ]
+    },
+    {
+      "id": "revision-bound-audit",
+      "label": "Revision-bound audit and checkout validation",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def run(repo, config, live_ref=None, release_ref=None):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_audit.py",
+          "anchor": "def test_wrong_checkout_and_source_fragments_are_rejected(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def run(repo, config, live_ref=None, release_ref=None):"
+        }
+      ]
+    },
+    {
+      "id": "evidence-provenance",
+      "label": "Repository-file evidence provenance",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def validate_config(config):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_audit.py",
+          "anchor": "def test_repo_evidence_sha_must_match_pin(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def validate_config(config):"
+        }
+      ]
+    },
+    {
+      "id": "freshness",
+      "label": "Source freshness and drift classification",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def freshness(repo, revision, ref, docs_paths):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_audit.py",
+          "anchor": "def test_freshness_docs_only_stack_changes_and_release(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def freshness(repo, revision, ref, docs_paths):"
+        }
+      ]
+    },
+    {
+      "id": "classification",
+      "label": "Generated, vendored and ambiguous file classification",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def classify(repo, path, entry, override):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_audit.py",
+          "anchor": "def test_inventory_reports_languages_formats_and_review_boundaries(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/audit.py",
+          "anchor": "def classify(repo, path, entry, override):"
+        }
+      ]
+    },
+    {
+      "id": "component-discovery",
+      "label": "Component and toolchain discovery",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/scan.py",
+          "anchor": "def discover(repo, revision, groups, entries, goals):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_stack.py",
+          "anchor": "def test_monorepo_languages_and_forward_plan(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/scan.py",
+          "anchor": "def discover(repo, revision, groups, entries, goals):"
+        }
+      ]
+    },
+    {
+      "id": "stack-recommendations",
+      "label": "Component-specific language recommendations",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def compare_components(components, goals, entries, ci):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_stack.py",
+          "anchor": "def test_monorepo_languages_and_forward_plan(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def compare_components(components, goals, entries, ci):"
+        }
+      ]
+    },
+    {
+      "id": "planned-goals",
+      "label": "Future requirement evaluation",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def goals_from(context):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_stack.py",
+          "anchor": "def test_monorepo_languages_and_forward_plan(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def goals_from(context):"
+        }
+      ]
+    },
+    {
+      "id": "decision-persistence",
+      "label": "Persistent owner decisions and recommendation changes",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def preserve_decisions(previous, reviewed, rows, revision):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_stack.py",
+          "anchor": "def test_refresh_preserves_approvals_and_flags_evidence_changes(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def preserve_decisions(previous, reviewed, rows, revision):"
+        }
+      ]
+    },
+    {
+      "id": "stack-review",
+      "label": "One-run stack registry and review",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def build_registry(repo, ref, project, context, previous, approvals):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_stack.py",
+          "anchor": "def test_pinned_blender_role_and_no_target_execution(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def build_registry(repo, ref, project, context, previous, approvals):"
+        }
+      ]
+    },
+    {
+      "id": "report-output",
+      "label": "Human-readable reports and exact-source receipts",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def write_reports(registry, output, template_source):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_stack.py",
+          "anchor": "def test_bad_inputs_leave_no_report_and_unrecognized_content_is_explicit(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def write_reports(registry, output, template_source):"
+        }
+      ]
+    },
+    {
+      "id": "agent-contract",
+      "label": "Functional agent and owner-authority contract",
+      "documented_in": [
+        {
+          "path": "AGENTS.md",
+          "anchor": "# Code Stack — agent entry"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "AGENTS.md",
+          "anchor": "# Code Stack — agent entry"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_foundation.py",
+          "anchor": "def test_contract_entry_and_skill_links(self):"
+        }
+      ]
+    },
+    {
+      "id": "state-contract",
+      "label": "Repository-native persistent state contract",
+      "documented_in": [
+        {
+          "path": "state/README.md",
+          "anchor": "# Code Stack persistent state contract"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "state/README.md",
+          "anchor": "# Code Stack persistent state contract"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_foundation.py",
+          "anchor": "def test_example_is_not_a_live_installation(self):"
+        }
+      ]
+    },
+    {
+      "id": "skill-contract",
+      "label": "Portable primary skill contract",
+      "documented_in": [
+        {
+          "path": "skills/code-stack/SKILL.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "skills/code-stack/SKILL.md",
+          "anchor": "# Code Stack"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_foundation.py",
+          "anchor": "def test_contract_entry_and_skill_links(self):"
+        }
+      ]
+    },
+    {
+      "id": "historical-preservation",
+      "label": "Historical engine and license preservation",
+      "documented_in": [
+        {
+          "path": "SCOPE.md",
+          "anchor": "# CS-TAF-001 Revision 1 · v0.0.3.1"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "SCOPE.md",
+          "anchor": "# CS-TAF-001 Revision 1 · v0.0.3.1"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_foundation.py",
+          "anchor": "def test_historical_engine_and_notices(self):"
+        }
+      ]
+    },
+    {
+      "id": "technology-discovery",
+      "label": "Bounded technology discovery",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "## v0.0.3.2 — Advanced Technology Discovery (review candidate)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def discover_technologies(repo, revision, groups, entries, components, ci, tooling):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_discovery.py",
+          "anchor": "def test_inherited_inventory_categories_and_normalized_identity(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def discover_technologies(repo, revision, groups, entries, components, ci, tooling):"
+        }
+      ]
+    },
+    {
+      "id": "python-declarations",
+      "label": "Python direct declarations",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "## v0.0.3.2 — Advanced Technology Discovery (review candidate)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def python(self, path, data):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_discovery.py",
+          "anchor": "def test_direct_optional_and_unsupported(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def python(self, path, data):"
+        }
+      ]
+    },
+    {
+      "id": "javascript-declarations",
+      "label": "JavaScript scoped declarations",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "## v0.0.3.2 — Advanced Technology Discovery (review candidate)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def javascript(self, path, data):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_discovery.py",
+          "anchor": "def test_scoped_sections_versions_and_unsupported(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def javascript(self, path, data):"
+        }
+      ]
+    },
+    {
+      "id": "rust-declarations",
+      "label": "Rust direct dependency tables",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "## v0.0.3.2 — Advanced Technology Discovery (review candidate)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def rust(self, path, data):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_discovery.py",
+          "anchor": "def test_tables_and_unsupported(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def rust(self, path, data):"
+        }
+      ]
+    },
+    {
+      "id": "go-declarations",
+      "label": "Go direct requirements",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "## v0.0.3.2 — Advanced Technology Discovery (review candidate)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def go(self,path):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_discovery.py",
+          "anchor": "def test_direct_requirements_only(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/discovery.py",
+          "anchor": "def go(self,path):"
+        }
+      ]
+    },
+    {
+      "id": "discovery-output",
+      "label": "Deterministic discovery report",
+      "documented_in": [
+        {
+          "path": "README.md",
+          "anchor": "## v0.0.3.2 — Advanced Technology Discovery (review candidate)"
+        }
+      ],
+      "changed_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def render_discovery(section):"
+        }
+      ],
+      "tested_by": [
+        {
+          "path": "tools/test_discovery.py",
+          "anchor": "def test_deterministic_output_rendering_and_receipt(self):"
+        }
+      ],
+      "implemented_in": [
+        {
+          "path": "tools/stack.py",
+          "anchor": "def render_discovery(section):"
+        }
+      ]
+    }
+  ]
+}
