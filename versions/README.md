@@ -1,3 +1,7 @@
 # Code Stack README version index
 
 No README HQ archive or publication has been accepted. Historical product READMEs remain at their original Git revisions. Record future accepted documentation archives and separately verified publication references here.
+
+## Product-source synchronization — v0.0.3.1
+
+[Historical product README](https://github.com/vixttha/Code-Stack/blob/da61fb92b41f024481b739709757954bdd56ded1/README.md) at the exact verified production [commit](https://github.com/vixttha/Code-Stack/commit/da61fb92b41f024481b739709757954bdd56ded1) and [v0.0.3.1 branch](https://github.com/vixttha/Code-Stack/tree/v0.0.3.1). [Code Stack issue #1](https://github.com/vixttha/Code-Stack/issues/1) closed completed following [native integration](https://github.com/vixttha/Code-Stack/commit/cf1dccb044043c9c13ca65fded6daa88713fb1f1). [Actual main tests](https://github.com/vixttha/Code-Stack/actions/runs/46561146915/attempts/1) passed 22/22 per OS; ordinary structural foundation verification only. Mixed-evidence and historical strict-validation limitations retained. This status note is not an accepted README HQ archive, technique selection, draft, documentation version, or homepage publication. Original pinned upstream references remain unchanged; no authoring validator run claimed for the status-only note. VIB corrective development frozen; no release or v0.0.3.2 implementation authorized.
