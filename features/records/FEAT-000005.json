@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000005",
+  "title": "Evidence-Based Recommendations",
+  "summary": "Bind technology recommendations to inspectable project and upstream evidence, distinguish observations from proposals and verified results.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000001",
+    "IDEA-000002",
+    "IDEA-000005",
+    "IDEA-000006",
+    "IDEA-000010"
+  ],
+  "acceptance_criteria": [
+    "Retain source revision and relevant source references.",
+    "Separate documentation, inference and actual runtime evidence.",
+    "Expose uncertainty and evidence required before adoption."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Historical engine creates source-bound reports and receipts; external and runtime claims need separate evidence.",
+      "source_sha": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "source_path": "v0.0.3/tools/stack.py",
+      "receipt": "https://github.com/vixttha/Code-Stack/blob/61a894a2fe8157a2a23c4e2ea2ecf850a9e700de/v0.0.3/tools/stack.py"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}

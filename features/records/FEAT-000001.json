@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000001",
+  "title": "Technology Discovery",
+  "summary": "Discover languages, frameworks, runtimes, libraries and tooling from committed source and manifests; existing language inventory is partial coverage of the intended domain.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000001",
+    "IDEA-000002"
+  ],
+  "acceptance_criteria": [
+    "Observe tracked source at an exact revision, excluding uncommitted state.",
+    "Separate detected evidence, generated/vendor signals and unknowns.",
+    "Report technology classifications and coverage limits."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Historical source implements component and manifest discovery; broader technologies remain proposed.",
+      "source_sha": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "source_path": "v0.0.3/tools/scan.py",
+      "receipt": "https://github.com/vixttha/Code-Stack/blob/61a894a2fe8157a2a23c4e2ea2ecf850a9e700de/v0.0.3/tools/scan.py"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}

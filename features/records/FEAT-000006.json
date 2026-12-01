@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000006",
+  "title": "Technology Decision Persistence",
+  "summary": "Retain explicit owner decisions, rationale and relevant evidence across sessions in project-bound durable records.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000001",
+    "IDEA-000008"
+  ],
+  "acceptance_criteria": [
+    "Identify the canonical decision and current project/revision.",
+    "Keep generated advice separate from approvals.",
+    "Preserve history and recover previously approved decisions."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Historical rerun workflow carries explicit approvals and flags changed recommendations; full BNAI recovery remains planned.",
+      "source_sha": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "source_path": "v0.0.3/AUDIT.md",
+      "receipt": "https://github.com/vixttha/Code-Stack/blob/61a894a2fe8157a2a23c4e2ea2ecf850a9e700de/v0.0.3/AUDIT.md"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}

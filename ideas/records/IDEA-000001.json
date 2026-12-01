@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000001",
+  "title": "Technology Architecture Foundation",
+  "summary": "Establish independent BNAI Layers 1–3 around the preserved v0.0.3 engine, with Stack as Technology Stack Steward; v0.0.3.1 foundation only.",
+  "kind": "architecture",
+  "origin": {
+    "created_by": "joint",
+    "source": "Owner selected Option C and approved D01–D14 on 2026-11-30; planning only."
+  },
+  "lifecycle_status": "adopted",
+  "implementation_status": "planned",
+  "testing": {
+    "status": "planned"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "foundation",
+    "BNAI",
+    "v0.0.3.1"
+  ],
+  "benefits": [
+    "Portable project-bound stewardship",
+    "Durable recovery without chat memory"
+  ],
+  "risks": [
+    "Accidental scope expansion",
+    "Confusing historical evidence with current qualification"
+  ],
+  "related_ideas": [],
+  "evidence": [
+    {
+      "relation": "context",
+      "claim": "Historical baseline for foundation, not proof of new BNAI implementation.",
+      "repository": "vixttha/Code-Stack",
+      "commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "path": "v0.0.3/STACK.md"
+    }
+  ],
+  "decision": {
+    "decided_by": "owner",
+    "decided_at": "2026-12-01T01:39:30Z",
+    "reason": "Owner explicitly selected Option C and approved D01–D14; recorded at 20:39:30 Eastern on 2026-11-30 (recording time, not exact message time). Planning and catalog population only; no Code Stack implementation. Prospective PolyForm Strict 1.0.0 like VIB, preserving prior grants."
+  }
+}

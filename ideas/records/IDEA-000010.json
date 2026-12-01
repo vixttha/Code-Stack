@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000010",
+  "title": "Historical Archive File-Mode Integrity",
+  "summary": "Review the original unmerged BART PR #42 file-mode validation correction as a separate possible follow-up; do not silently merge or treat it as accepted.",
+  "kind": "process",
+  "origin": {
+    "created_by": "assistant",
+    "source": "Historical BART PR #42 recovered in Code Stack audit; https://github.com/vixttha/Blender-Agent-Refinement-Toolkit/pull/42"
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "preservation",
+    "verification"
+  ],
+  "benefits": [
+    "Detect executable-bit drift"
+  ],
+  "risks": [
+    "Historical passing checks do not qualify a new candidate"
+  ],
+  "related_ideas": [
+    "IDEA-000001"
+  ],
+  "evidence": [
+    {
+      "relation": "context",
+      "claim": "Historical context for the proposed idea, not evidence of fulfillment.",
+      "repository": "vixttha/Code-Stack",
+      "commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "path": "graphify/v0.0.3/receipt.json"
+    }
+  ]
+}

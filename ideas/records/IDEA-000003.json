@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "IDEA-000003",
+  "title": "New Project Technology Planning",
+  "summary": "Support technology selection from requirements and constraints before source code exists.",
+  "kind": "feature",
+  "origin": {
+    "created_by": "assistant",
+    "source": "Code Stack product mapping, 2026-11-30; proposed future direction, no version assignment or owner implementation approval."
+  },
+  "lifecycle_status": "captured",
+  "implementation_status": "not_planned",
+  "testing": {
+    "status": "untested"
+  },
+  "importance": "unknown",
+  "complexity": "unknown",
+  "categories": [
+    "decide",
+    "greenfield"
+  ],
+  "benefits": [
+    "Useful before implementation",
+    "Requirement-driven choices"
+  ],
+  "risks": [
+    "Insufficient requirements or premature technology commitment"
+  ],
+  "related_ideas": [
+    "IDEA-000001",
+    "IDEA-000004"
+  ],
+  "evidence": [
+    {
+      "relation": "context",
+      "claim": "Historical context for the proposed idea, not evidence of fulfillment.",
+      "repository": "vixttha/Code-Stack",
+      "commit": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "path": "v0.0.3/AUDIT.md"
+    }
+  ]
+}

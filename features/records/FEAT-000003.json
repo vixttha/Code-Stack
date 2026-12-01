@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "FEAT-000003",
+  "title": "Technology Selection",
+  "summary": "Help select technologies for new and existing projects based on stated requirements, constraints and component roles; retain owner control.",
+  "kind": "capability",
+  "lifecycle_status": "proposed",
+  "implementation_status": "not_planned",
+  "idea_ids": [
+    "IDEA-000001",
+    "IDEA-000003",
+    "IDEA-000005"
+  ],
+  "acceptance_criteria": [
+    "Accept explicit goals even where source is absent or incomplete.",
+    "Present suitable alternatives with a clear rationale and unresolved assumptions.",
+    "Keep adoption proposals distinct from owner decisions."
+  ],
+  "testing": {
+    "status": "untested"
+  },
+  "evidence": [
+    {
+      "kind": "implementation",
+      "claim": "Historical engine compares role-based candidates and planned goals; full greenfield stewardship is not established.",
+      "source_sha": "61a894a2fe8157a2a23c4e2ea2ecf850a9e700de",
+      "source_path": "v0.0.3/tools/stack.py",
+      "receipt": "https://github.com/vixttha/Code-Stack/blob/61a894a2fe8157a2a23c4e2ea2ecf850a9e700de/v0.0.3/tools/stack.py"
+    }
+  ],
+  "release_membership": "NOT_ASSERTED"
+}
