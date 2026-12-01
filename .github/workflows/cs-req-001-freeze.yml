@@ -1,0 +1,61 @@
+name: CS-REQ-001 exact requirements freeze verification
+on:
+  push:
+    branches: ['verify/cs-req-001-freeze']
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'b3372a1f49c207841203a4512693815f3b10adef'
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify native catalog and exact approved changes
+        run: |
+          test "$(git rev-parse HEAD)" = 'b3372a1f49c207841203a4512693815f3b10adef'
+          python3 tools/library.py check --context
+          python3 - <<'PY'
+          import json, subprocess, hashlib
+          from pathlib import Path
+          old='f069e26aa452aef6fbc45a3fde4ec4f8adc9fcc0'
+          new='b3372a1f49c207841203a4512693815f3b10adef'
+          approved=json.loads("{\"F01.2\":\"Distinguish observed and declared technology signals, inferred usage, generated/vendor signals and unknowns.\",\"F03.1\":\"Accept explicit project goals, requirements and constraints even where source is absent or incomplete; disclose missing inputs.\",\"F03.2\":\"Recommend a suitable choice or explicitly defer when evidence is insufficient; explain alternatives, rationale and unresolved assumptions.\",\"F04.2\":\"Compare benefits, costs, version, runtime, platform and integration constraints and validation needs; distinguish established compatibility from unverified compatibility.\",\"F05.1\":\"Bind recommendations to relevant project inputs and inspectable evidence, including exact source revision when available and relevant upstream references and their currency when material; disclose missing evidence.\",\"F05.2\":\"Distinguish observations, documentation and declarations, inference, proposals and actual runtime evidence; never infer runtime validation from static evidence.\",\"F06.2\":\"Record only explicit owner approvals with the selected option, rationale and relevant evidence; distinguish them from generated advice.\",\"F07.1\":\"Reassess relevant source revisions and requirement changes as applicable; disclose unavailable history or prior inputs.\",\"F07.3\":\"Provide bounded review and migration proposals for retention, adoption, replacement or retirement, including risks, validation and rollback considerations where applicable, without automatically changing application code.\",\"F08.2\":\"Explain relevant file and folder placement, responsibilities, authoritative sources of data where relevant, benefits, drawbacks and viable alternatives in terms of project technologies and constraints.\"}")
+          expected=json.loads("[\"context/features/FEAT-000001.md\",\"context/features/FEAT-000003.md\",\"context/features/FEAT-000004.md\",\"context/features/FEAT-000005.md\",\"context/features/FEAT-000006.md\",\"context/features/FEAT-000007.md\",\"context/features/FEAT-000008.md\",\"features/records/FEAT-000001.json\",\"features/records/FEAT-000003.json\",\"features/records/FEAT-000004.json\",\"features/records/FEAT-000005.json\",\"features/records/FEAT-000006.json\",\"features/records/FEAT-000007.json\",\"features/records/FEAT-000008.json\"]")
+          def git(*a):
+              return subprocess.check_output(['git',*a])
+          changed=git('diff','--name-only',old,new).decode().splitlines()
+          assert sorted(changed)==expected
+          assert len(list(Path('ideas/records').glob('IDEA-*.json')))==11
+          assert len(list(Path('features/records').glob('FEAT-*.json')))==8
+          actual={}
+          count=0
+          retained=0
+          for i in range(1,9):
+              ident=f'FEAT-{i:06}'
+              path=f'features/records/{ident}.json'
+              a=json.loads(git('show',old+':'+path))
+              b=json.loads(Path(path).read_bytes())
+              ac=a.pop('acceptance_criteria')
+              bc=b.pop('acceptance_criteria')
+              assert a==b and len(ac)==len(bc)
+              for j,(x,y) in enumerate(zip(ac,bc),1):
+                  label=f'F{i:02}.{j}'
+                  count+=1
+                  if x!=y:
+                      actual[label]=y
+                  else:
+                      retained+=1
+              if ident in ["FEAT-000001","FEAT-000003","FEAT-000004","FEAT-000005","FEAT-000006","FEAT-000007","FEAT-000008"]:
+                  path=f'context/features/{ident}.md'
+                  assert Path(path).read_bytes().startswith(git('show',old+':'+path))
+          assert actual==approved and count==25 and retained==15
+          print('EXACT RECONCILIATION: 10 approved replacements; 15 verbatim; 25 total; all other canonical fields preserved')
+          print('FROZEN_CATALOG_TREE',git('rev-parse','HEAD^{tree}').decode().strip())
+          PY
+          test -z "$(git status --porcelain)"
