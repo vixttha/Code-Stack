@@ -15,10 +15,10 @@ jobs:
       - name: Checkout exact planning catalog
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 'd6c045091cb1f9b656b6c2fd17bf7a66e0e658cc'
+          ref: '6efda1a707eb0a3ee6b174ab9fa91973d5b6384a'
           persist-credentials: false
       - name: Confirm source revision
-        run: test "$(git rev-parse HEAD)" = 'd6c045091cb1f9b656b6c2fd17bf7a66e0e658cc'
+        run: test "$(git rev-parse HEAD)" = '6efda1a707eb0a3ee6b174ab9fa91973d5b6384a'
       - name: Native catalog and dossier validation
         run: python3 tools/library.py check --context
       - name: Confirm read-only validation
