@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "system": "README HQ",
+  "version": "v0.0.6",
+  "profile": "reference-based agent workspace",
+  "source_repository": "vixttha/README-HQ",
+  "source_branch": "readme-hq",
+  "source_commit": "b1bbc9a72a5193afcaeaf823f097753070bfa43f",
+  "technique_library_commit": "88feb6971d2f49c530535f09d0defb1e9e1808bf",
+  "target_repository": "vixttha/Code-Stack",
+  "target_branch": "readme-hq",
+  "product_baseline": "da61fb92b41f024481b739709757954bdd56ded1",
+  "upstream_reference_blobs": [
+    {
+      "path": "AGENTS.md",
+      "blob": "dbc296089a2d778c182d9186b2c7dac7e8731317"
+    },
+    {
+      "path": "README-GUIDE.md",
+      "blob": "bfaf696eaf29ec51bafc0d1d808c5722efad32b0"
+    },
+    {
+      "path": "README.md",
+      "blob": "30ef43117068f231878a31df93822bd6279f95ce"
+    },
+    {
+      "path": "audits/README.md",
+      "blob": "a2b928c4703c00876f7a3cb2ddf213850599ca89"
+    },
+    {
+      "path": "tools/check_readme_hq.py",
+      "blob": "1c1cd74cb23c899a67b9826dc1b0aafcda97e3a0"
+    },
+    {
+      "path": "versions/v0.0.6/README.md",
+      "blob": "412fde6ae57a4b32e303fe801473cbd21bbdbc0f"
+    }
+  ],
+  "native_validation": "not run",
+  "vendored_upstream_files": 0
+}
