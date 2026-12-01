@@ -1,0 +1,23 @@
+name: Validate pinned Provenistem catalog
+on:
+  push:
+    branches:
+      - 'verify/provenistem-catalog-a7b0c139'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact populated catalog
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'a7b0c139dda1571211cb90f7d3dc8531d6c8a362'
+          persist-credentials: false
+      - name: Confirm source revision
+        run: test "$(git rev-parse HEAD)" = 'a7b0c139dda1571211cb90f7d3dc8531d6c8a362'
+      - name: Native catalog and dossier validation
+        run: python3 tools/library.py check --context
+      - name: Confirm read-only validation
+        run: test -z "$(git status --porcelain)"
