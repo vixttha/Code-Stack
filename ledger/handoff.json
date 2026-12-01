@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "86cafad017cf54ef8ef8bf7b4da3b94d62928269",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "86cafad017cf54ef8ef8bf7b4da3b94d62928269",
+    "integration_base_sha": "802e352157a7e5a25a70f69fca265efbe5dae76d",
+    "integration_merge_sha": "fd78bd10f1bb1b2c94f01f9d5b443386e6057d65",
     "issue": 1,
-    "next_action": "Correct only the inherited relative migration link; failed checks https://github.com/vixttha/Code-Stack/actions/runs/46560288501 and https://github.com/vixttha/Code-Stack/actions/runs/46560297250; preserve history and all protected files",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Corrected migration link and Windows Git blob verification; original failed runs preserved; verify exact corrected candidate",
+    "phase": "Validate",
+    "pull_request": 2,
     "version": "v0.0.3.1"
   },
   "history": [
