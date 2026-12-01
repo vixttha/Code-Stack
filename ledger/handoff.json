@@ -1,5 +1,14 @@
 {
-  "active": null,
+  "active": {
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
+    "issue": 1,
+    "next_action": "Owner-approved CS-TAF-001 r1, 20-file envelope, Layers 1\u20133, no merge or release",
+    "phase": "Worker",
+    "pull_request": null,
+    "version": "v0.0.3.1"
+  },
   "history": [],
   "schema_version": 1
 }

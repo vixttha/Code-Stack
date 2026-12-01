@@ -1,5 +1,37 @@
 {
-  "issues": [],
+  "issues": [
+    {
+      "acceptance": [
+        "AC-01 \u2014 All three historical branches remain unchanged.",
+        "AC-02 \u2014 Original license grants and evidence remain preserved.",
+        "AC-03 \u2014 Existing v0.0.3 engine behavior passes applicable regression tests.",
+        "AC-04 \u2014 Historical evidence remains distinct from new verification.",
+        "AC-05 \u2014 Installation identity and source revision are recoverable.",
+        "AC-06 \u2014 Technology records have identifiable canonical authority.",
+        "AC-07 \u2014 Owner decisions remain distinct from generated recommendations.",
+        "AC-08 \u2014 Project state is isolated from reusable template source.",
+        "AC-09 \u2014 No mandatory external engineering tool is introduced.",
+        "AC-10 \u2014 Stack has a discoverable functional specialist identity.",
+        "AC-11 \u2014 Permitted operations and owner-reserved decisions are explicit.",
+        "AC-12 \u2014 A new session can locate its instructions and durable project context.",
+        "AC-13 \u2014 The five sequential development responsibilities are preserved.",
+        "AC-14 \u2014 Technology recommendations cannot authorize implementation.",
+        "AC-15 \u2014 The primary skill follows the Agent Skills format.",
+        "AC-16 \u2014 Skill instructions resolve the correct installation and revision.",
+        "AC-17 \u2014 Unavailable capabilities produce an explicit limitation.",
+        "AC-18 \u2014 No mandatory CLI, MCP server or host-specific dependency is introduced.",
+        "AC-19 \u2014 Provenistem package identity and catalog state are verified.",
+        "AC-20 \u2014 VIB baseline and checkpoint assignment are correctly reconciled.",
+        "AC-21 \u2014 Applicable free public-runner checks pass.",
+        "AC-22 \u2014 Candidate, tests and evidence are revision-bound.",
+        "AC-23 \u2014 Owner authorization precedes integration.",
+        "AC-24 \u2014 Actual production state is verified before closure."
+      ],
+      "issue": 1,
+      "state": "in_progress",
+      "version": "v0.0.3.1"
+    }
+  ],
   "repository": "vixttha/Code-Stack",
   "schema_version": 1
 }
