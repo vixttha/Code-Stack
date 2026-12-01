@@ -63,6 +63,21 @@
       "graph_sha256": "9dd87e54609c35412e4aecbd5119055a2d141ae2083f9e73a1babf595e9800a1",
       "verification_receipt": "evidence/v0.0.3.1/verification.json",
       "implementation_lookups": 12
+    },
+    {
+      "version": "v0.0.3.2",
+      "source_commit": "5c42f75de16f16070280847dd01cb5983400732b",
+      "source_ref": "v0.0.3.2",
+      "status": "integrated; issue #5 closed completed",
+      "manifest": "manifests/v0.0.3.2.json",
+      "features": 22,
+      "source_files": 29,
+      "archive_status": "native_verified_candidate",
+      "archive_path": "archives/2d7f224114a5767a9e3290c4b016ff5f8ff72c89f3cbe571c50b216af108a398.json",
+      "archive_sha256": "b99e51698c7d8f3c0b68cc63b1d3314d415ec5007cf0fb942563ec88b82c7e0f",
+      "graph_sha256": "bbfb46e0333d4e11389e6883a1eba745bc6adffaea136c47951de6bb13e74250",
+      "verification_receipt": "evidence/v0.0.3.2/verification.json",
+      "implementation_lookups": 18
     }
   ],
   "historical_originals": [

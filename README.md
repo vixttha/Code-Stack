@@ -19,3 +19,5 @@ To retrieve a citation, read the version's source and archive SHA-256 pins, then
 -->
 
 Current status: [post-closure synchronization receipt](SYNCHRONIZATION.md#v0031-completion-synchronization). Frozen original observations and archive pins remain unchanged.
+
+Candidate v0.0.3.2: [manifest](manifests/v0.0.3.2.json), [batch pins](archive-pins-v0.0.3.2.json), [verification](evidence/v0.0.3.2/verification.json). Native verified candidate; publication to Veraphify requires separate owner approval.

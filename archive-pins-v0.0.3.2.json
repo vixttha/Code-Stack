@@ -1,0 +1,26 @@
+{
+  "build_commit": "b564187e786aa77001c2b4e270c4c23cd6e160e9",
+  "producer_commit": "6af3c2025be3f51e02dca4e4502088c526aae6d1",
+  "repository": "vixttha/Code-Stack",
+  "run_attempt": "1",
+  "run_id": "46688015134",
+  "schema_version": 1,
+  "veraphify_version": "v0.0.9",
+  "versions": [
+    {
+      "archive_path": "archives/2d7f224114a5767a9e3290c4b016ff5f8ff72c89f3cbe571c50b216af108a398.json",
+      "archive_sha256": "b99e51698c7d8f3c0b68cc63b1d3314d415ec5007cf0fb942563ec88b82c7e0f",
+      "archive_status": "native_verified_candidate",
+      "features": 22,
+      "graph_sha256": "bbfb46e0333d4e11389e6883a1eba745bc6adffaea136c47951de6bb13e74250",
+      "implementation_lookups": 18,
+      "manifest": "manifests/v0.0.3.2.json",
+      "source_commit": "5c42f75de16f16070280847dd01cb5983400732b",
+      "source_files": 29,
+      "source_ref": "v0.0.3.2",
+      "status": "integrated; issue #5 closed completed",
+      "verification_receipt": "evidence/v0.0.3.2/verification.json",
+      "version": "v0.0.3.2"
+    }
+  ]
+}
