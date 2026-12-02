@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
+    "integration_base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
+    "integration_merge_sha": "d3247213cfd4a606f24d173ec7d1bc8b7024cf6c",
     "issue": 11,
-    "next_action": "Owner-approved frozen CS-RSI-005 FR-005 r1; WP03\u201316; exact 15 paths, ordinary public runners, no stage merge release tag upgrade",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Owner-authorized consolidated correction; ordinary branch run 46926815300 passed both platforms; exact draft review PR preview qualification required; no staging or merge",
+    "phase": "Validate",
+    "pull_request": 12,
     "version": "v0.0.3.5"
   },
   "history": [
