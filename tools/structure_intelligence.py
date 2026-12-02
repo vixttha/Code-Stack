@@ -1038,7 +1038,7 @@ def retain_declarations(out, ctx):
     return cid, authorities
 
 
-def collect_source_signals(out, entries, retained, components, discovery, architecture):
+def collect_source_signals(out, entries, retained, components, discovery):
     """Index only retained evidence-backed signals; never infer runtime coupling."""
     technology = {}
     roles = {}
@@ -1077,22 +1077,27 @@ def collect_source_signals(out, entries, retained, components, discovery, archit
                                               "inherited-technology")
             component_technology.setdefault(component, {}).setdefault(
                 tid, bucket[tid])
-    for c in architecture.get("components", []):
+    # Use the same inherited scanner role signals that component intelligence
+    # consumes, not its independently capped presentation. Scope and evidence
+    # remain tied to retained regular leaves from the pinned inventory.
+    for c in components:
         if not out.charge():
             break
-        for rr in c.get("roles", []):
+        for role, paths in c["roles"].items():
             if not out.charge():
                 break
-            ev = rr.get("evidence")
-            if not isinstance(ev, dict):
+            if role not in ROLES or role == "unknown":
                 continue
-            path = ev.get("path")
-            role = rr.get("role")
-            if (path in retained and retained[path]["component"] == c["path"] and
-                    ev.get("source_commit") == out.data["source"]["commit"] and
-                    ev.get("blob") == entries[path][2] and role in ROLES and role != "unknown"):
-                roles.setdefault(path, {})[role] = source_evidence(
-                    out.data["source"], path, entries[path], "inherited-role-signal")
+            for path in paths:
+                if not out.charge():
+                    break
+                if path in retained and retained[path]["component"] == c["path"]:
+                    roles.setdefault(path, {})[role] = source_evidence(
+                        out.data["source"], path, entries[path], "inherited-role-signal")
+            if "work_units" in out.limited:
+                break
+        if "work_units" in out.limited:
+            break
     return technology, roles, component_technology, component_manifest, manifest_paths
 
 
@@ -1462,6 +1467,8 @@ def source_free_goal_rows(out, goals, ctx):
 
 def build_structure(source, entries, groups, components, discovery, architecture,
                     goals, context, project):
+    # The inherited architecture projection is passed by the registry for
+    # compatibility, but its output limits must not affect this projection.
     plan_only = source is None
     ctx, context_sha = normalize_context(context, goals, project, plan_only=plan_only)
     limits = ctx["analysis"]["budgets"]
@@ -1526,7 +1533,7 @@ def build_structure(source, entries, groups, components, discovery, architecture
         return out.finish()
     technology, roles, component_tech, component_manifests, manifest_paths = (
         ({}, {}, {}, {}, set()) if plan_only else
-        collect_source_signals(out, entries, retained, components, discovery, architecture))
+        collect_source_signals(out, entries, retained, components, discovery))
     if not plan_only:
         if effective != "overview":
             retain_manifest_candidates(out, retained, entries, manifest_paths, authorities)
@@ -1760,6 +1767,10 @@ def target_output_safety(repo, revision, output):
     if not common.is_absolute():
         common = Path(repo) / common
     metadata = (git_dir, common.resolve())
+    # Check the original path for symlink/reparse ancestors BEFORE resolving.
+    # Both Git's root and the output must use the same canonical filesystem
+    # namespace (including Windows short/long path aliases).
+    output = safe_directory(output).resolve()
     candidates = (output, *(output / name for name in REVIEW_NAMES))
     def fold(path):
         return tuple(part.casefold() for part in path.parts)

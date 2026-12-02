@@ -197,6 +197,10 @@ class StructureScenarios(Fixture):
         with mock.patch.object(component_intelligence, "MAX_COMPONENTS", 1, create=True):
             again = section(self.registry(ref, ctx))
         self.assertEqual({row["path"]: row["component"] for row in again["observed_paths"]}, owners)
+        self.assertEqual(again, s)
+        with mock.patch.object(component_intelligence, "MAX_ASSOCIATIONS", 5), \
+                mock.patch.object(component_intelligence, "MAX_DIAGNOSTICS", 2):
+            self.assertEqual(section(self.registry(ref, ctx)), s)
 
     def test_T01_excluded_entries_and_empty_repository(self):
         empty = section(self.registry(self.empty))
@@ -571,8 +575,27 @@ class StructureScenarios(Fixture):
                 self.assertTrue(fired)
                 self.assertEqual({n: (out / n).read_bytes() for n in si.REVIEW_NAMES}, old)
         self.assertEqual((self.repo / "protected/REPORT.md").read_text(), "sentinel\n")
+        # Record the actual native path aliases used by the failed comparison.
+        # The original refusal assertion below is deliberately unchanged.
+        raw_destination = self.repo / "protected"
+        git_root = Path(self.git("rev-parse", "--show-toplevel")).resolve()
+        raw_parts = tuple(p.casefold() for p in raw_destination.parts)
+        root_parts = tuple(p.casefold() for p in git_root.parts)
+        legacy_prefix = raw_parts[:len(root_parts)] == root_parts
+        print("RSI-F02 native path diagnostic:", json.dumps({
+            "git_root": str(git_root),
+            "raw_destination": str(raw_destination),
+            "legacy_prefix_matches": legacy_prefix,
+            "resolved_destination": str(raw_destination.resolve()),
+            "canonical_relative": raw_destination.resolve().relative_to(git_root).as_posix(),
+            "tracked": "protected/REPORT.md" in self.git("ls-files").splitlines(),
+        }), flush=True)
+        self.assertEqual(raw_destination.resolve().relative_to(git_root).as_posix(), "protected")
         with self.assertRaises(ValueError):
             si.target_output_safety(self.repo, ref, self.repo / "protected")
+        with self.assertRaises(ValueError):
+            si.target_output_safety(self.repo.resolve(), ref, raw_destination.resolve())
+        self.assertEqual((self.repo / "protected/REPORT.md").read_text(), "sentinel\n")
         with self.assertRaises(ValueError):
             si.target_output_safety(self.repo, ref, self.repo / ".git/review")
         target = self.root / "destination"
