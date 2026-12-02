@@ -1,0 +1,114 @@
+name: CS-CTI-003 corrected exact-candidate Internal Auditor review
+on:
+  push:
+    branches: ['verify/vib-v0033-r2-head']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'e234ea171c75ef55cf694063b05fe710b260cf64'
+          path: vib
+          persist-credentials: false
+      - name: Native ordinary mapping preflight (not staged Standard evaluation)
+        working-directory: vib
+        run: |
+          test "$(git rev-parse HEAD)" = 'e234ea171c75ef55cf694063b05fe710b260cf64'
+          python - <<'PY'
+          import os,json
+          from tools import install,session,standard
+          api=install.GitHub(os.environ['GH_TOKEN'])
+          p=json.loads("{\"schema_version\":1,\"repository\":\"vixttha/Code-Stack\",\"repository_id\":1478643543,\"source_sha\":\"8d9a6e0e173906ef47429991b7dd0aa10c230678\",\"installed_sha\":\"e234ea171c75ef55cf694063b05fe710b260cf64\",\"product_branch\":\"main\",\"pull_request\":8,\"head_sha\":\"0c46bb9451ced7953fc349b88e768089b3cd16aa\",\"base_sha\":\"5c42f75de16f16070280847dd01cb5983400732b\",\"merge_sha\":\"9f007e2e6cd0e12fa104cb62e4bc8bcb4322188a\",\"issues\":[{\"issue\":7,\"version\":\"v0.0.3.3\",\"fix_sha\":\"0c46bb9451ced7953fc349b88e768089b3cd16aa\",\"criteria\":[{\"text\":\"AC01 — Component architecture is bound to the requested exact Git revision.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]}]},{\"text\":\"AC02 — Existing detected component paths remain unchanged.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\",\"T08 Registry, decision and discovery compatibility\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\",\"T08 Registry, decision and discovery compatibility\"]}]},{\"text\":\"AC03 — Nested and root-fallback ownership is represented accurately.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\"]}]},{\"text\":\"AC04 — Manifest-backed and source-backed component boundaries are distinguishable.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\"]}]},{\"text\":\"AC05 — Planned-only components are not described as implemented.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T04 Observed versus planned components\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T04 Observed versus planned components\"]}]},{\"text\":\"AC06 — Existing technology identities are preserved without unintended duplication.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T02 Consolidated technology profiles and scopes\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T02 Consolidated technology profiles and scopes\"]}]},{\"text\":\"AC07 — Technology associations retain their correct component and dependency scope.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\",\"T02 Consolidated technology profiles and scopes\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T01 Component identities, roots and nested ownership\",\"T02 Consolidated technology profiles and scopes\"]}]},{\"text\":\"AC08 — Unknown technology classifications remain unknown.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T02 Consolidated technology profiles and scopes\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T02 Consolidated technology profiles and scopes\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]}]},{\"text\":\"AC09 — Role attribution uses supported evidence rules.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\"]}]},{\"text\":\"AC10 — Ecosystem membership is not confused with functional responsibility.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\"]}]},{\"text\":\"AC11 — Observed, declared, inferred and planned assertions remain distinguishable.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\",\"T04 Observed versus planned components\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\",\"T04 Observed versus planned components\"]}]},{\"text\":\"AC12 — Multiple role assertions and conflicting signals are retained accurately.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]}]},{\"text\":\"AC13 — Unsupported role attributions remain unresolved.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T03 Role attribution and conflicting signals\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]}]},{\"text\":\"AC14 — Component containment uses normalized path boundaries, not ambiguous string prefixes.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T05 Static relationships and shared technology indexing\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T05 Static relationships and shared technology indexing\"]}]},{\"text\":\"AC15 — Shared technology identities do not imply inter-component dependencies.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T05 Static relationships and shared technology indexing\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T05 Static relationships and shared technology indexing\",\"T06 Unknowns, evidence integrity and false dependency prevention\"]}]},{\"text\":\"AC16 — Static evidence never establishes runtime use, compatibility or communication.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T05 Static relationships and shared technology indexing\",\"T06 Unknowns, evidence integrity and false dependency prevention\",\"T07 Resource limits, unsafe inputs and non-execution\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T05 Static relationships and shared technology indexing\",\"T06 Unknowns, evidence integrity and false dependency prevention\",\"T07 Resource limits, unsafe inputs and non-execution\"]}]},{\"text\":\"AC17 — All source-derived architectural assertions have valid source evidence bindings.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T06 Unknowns, evidence integrity and false dependency prevention\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T06 Unknowns, evidence integrity and false dependency prevention\"]}]},{\"text\":\"AC18 — Generated, vendored and unsafe source evidence does not enter the new mapping.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T06 Unknowns, evidence integrity and false dependency prevention\",\"T07 Resource limits, unsafe inputs and non-execution\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T06 Unknowns, evidence integrity and false dependency prevention\",\"T07 Resource limits, unsafe inputs and non-execution\"]}]},{\"text\":\"AC19 — Malformed inputs and processing limits produce explicit incomplete-coverage results.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T07 Resource limits, unsafe inputs and non-execution\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T07 Resource limits, unsafe inputs and non-execution\"]}]},{\"text\":\"AC20 — New processing remains deterministic, bounded, network-free and non-executing.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T07 Resource limits, unsafe inputs and non-execution\",\"T09 Deterministic reports and receipt integrity\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T07 Resource limits, unsafe inputs and non-execution\",\"T09 Deterministic reports and receipt integrity\"]}]},{\"text\":\"AC21 — Structured architecture conforms to its additive schema.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T09 Deterministic reports and receipt integrity\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T09 Deterministic reports and receipt integrity\"]}]},{\"text\":\"AC22 — Human-readable architecture matches the structured representation.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T09 Deterministic reports and receipt integrity\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T09 Deterministic reports and receipt integrity\"]}]},{\"text\":\"AC23 — Existing schema 3 registries and approval records remain compatible.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T08 Registry, decision and discovery compatibility\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T08 Registry, decision and discovery compatibility\"]}]},{\"text\":\"AC24 — Inherited recommendations, discovery results and approval fingerprints retain their semantics.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T08 Registry, decision and discovery compatibility\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T08 Registry, decision and discovery compatibility\"]}]},{\"text\":\"AC25 — Existing receipt hashes accurately bind the expanded outputs.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T09 Deterministic reports and receipt integrity\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T09 Deterministic reports and receipt integrity\"]}]},{\"text\":\"AC26 — All 36 existing native regression methods retain their assertions and pass.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T10 All inherited native regressions\",\"T12 Exact source envelope and historical preservation\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T10 All inherited native regressions\",\"T12 Exact source envelope and historical preservation\"]}]},{\"text\":\"AC27 — New component intelligence tests pass on Ubuntu and Windows.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T11 Full new component intelligence suite\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T11 Full new component intelligence suite\"]}]},{\"text\":\"AC28 — Exact implementation envelope, protected files and historical snapshots are preserved.\",\"checks\":[{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (ubuntu-latest)\",\"steps\":[\"T12 Exact source envelope and historical preservation\"]},{\"run\":46710101271,\"attempt\":1,\"workflow_id\":436431169,\"job_name\":\"regression (windows-latest)\",\"steps\":[\"T12 Exact source envelope and historical preservation\"]}]}]}]}")
+          standard.validate_policy(p)
+          prefix=install.repo_path(p['repository'])
+          state=session.load(api,p['repository'],p['installed_sha'])
+          h=state['handoff']['active']
+          assert h['phase']=='Internal Auditor' and h['issue']==7
+          assert h['candidate_sha']==p['head_sha'] and h['integration_merge_sha']==p['merge_sha'] and h['integration_base_sha']==p['base_sha']
+          assert state['product_sha']==p['base_sha']
+          row=next(r for r in state['ledger']['issues'] if r['issue']==7)
+          assert row['acceptance']==[r['text'] for r in p['issues'][0]['criteria']]
+          checks={}
+          refs=0
+          for c in p['issues'][0]['criteria']:
+              assert len(c['checks'])==2
+              for t in c['checks']:
+                  refs+=len(t['steps'])
+                  key=(t['run'],t['attempt'],t['workflow_id'],t['job_name'])
+                  checks.setdefault(key,set()).update(t['steps'])
+          assert len(checks)==2 and refs==82
+          for key,steps in sorted(checks.items()):
+              assert len(steps)==12
+              run,attempt,workflow,job=key
+              print(standard.check_test(api,prefix,p,h['evidence'],{'run':run,'attempt':attempt,'workflow_id':workflow,'job_name':job,'steps':sorted(steps)}))
+          session.verify_candidate_runs(api,state,h,h['evidence'])
+          assert install.read_ref(api,prefix,install.BRANCH)==p['installed_sha']
+          print('28 EXACT CRITERIA; 56 NONEMPTY JOB MAPPINGS; 82 REQUIRED STEP REFERENCES; 24 DISTINCT JOB STEPS; NATIVE PREFLIGHT PASSED')
+          print('PREMERGE_MAPPING_SHA256='+session.closure_digest(p))
+          PY
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '0c46bb9451ced7953fc349b88e768089b3cd16aa'
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Focused ordinary boundary contract review (AC03 and AC04)
+        working-directory: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = '0c46bb9451ced7953fc349b88e768089b3cd16aa'
+          PYTHONPATH=tools python - <<'PY'
+          from test_component_intelligence import ArchitectureFixture
+          import json
+          findings=[]
+          fixture=ArchitectureFixture()
+          fixture.setUp()
+          try:
+              fixture.commit({'app/package.json':'{}','app/main.js':'x\n'})
+              section=fixture.arch(goals=[{'component':'.','role':'service','need':'planned root service'}])
+              root=fixture.profiles(section)['.']
+              print('AC03 planned root:',json.dumps(root,sort_keys=True))
+              assert root['status']=='planned-only'
+              if root['root_fallback']:
+                  findings.append('IA-003-001: planned-only root has no source ownership but root_fallback is true')
+          finally:
+              fixture.doCleanups()
+          fixture=ArchitectureFixture()
+          fixture.setUp()
+          try:
+              fixture.commit({'a&unsafe.py':'pass\n','z.py':'pass\n'})
+              result=fixture.registry()
+              root=fixture.profiles(result['component_intelligence'])['.']
+              print('AC04 source-only root:',json.dumps(root,sort_keys=True))
+              assert root['status']=='observed'
+              assert any(t['technology_id']=='language:python' and any(e['path']=='z.py' for e in t['evidence']) for t in root['technologies'])
+              if not any(b['kind']=='source-backed' for b in root['boundary_basis']):
+                  findings.append('IA-003-002: valid retained source evidence exists but boundary_basis omits source-backed classification when inherited first sample is unsafe')
+          finally:
+              fixture.doCleanups()
+          for finding in findings:
+              print(finding)
+          if findings:
+              raise SystemExit(1)
+          print('Boundary contracts passed')
+          PY
+      - name: Unchanged source checkout
+        working-directory: candidate
+        run: test -z "$(git status --porcelain)"
+      - name: Native auditor to Head transition
+        working-directory: vib
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha e234ea171c75ef55cf694063b05fe710b260cf64 advance --issue 7 --note 'G01 native mapping preflight passed; G02 same-agent Internal Auditor verified both corrected boundary findings and exact preservation; 28 criteria supported by 56 mappings and 82 references; G03 owner gated; no staging or merge'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha e234ea171c75ef55cf694063b05fe710b260cf64 advance --issue 7 --note 'G01 native mapping preflight passed; G02 same-agent Internal Auditor verified both corrected boundary findings and exact preservation; 28 criteria supported by 56 mappings and 82 references; G03 owner gated; no staging or merge' --apply
+      - name: Native readback
+        working-directory: vib
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
