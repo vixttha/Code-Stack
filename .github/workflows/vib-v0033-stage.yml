@@ -1,0 +1,28 @@
+name: Native owner-approved staging CS-CTI-003
+on:
+  push:
+    branches: ['verify/vib-v0033-stage']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '08f9ec1018e045a4d9d67bbbf9454feda1fb76b1'
+          persist-credentials: false
+      - name: Exact owner-approved staging preview and application
+        run: |
+          test "$(git rev-parse HEAD)" = '08f9ec1018e045a4d9d67bbbf9454feda1fb76b1'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 08f9ec1018e045a4d9d67bbbf9454feda1fb76b1 finish staged --issue 7 --decision 'Owner accepted exact corrected candidate 0c46bb9451ced7953fc349b88e768089b3cd16aa and authorizes staging issue 7 on PR 8 plus ordinary Standard advisory validation only; G03 merge remains separately owner-gated; no release tag or upgrade' --owner-approved
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 08f9ec1018e045a4d9d67bbbf9454feda1fb76b1 finish staged --issue 7 --decision 'Owner accepted exact corrected candidate 0c46bb9451ced7953fc349b88e768089b3cd16aa and authorizes staging issue 7 on PR 8 plus ordinary Standard advisory validation only; G03 merge remains separately owner-gated; no release tag or upgrade' --owner-approved --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 7
