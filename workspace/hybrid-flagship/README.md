@@ -10,7 +10,7 @@ Make informed technical decisions throughout the lifetime of your software proje
 | --- | --- | --- | --- |
 | Python 3.11+ | Git + Python | Standalone | Development |
 
-[Overview](#what-is-code-stack) · [Capabilities](#technical-intelligence) · [Quickstart](#quickstart) · [For agents](#agent-assisted-development) · [Architecture](#how-code-stack-works) · [Verification](#verification-and-evidence) · [Roadmap](#product-direction) · [BNAI branches](#bnai-agent-branch-navigation)
+[Overview](#what-is-code-stack) · [Capabilities](#technical-intelligence) · [Quickstart](#quickstart) · [For agents](#agent-assisted-development) · [Architecture](#how-code-stack-works) · [Verification](#verification-and-evidence) · [Roadmap](#product-direction) · [BNAI Branch Tools](#bnai-branch-tools)
 
 ## What is Code Stack?
 
@@ -140,19 +140,19 @@ Engineering claims should be tied to the exact source and execution evidence tha
 
 No mandatory companion engineering products, paid execution services or AI providers.
 
-### BNAI Agent branch navigation
+### BNAI Branch Tools
 
 These are the dedicated workspaces used to develop and maintain Code Stack. The [production source](https://github.com/vixttha/Code-Stack/tree/main) remains separate.
 
-| Open workspace | Responsibility |
-| --- | --- |
-| [Technical review workspace](https://github.com/vixttha/Code-Stack/tree/Code-Stack) | Technical reviews and approved state |
-| [Ideas and features](https://github.com/vixttha/Code-Stack/tree/Provenistem) | Product ideas, features and design context |
-| [Version and issue tracking](https://github.com/vixttha/Code-Stack/tree/Version-Issues-Hub) | Development checkpoints and version evidence |
-| [Architecture evidence](https://github.com/vixttha/Code-Stack/tree/Veraphify) | Historical source and architecture references |
-| [Test evidence](https://github.com/vixttha/Code-Stack/tree/Lydite-Test-Vault) | Test definitions and execution receipts |
-| [Brand planning](https://github.com/vixttha/Code-Stack/tree/Brand-Identity) | Planning only; no approved identity or logo |
-| [Documentation workspace](https://github.com/vixttha/Code-Stack/tree/readme-hq) | README drafts and documentation records |
+| Tool | Responsibility | Branch |
+| --- | --- | --- |
+| **Provenistem** | Product ideas, features and design context | [Open branch](https://github.com/vixttha/Code-Stack/tree/Provenistem) |
+| **Veraphify** | Historical source and architecture references | [Open branch](https://github.com/vixttha/Code-Stack/tree/Veraphify) |
+| **Lydite** | Test definitions and execution receipts | [Open branch](https://github.com/vixttha/Code-Stack/tree/Lydite-Test-Vault) |
+| **README HQ** | README drafts and documentation records | [Open branch](https://github.com/vixttha/Code-Stack/tree/readme-hq) |
+| **Brand Identity** | Planning only; no approved identity or logo | [Open branch](https://github.com/vixttha/Code-Stack/tree/Brand-Identity) |
+| **Dogfood Code Stack** | Technical reviews and approved state | [Open branch](https://github.com/vixttha/Code-Stack/tree/Code-Stack) |
+| **Version Issues Hub** | Development checkpoints and version evidence | [Open branch](https://github.com/vixttha/Code-Stack/tree/Version-Issues-Hub) |
 
 These links are navigation only. Each workspace is independently maintained and optional for Code Stack operation. Resolve the exact branch revision and its authoritative entry instructions before acting. Navigation does not authorize writes, integrations or releases.
 
