@@ -1,13 +1,15 @@
 {
   "active": {
     "candidate_sha": "282bbf9550e1dbc76d26746756980d0da89f7c0b",
-    "evidence": [],
+    "evidence": [
+      "https://github.com/vixttha/Code-Stack/actions/runs/46929864923/attempts/1"
+    ],
     "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
     "integration_base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
     "integration_merge_sha": "992f3a85bca97b2f64b057338513b0d19f1dfbb6",
     "issue": 11,
-    "next_action": "Same exact product tree; native review-event recovery only; awaiting successful pull_request evidence; no staging or merge",
-    "phase": "Validate",
+    "next_action": "Native G01 mapped all 26 frozen criteria to both exact PR-preview jobs (52 checks, 66 step references); actual checkout and logs reviewed; same-agent Internal Auditor review next; no staging or merge",
+    "phase": "Internal Auditor",
     "pull_request": 13,
     "version": "v0.0.3.5"
   },
