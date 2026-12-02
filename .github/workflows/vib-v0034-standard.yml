@@ -1,0 +1,59 @@
+name: Native Standard advisory exact staged v0.0.3.4
+on:
+  push:
+    branches: ['verify/vib-v0034-standard']
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  advisory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          persist-credentials: false
+      - name: Verify staged lease and exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = '6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.4 | cut -f1)" = '6f7dceb4787ce764c4dc29c7d199d12d3d47152e'
+          test "$(git ls-remote origin refs/pull/10/merge | cut -f1)" = '5fe3fab229c38e8da2bd5397db15abf807eb2dcf'
+          git fetch --no-tags origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:standard-policy.json" > /tmp/standard-policy.json
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from tools import session
+          p=Path('/tmp/standard-policy.json')
+          d=json.loads(p.read_text(encoding='utf-8'))
+          h=json.load(open('ledger/handoff.json'))
+          assert h['active'] is None and h['history'][-1]['disposition']=='staged'
+          assert d['installed_sha']=='6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          assert d['head_sha']=='6f7dceb4787ce764c4dc29c7d199d12d3d47152e'
+          print('policy_canonical_sha256='+session.closure_digest(d))
+          print('policy_file_sha256='+hashlib.sha256(p.read_bytes()).hexdigest())
+          PY
+      - name: Native Standard advisory evaluation
+        run: |
+          set -euo pipefail
+          python -m tools.standard --target vixttha/Code-Stack --policy /tmp/standard-policy.json | tee /tmp/advisory.json
+          python - <<'PY'
+          import json
+          a=json.load(open('/tmp/advisory.json'))
+          assert a['status']=='review_required' and a['mode']=='standard'
+          assert a['published'] is False and a['merge_enforced'] is False
+          assert a['owner_review_required'] is True and a['checkout_review_required'] is True
+          PY
+      - name: Confirm no state or product changes
+        run: |
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/pull/10/merge | cut -f1)" = '5fe3fab229c38e8da2bd5397db15abf807eb2dcf'
