@@ -644,6 +644,11 @@ def load_context(path, *, plan_only=False):
                 result = json.loads(prefix.decode("utf-8"), object_pairs_hook=no_duplicate_pairs,
                                     parse_constant=lambda _: (_ for _ in ()).throw(
                                         ValueError("nonfinite structure JSON number")))
+                if isinstance(result, dict) and isinstance(result.get("structure"), dict):
+                    limits = normalized_limits(result["structure"].get("analysis", {}).get("budgets"))
+                    if len(prefix) > limits["input_bytes"]:
+                        raise ValueError("explicit structure context exceeds byte budget")
+                    json_depth(prefix, limits["depth"])
                 return result
             return json.loads(prefix.decode("utf-8"))
         if plan_only:
@@ -882,8 +887,7 @@ def contradiction(constraints):
 
 def review_row(code, component, path, evidence_ids, related_ids, status,
                rationale, recommendation, verification):
-    return {"id": identity("review", code, component, path, sorted(related_ids),
-                            sorted(evidence_ids)),
+    return {"id": identity("review", code, component, path, sorted(related_ids)),
             "code": code, "status": status,
             "priority": "blocking" if status == "confirmed-conflict" else
                         "review" if status == "review-candidate" else "informational",
@@ -1443,3 +1447,335 @@ def build_structure(source, entries, groups, components, discovery, architecture
     elif plan_only:
         source_free_goal_rows(out, goals, ctx)
     return out.finish()
+
+
+# Report and publication safety. Product analysis remains network-free; the
+# inherited Git entry point supplies read-only destination ownership checks.
+import os
+from pathlib import Path
+import shutil
+import stat
+import tempfile
+
+REVIEW_NAMES = ("code-stack.json", "REPORT.md", "receipt.json")
+PLAN_NAMES = ("structure-plan.json", "REPORT.md", "structure-plan-receipt.json")
+
+
+def render_structure(section, safe):
+    """Render a bounded view of retained records, never a second analysis."""
+    limit = section["analysis"]["limits"]["report_bytes"]
+    presentation = section["analysis"]["presentation"]
+    lines = []
+    size = 0
+
+    def add(line, *, required=True, reserve=0):
+        nonlocal size
+        needed = len(line.encode("utf-8")) + 1
+        if size + needed + reserve > limit:
+            if required:
+                raise ValueError("mandatory structure report information exceeds byte budget")
+            return False
+        lines.append(line)
+        size += needed
+        return True
+
+    def refs(ids):
+        return ", ".join(safe(i) for i in ids) or "none"
+
+    add("")
+    add("## Repository structure intelligence")
+    add("")
+    add("Mode: " + safe(section["mode"]) + "; rule catalog " + str(section["rule_catalog_version"]))
+    add("Analysis: " + safe(section["analysis"]["effective_profile"]) +
+        " (" + safe(section["analysis"]["reason"]) + ")")
+    add("Coverage: " + safe(section["coverage"]["status"]))
+    add("Input identity: " + safe(section["context_sha256"] or "no explicit structure context"))
+    if section["source"]:
+        add("Source: " + safe(section["source"]["commit"]))
+    else:
+        add("Source: none; explicit context-only proposals, not observed implementation.")
+    for family in section["coverage"]["families"]:
+        add("- " + safe(family["family"]) + " · " + safe(family["status"]))
+    for key, count in section["coverage"]["retained_counts"].items():
+        add("- Retained " + safe(key) + ": " + str(count))
+    for key, count in section["coverage"]["excluded_counts"].items():
+        add("- Excluded " + safe(key) + ": " + str(count))
+    for cap in section["coverage"]["limits_hit"]:
+        add("- Limit reached: " + safe(cap))
+    for item in section["diagnostics"]:
+        add("- Diagnostic: " + safe(item["code"]) + " · " +
+            safe(item["scope"] or "scope not specified") + " · " + str(item["count"]))
+    for limitation in section["limitations"]:
+        add("- Limitation: " + safe(limitation))
+
+    # Material conflict/uncertainty and verification cannot be suppressed
+    # by selecting a concise view or omitting an optional presentation table.
+    add("")
+    add("### Conflicts, uncertainty and verification")
+    for row in section["review_candidates"]:
+        if row["status"] in ("confirmed-conflict", "unresolved"):
+            add("- " + safe(row["id"]) + " · " + safe(row["status"]) +
+                " · " + safe(row["component"]) + " · " + safe(row["rationale"]) +
+                " · Recommendation: " + safe(row["recommendation"]) +
+                " · Evidence: " + refs(row["evidence_ids"]) +
+                " · Verify: " + safe("; ".join(row["verification"])))
+    for row in section["placements"]:
+        add("- " + safe(row["id"]) + " · " + safe(row["status"]) +
+            " · " + safe(row["path"] or "unresolved path") +
+            " · role " + safe(row["role_status"]) +
+            " · authority " + safe(row["authority_status"]) +
+            " · alternative " + safe(row["alternative_unavailable"] or "retained") +
+            " · Evidence: " + refs(row["evidence_ids"]) +
+            " · Verify: " + safe("; ".join(row["verification"])))
+
+    # Optional full rows can be omitted only with a truthful count.
+    # Reserve a short notice for every view; never truncate a row.
+    views = {
+        "hierarchy": ("directories", "observed_paths", "proposals"),
+        "placements": ("placements", "constraints"),
+        "authority": ("authority",),
+        "alternatives": ("alternatives",),
+        "review": ("review_candidates",),
+    }
+    depth = presentation["depth"]
+    reserve = 4096
+    for view in VIEWS:
+        if view not in presentation["views"]:
+            add("- View not requested: " + safe(view))
+            continue
+        sections = views[view]
+        total = sum(len(section[name]) for name in sections)
+        if not add("", required=False, reserve=reserve) or not add(
+                "### " + view.title(), required=False, reserve=reserve):
+            add("- View " + view + ": " + str(total) + " rows available in structured output.")
+            continue
+        shown = 0
+        for name in sections:
+            for row in section[name]:
+                pieces = [safe(row["id"]), safe(name),
+                          safe(row.get("path") or row.get("component") or "not specified")]
+                for key in ("kind", "status", "role", "domain", "responsibility", "rule_id"):
+                    if row.get(key) is not None:
+                        pieces.append(key + " " + safe(row[key]))
+                if row.get("evidence_ids"):
+                    pieces.append("evidence " + refs(row["evidence_ids"]))
+                if depth != "concise":
+                    for key in ("rationale", "recommendation"):
+                        if row.get(key):
+                            pieces.append(safe(row[key]))
+                    for key in ("benefits", "drawbacks", "risks", "verification"):
+                        if row.get(key):
+                            pieces.append(key + ": " + safe("; ".join(row[key])))
+                if depth == "detailed":
+                    for key in ("components", "constraint_ids", "authority_ids",
+                                "alternative_ids", "related_ids", "conflict_ids"):
+                        if row.get(key):
+                            pieces.append(key + ": " + refs(row[key]))
+                if add("- " + " · ".join(pieces), required=False, reserve=reserve):
+                    shown += 1
+        if shown < total:
+            add("- " + str(total - shown) + " optional rows omitted from this view; see structured records.")
+    return lines
+
+
+def unsafe_stat(info):
+    return (stat.S_ISLNK(info.st_mode) or
+            bool(getattr(info, "st_file_attributes", 0) &
+                 getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)))
+
+
+def optional_stat(path):
+    try:
+        return path.lstat()
+    except FileNotFoundError:
+        return None
+
+
+def safe_directory(path):
+    path = Path(path)
+    if ".." in path.parts:
+        raise ValueError("output path must not contain parent traversal")
+    absolute = Path(os.path.abspath(path))
+    for candidate in reversed((absolute, *absolute.parents)):
+        info = optional_stat(candidate)
+        if info is not None and (unsafe_stat(info) or not stat.S_ISDIR(info.st_mode)):
+            raise ValueError("output ancestor is not a safe directory")
+    return absolute
+
+
+def file_digest(path):
+    result = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(65536), b""):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def existing_review(output, expected_project=None, expected_repository=None):
+    """Check byte consistency, not authenticity, of a prior report trio."""
+    known = set(REVIEW_NAMES + PLAN_NAMES)
+    found = set()
+    if output.exists():
+        with os.scandir(output) as iterator:
+            for item in iterator:
+                if item.name.lower() in {name.lower() for name in known}:
+                    if item.name not in known:
+                        raise ValueError("portable output filename collision")
+                    info = Path(item.path).lstat()
+                    if unsafe_stat(info) or not stat.S_ISREG(info.st_mode):
+                        raise ValueError("unsafe existing report file")
+                    found.add(item.name)
+    if not found:
+        return None
+    if found != set(REVIEW_NAMES):
+        raise ValueError("incomplete or incompatible report set; use a new output directory")
+    old = json.loads((output / "code-stack.json").read_bytes().decode("utf-8"))
+    receipt = json.loads((output / "receipt.json").read_bytes().decode("utf-8"))
+    if (not isinstance(old, dict) or old.get("schema_version") != 3 or
+            not isinstance(receipt, dict) or receipt.get("receipt_version") != 1 or
+            receipt.get("result") != "pass" or
+            receipt.get("source_commit") != old.get("source_commit") or
+            receipt.get("source_repository") != old.get("source_repository") or
+            receipt.get("source_ref") != old.get("source_ref") or
+            receipt.get("package_version") != old.get("package_version") or
+            (expected_project is not None and old.get("project") != expected_project) or
+            (expected_repository is not None and old.get("source_repository") != expected_repository)):
+        raise ValueError("incompatible prior review identity or receipt")
+    digests = receipt.get("outputs_sha256")
+    if (not isinstance(digests, dict) or set(digests) != set(REVIEW_NAMES[:2]) or
+            any(file_digest(output / name) != digests[name] for name in REVIEW_NAMES[:2])):
+        raise ValueError("prior review output digest mismatch")
+    return old
+
+
+def preflight_output(output, *, plan_only=False, project=None, repository=None):
+    path = safe_directory(output)
+    if plan_only:
+        if optional_stat(path) is not None:
+            raise ValueError("source-free planning requires a brand-new output directory")
+        return path, None
+    return path, existing_review(path, project, repository)
+
+
+def target_output_safety(repo, revision, output):
+    from audit import git, decode_paths
+    # These are read-only Git queries for write isolation, not observations
+    # about the target's technical organization.
+    bare = git(repo, "rev-parse", "--is-bare-repository").decode().strip() == "true"
+    root = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()) if not bare else Path(repo)
+    root = root.resolve()
+    git_dir = Path(git(repo, "rev-parse", "--absolute-git-dir").decode().strip()).resolve()
+    common = Path(git(repo, "rev-parse", "--git-common-dir").decode().strip())
+    if not common.is_absolute():
+        common = Path(repo) / common
+    metadata = (git_dir, common.resolve())
+    candidates = (output, *(output / name for name in REVIEW_NAMES))
+    def fold(path):
+        return tuple(part.casefold() for part in path.parts)
+    def overlaps(a, b):
+        return a[:len(b)] == b or b[:len(a)] == a
+    for candidate in candidates:
+        if any(fold(candidate)[:len(fold(meta))] == fold(meta) for meta in metadata):
+            raise ValueError("output would enter Git metadata")
+    if bare:
+        return
+    relative = []
+    for candidate in candidates:
+        try:
+            rel = candidate.relative_to(root)
+        except ValueError:
+            # Windows case-insensitive relative matching is supplied by Path;
+            # on Linux portable aliases still cannot overwrite existing files.
+            if fold(candidate)[:len(fold(root))] != fold(root):
+                continue
+            rel = Path(*candidate.parts[len(root.parts):])
+        relative.append((candidate == output, fold(rel)))
+    if not relative:
+        return
+    # Index and exact pinned tree are both consulted only for output safety.
+    tracked = (decode_paths(git(repo, "ls-files", "-z")) +
+               decode_paths(git(repo, "ls-tree", "-r", "-z", "--name-only", revision)))
+    for path in tracked:
+        parts = tuple(p.casefold() for p in path.split("/"))
+        for is_directory, rel in relative:
+            if (rel[:len(parts)] == parts or
+                    (not is_directory and overlaps(rel, parts))):
+                raise ValueError("output would replace tracked source or collide with a tracked path")
+
+
+def publish_files(files, output, *, plan_only=False, project=None,
+                  repository=None, safety=None):
+    """Receipt-last bounded publication, without a crash-atomicity claim."""
+    names = PLAN_NAMES if plan_only else REVIEW_NAMES
+    if tuple(files) != names or not all(isinstance(files[name], str) for name in names):
+        raise ValueError("invalid output artifact set")
+    output, previous = preflight_output(output, plan_only=plan_only,
+                                       project=project, repository=repository)
+    if safety is not None:
+        safety(output)
+    created = False
+    if plan_only:
+        output.mkdir(exist_ok=False)
+        created = True
+    else:
+        output.mkdir(parents=True, exist_ok=True)
+    safe_directory(output)
+    receipt_name = names[-1]
+    changed = False
+    try:
+        with tempfile.TemporaryDirectory(dir=output) as stage_name:
+            stage = Path(stage_name)
+            for name in names:
+                (stage / name).write_bytes(files[name].encode("utf-8"))
+            backups = stage / "prior"
+            if previous is not None:
+                backups.mkdir()
+                for name in names:
+                    shutil.copyfile(output / name, backups / name)
+            # Validate again immediately before first final-file mutation.
+            safe_directory(output)
+            if safety is not None:
+                safety(output)
+            current = existing_review(output, project, repository) if not plan_only else None
+            if current != previous:
+                raise ValueError("output changed during preflight")
+            if plan_only and any(optional_stat(output / name) is not None for name in PLAN_NAMES):
+                raise ValueError("plan destination changed during preflight")
+            try:
+                changed = True
+                if previous is not None:
+                    (output / receipt_name).unlink()
+                for name in names:
+                    os.replace(stage / name, output / name)
+            except OSError:
+                # A failed publication must not leave a success receipt for
+                # mismatched output bytes. Best effort restore the verified
+                # prior set, with its receipt again written last.
+                try:
+                    (output / receipt_name).unlink(missing_ok=True)
+                except OSError:
+                    pass
+                if previous is not None:
+                    try:
+                        for name in names:
+                            os.replace(backups / name, output / name)
+                    except OSError:
+                        try:
+                            (output / receipt_name).unlink(missing_ok=True)
+                        except OSError:
+                            pass
+                elif plan_only:
+                    for name in names:
+                        try:
+                            (output / name).unlink(missing_ok=True)
+                        except OSError:
+                            pass
+                raise
+    except (OSError, ValueError):
+        if created:
+            # Remove only an empty directory created by this operation.
+            try:
+                output.rmdir()
+            except OSError:
+                pass
+        raise
