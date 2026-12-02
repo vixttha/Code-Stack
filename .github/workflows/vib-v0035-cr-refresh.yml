@@ -1,0 +1,38 @@
+name: Native VIB v0.0.3.5 consolidated correction refresh
+on:
+  push:
+    branches: ['verify/vib-v0035-cr-refresh']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'aff834e8ffa04029dd172bcf64e2f8f65cf39a3d'
+          persist-credentials: false
+      - name: Exact frozen product and native pins
+        run: |
+          test "$(git rev-parse HEAD)" = 'aff834e8ffa04029dd172bcf64e2f8f65cf39a3d'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = 'aff834e8ffa04029dd172bcf64e2f8f65cf39a3d'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '4a94d861e99355f4bc6f809a4190a933b532c65b'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.5 | cut -f1)" = '3d3d58f0efe665742f9de7b747783ef2ac7c8df6'
+          test "$(git ls-remote origin refs/pull/13/merge | cut -f1)" = '0e15734fec9c9b01d579fc395c1b17f90486eea3'
+          git fetch --no-tags origin '3d3d58f0efe665742f9de7b747783ef2ac7c8df6' '0e15734fec9c9b01d579fc395c1b17f90486eea3'
+          test "$(git rev-parse '3d3d58f0efe665742f9de7b747783ef2ac7c8df6^{tree}')" = 'a16fdd766912e3bf60527e9263379655f6c40238'
+          test "$(git rev-parse '0e15734fec9c9b01d579fc395c1b17f90486eea3^{tree}')" = 'a16fdd766912e3bf60527e9263379655f6c40238'
+          python -c 'import json; a=json.load(open("ledger/handoff.json"))["active"]; assert a["issue"]==11 and a["phase"]=="Internal Auditor" and a["candidate_sha"]=="282bbf9550e1dbc76d26746756980d0da89f7c0b" and a["pull_request"]==13'
+      - name: Native refresh preserves original fix and archives stale evidence
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha aff834e8ffa04029dd172bcf64e2f8f65cf39a3d advance --issue 11 --refresh --note 'Owner consolidated CR-035 correction; preserve original fix, archive prior exact PR evidence, rebind current candidate and preview; no staging or merge'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha aff834e8ffa04029dd172bcf64e2f8f65cf39a3d advance --issue 11 --refresh --note 'Owner consolidated CR-035 correction; preserve original fix, archive prior exact PR evidence, rebind current candidate and preview; no staging or merge' --apply
+      - name: Native Validate readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 11
