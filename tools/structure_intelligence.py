@@ -1459,6 +1459,7 @@ import tempfile
 
 REVIEW_NAMES = ("code-stack.json", "REPORT.md", "receipt.json")
 PLAN_NAMES = ("structure-plan.json", "REPORT.md", "structure-plan-receipt.json")
+UNSET = object()
 
 
 def render_structure(section, safe):
@@ -1611,7 +1612,7 @@ def file_digest(path):
     return result.hexdigest()
 
 
-def existing_review(output, expected_project=None, expected_repository=None):
+def existing_review(output, expected_project=None, expected_repository=UNSET):
     """Check byte consistency, not authenticity, of a prior report trio."""
     known = set(REVIEW_NAMES + PLAN_NAMES)
     found = set()
@@ -1639,7 +1640,7 @@ def existing_review(output, expected_project=None, expected_repository=None):
             receipt.get("source_ref") != old.get("source_ref") or
             receipt.get("package_version") != old.get("package_version") or
             (expected_project is not None and old.get("project") != expected_project) or
-            (expected_repository is not None and old.get("source_repository") != expected_repository)):
+            (expected_repository is not UNSET and old.get("source_repository") != expected_repository)):
         raise ValueError("incompatible prior review identity or receipt")
     digests = receipt.get("outputs_sha256")
     if (not isinstance(digests, dict) or set(digests) != set(REVIEW_NAMES[:2]) or
@@ -1648,7 +1649,7 @@ def existing_review(output, expected_project=None, expected_repository=None):
     return old
 
 
-def preflight_output(output, *, plan_only=False, project=None, repository=None):
+def preflight_output(output, *, plan_only=False, project=None, repository=UNSET):
     path = safe_directory(output)
     if plan_only:
         if optional_stat(path) is not None:
@@ -1704,7 +1705,7 @@ def target_output_safety(repo, revision, output):
 
 
 def publish_files(files, output, *, plan_only=False, project=None,
-                  repository=None, safety=None):
+                  repository=UNSET, safety=None):
     """Receipt-last bounded publication, without a crash-atomicity claim."""
     names = PLAN_NAMES if plan_only else REVIEW_NAMES
     if tuple(files) != names or not all(isinstance(files[name], str) for name in names):

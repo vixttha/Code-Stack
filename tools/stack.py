@@ -16,9 +16,10 @@ from language_profiles import BLENDER_API, PROFILES, ROLES
 from scan import discover
 from discovery import discover_technologies
 from component_intelligence import map_components, architecture_evidence, render_architecture
+import structure_intelligence as structure
 
 VERSION = "v0.0.3"  # Stable inherited recommendation semantics and fingerprint seed.
-PACKAGE_VERSION = "v0.0.3.4"
+PACKAGE_VERSION = "v0.0.3.5"
 ACTIONS = {"keep", "adopt", "defer", "drop"}
 GITHUB_ID = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 
@@ -216,7 +217,10 @@ def build_registry(repo, ref, project, context, previous, approvals):
     repository = github_project(repo)
     project = project or (repository.split("/")[-1] if repository else repo.resolve().name)
     changes = previous_changes(repo, previous, revision, project, repository)
-    goals = goals_from(context if context is not None else {"goals": previous.get("goals", [])})
+    raw_context = context if context is not None else {"goals": previous.get("goals", [])}
+    if not isinstance(raw_context, dict) or set(raw_context) - {"goals", "structure"}:
+        raise ValueError("context must contain only optional goals and structure")
+    goals = goals_from({"goals": raw_context["goals"]} if "goals" in raw_context else {})
     groups, entries = inventory(repo, revision, {}, require_checkout=False)
     components, ci, tooling = discover(repo, revision, groups, entries, list(goals.values()))
     recommendations = compare_components(components, goals, entries, ci)
@@ -231,9 +235,15 @@ def build_registry(repo, ref, project, context, previous, approvals):
     evidence_paths.update(e["path"] for row in discovery_data["technologies"] for e in row["evidence"])
     architecture = map_components(revision, groups, entries, components, discovery_data, list(goals.values()))
     evidence_paths.update(e["path"] for e in architecture_evidence(architecture))
+    structure_data = structure.build_structure(
+        {"repository": repository, "commit": revision, "ref": ref},
+        entries, groups, components, discovery_data, architecture,
+        list(goals.values()), context, project)
+    evidence_paths.update(e["path"] for e in structure_data["evidence"] if e["kind"] == "source")
     return {
         "schema_version": 3, "template_version": VERSION, "package_version": PACKAGE_VERSION, "project": project,
         "component_intelligence": architecture,
+        "repository_structure": structure_data,
         "technology_discovery": discovery_data,
         "source_repository": repository, "source_ref": ref, "source_commit": revision,
         "tracked_entries": len(entries), "inventory": groups, "components": components,
@@ -315,6 +325,8 @@ def render_report(registry):
         lines.extend(render_discovery(registry["technology_discovery"]))
     if "component_intelligence" in registry:
         lines.extend(render_architecture(registry["component_intelligence"], safe))
+    if "repository_structure" in registry:
+        lines.extend(structure.render_structure(registry["repository_structure"], safe))
     lines.extend(["", "## Evidence limits", "",
                   "This report uses tracked source, manifest signals and a bundled comparison catalog. "
                   "A CI definition shows intended coverage. Runtime, performance and platform claims require separate validation.",
@@ -349,49 +361,102 @@ def render_discovery(section):
     return lines
 
 
-def write_reports(registry, output, template_source):
-    output.mkdir(parents=True, exist_ok=True)
+def write_reports(registry, output, template_source, *, repo=None):
     files = {"code-stack.json": json_text(registry, indent=2) + "\n", "REPORT.md": render_report(registry)}
     receipt = {
         "receipt_version": 1, "result": "pass", "template_version": VERSION, "package_version": PACKAGE_VERSION,
         "template_commit": template_source, "source_commit": registry["source_commit"],
         "source_repository": registry["source_repository"], "source_ref": registry["source_ref"],
-        "tracked_entries": registry["tracked_entries"], "evidence_paths_bound": len(registry["evidence"]),
+        "tracked_entries": registry["tracked_entries"],
+        "evidence_paths_bound": len(registry["evidence"]),
         "recommendations": len(registry["recommendations"]), "runtime_validated": False,
         "external_links_fetched": 0,
         "outputs_sha256": {name: hashlib.sha256(body.encode("utf-8")).hexdigest()
                            for name, body in files.items()},
     }
     files["receipt.json"] = json_text(receipt, indent=2) + "\n"
-    with tempfile.TemporaryDirectory(dir=output) as stage:
-        for name, body in files.items():
-            (Path(stage) / name).write_bytes(body.encode("utf-8"))
-        for name in files:
-            os.replace(Path(stage) / name, output / name)
+    safety = None if repo is None else lambda path: structure.target_output_safety(
+        repo, registry["source_commit"], path)
+    structure.publish_files(files, output, project=registry["project"],
+                            repository=registry["source_repository"], safety=safety)
     print("CODE_STACK_REVIEW_RECEIPT " + json_text(receipt))
+
+
+def build_plan(context, project):
+    if not isinstance(context, dict) or set(context) - {"goals", "structure"}:
+        raise ValueError("source-free context must contain goals or structure")
+    project = structure.text_value(project if project is not None else "planned-project")
+    goals = goals_from({"goals": context["goals"]} if "goals" in context else {})
+    for goal in goals.values():
+        structure.path_value(goal["component"], structure.LIMITS, root=True)
+        structure.text_value(goal["need"])
+    section = structure.build_structure(None, {}, {}, [], {}, {},
+                                        list(goals.values()), context, project)
+    return {"schema_version": 1, "kind": "code-stack-structure-plan",
+            "project": project, "package_version": PACKAGE_VERSION,
+            "template_version": VERSION, "context_sha256": section["context_sha256"],
+            "repository_structure": section}
+
+
+def write_plan(plan, output, template_source):
+    section = plan["repository_structure"]
+    lines = ["# Code Stack structure plan · " + safe(plan["project"]), "",
+             "Package " + PACKAGE_VERSION + " · source-free planning; no target repository reviewed."]
+    lines.extend(structure.render_structure(section, safe))
+    files = {"structure-plan.json": json_text(plan, indent=2) + "\n",
+             "REPORT.md": "\n".join(lines) + "\n"}
+    receipt = {"schema_version": 1, "kind": "code-stack-structure-plan-receipt",
+               "result": "pass", "template_version": VERSION, "package_version": PACKAGE_VERSION,
+               "template_commit": template_source, "project": plan["project"],
+               "context_sha256": plan["context_sha256"], "source": None,
+               "runtime_validated": False, "external_links_fetched": 0,
+               "outputs_sha256": {name: hashlib.sha256(body.encode("utf-8")).hexdigest()
+                                  for name, body in files.items()}}
+    files["structure-plan-receipt.json"] = json_text(receipt, indent=2) + "\n"
+    structure.publish_files(files, output, plan_only=True)
+    print("CODE_STACK_STRUCTURE_PLAN_RECEIPT " + json_text(receipt))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", type=Path, required=True, help="existing Git repository or bare clone")
-    parser.add_argument("--ref", default="HEAD", help="commit, branch or tag (default HEAD)")
-    parser.add_argument("--out", type=Path, required=True, help="directory for the generated report, registry and receipt")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--repo", type=Path, help="existing Git repository or bare clone")
+    mode.add_argument("--plan-only", action="store_true", help="explicit context-only structure planning")
+    parser.add_argument("--ref", help="commit, branch or tag (default HEAD in repository mode)")
+    parser.add_argument("--out", type=Path, required=True, help="directory for generated artifacts")
     parser.add_argument("--project", help="display name and portable project identity")
-    parser.add_argument("--context", type=Path, help="optional JSON file of project goals")
-    parser.add_argument("--previous", type=Path, help="previous registry (default: existing code-stack.json under --out)")
+    parser.add_argument("--context", type=Path, help="optional goals and declarative structure input")
+    parser.add_argument("--previous", type=Path, help="previous registry (default: verified existing review)")
     parser.add_argument("--approve", type=Path, help="optional JSON array of explicit owner decisions")
     parser.add_argument("--template-commit", help="full source SHA of this template, when known")
     args = parser.parse_args()
     try:
         if args.template_commit and not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", args.template_commit):
             raise ValueError("--template-commit must be a full Git SHA")
-        existing = args.out / "code-stack.json"
-        previous = args.previous or (existing if existing.is_file() else None)
-        context = read_json(args.context) if args.context else None
-        registry = build_registry(args.repo, args.ref, args.project, context,
-                                  read_json(previous), read_json(args.approve) if args.approve else [])
-        write_reports(registry, args.out, args.template_commit)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.CalledProcessError) as error:
+        if args.plan_only:
+            if args.ref is not None or args.previous is not None or args.approve is not None:
+                raise ValueError("plan-only forbids --ref, --previous and --approve")
+            if args.context is None:
+                raise ValueError("plan-only requires explicit --context")
+            structure.preflight_output(args.out, plan_only=True)
+            plan = build_plan(structure.load_context(args.context, plan_only=True), args.project)
+            write_plan(plan, args.out, args.template_commit)
+            return
+        ref = "HEAD" if args.ref is None else args.ref
+        source_revision = revision_at(args.repo, ref)
+        repository = github_project(args.repo)
+        project = args.project or (repository.split("/")[-1] if repository else args.repo.resolve().name)
+        out, existing = structure.preflight_output(args.out, project=project, repository=repository)
+        structure.target_output_safety(args.repo, source_revision, out)
+        previous = read_json(args.previous) if args.previous else (existing or {})
+        context = structure.load_context(args.context)
+        registry = build_registry(args.repo, ref, args.project, context, previous,
+                                  read_json(args.approve) if args.approve else [])
+        if registry["source_commit"] != source_revision:
+            raise ValueError("source ref changed during review")
+        write_reports(registry, out, args.template_commit, repo=args.repo)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, UnicodeError,
+            RecursionError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Code Stack review failed: {error}\n")
 
 
