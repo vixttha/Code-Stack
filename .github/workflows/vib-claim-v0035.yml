@@ -1,0 +1,70 @@
+name: Native owner-approved VIB claim v0.0.3.5
+on:
+  push:
+    branches: ['verify/vib-claim-v0035']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '7051b9ccb11db6146284cd1537be39702c106651'
+          persist-credentials: false
+      - name: Exact installed state and closed baseline
+        run: |
+          test "$(git rev-parse HEAD)" = '7051b9ccb11db6146284cd1537be39702c106651'
+          test "$(git ls-remote origin refs/heads/Brand-Identity | cut -f1)" = '31e770cadb67c2d70808b5165ce5477c25713419'
+          test "$(git ls-remote origin refs/heads/Code-Stack | cut -f1)" = '6aa9820d11812cf132d2b8374a1aee1f2d175fbf'
+          test "$(git ls-remote origin refs/heads/Lydite-Test-Vault | cut -f1)" = 'e7ff0728d401fdc13b2d01a4e703d47c351eca92'
+          test "$(git ls-remote origin refs/heads/Provenistem | cut -f1)" = '728d80a7f2439d342d4d1e2e0173dfb6e675c9ce'
+          test "$(git ls-remote origin refs/heads/Veraphify | cut -f1)" = 'e4daed2bf00c2d1e64a30082a127414056598a64'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '7051b9ccb11db6146284cd1537be39702c106651'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '4a94d861e99355f4bc6f809a4190a933b532c65b'
+          test "$(git ls-remote origin refs/heads/readme-hq | cut -f1)" = 'd26eae2e24efdcbae4b2ce60b71ee78cd197dc02'
+          test "$(git ls-remote origin refs/heads/v0.0.1 | cut -f1)" = '1d9c7142599193c43f70769e0f8388761c7d1bd5'
+          test "$(git ls-remote origin refs/heads/v0.0.2 | cut -f1)" = '0d291a47f5ab8f6ea3f9b64aecc82aa3617be052'
+          test "$(git ls-remote origin refs/heads/v0.0.3 | cut -f1)" = '61a894a2fe8157a2a23c4e2ea2ecf850a9e700de'
+          test "$(git ls-remote origin refs/heads/v0.0.3.1 | cut -f1)" = 'da61fb92b41f024481b739709757954bdd56ded1'
+          test "$(git ls-remote origin refs/heads/v0.0.3.2 | cut -f1)" = '5c42f75de16f16070280847dd01cb5983400732b'
+          test "$(git ls-remote origin refs/heads/v0.0.3.3 | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/heads/v0.0.3.4 | cut -f1)" = '4a94d861e99355f4bc6f809a4190a933b532c65b'
+      - name: Native claim preview and exact delta check
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          command = json.loads("[\"python\",\"-m\",\"tools.session\",\"--target\",\"vixttha/Code-Stack\",\"--expected-sha\",\"7051b9ccb11db6146284cd1537be39702c106651\",\"claim\",\"11\",\"--acceptance\",\"AC01 — Observed organization binds to exact committed source revision, not worktree.\",\"--acceptance\",\"AC02 — Safe file and derived directory records preserve inherited component ownership.\",\"--acceptance\",\"AC03 — Generated/vendor, symlink/gitlink and unsafe paths never become first-party placements.\",\"--acceptance\",\"AC04 — Observed, declared, inferred, unresolved and proposed structure remain distinct.\",\"--acceptance\",\"AC05 — Existing goals-only context and prior registry input remain compatible.\",\"--acceptance\",\"AC06 — Explicit context-only planning works without repository/source execution or fictitious revision.\",\"--acceptance\",\"AC07 — Invalid, contradictory and incomplete structure inputs are rejected or explicitly unresolved.\",\"--acceptance\",\"AC08 — Supported placement rules are linked to relevant technology/role/constraints.\",\"--acceptance\",\"AC09 — Unsupported technologies or missing context do not receive fabricated advice.\",\"--acceptance\",\"AC10 — Placement advice explains artifact responsibility and rationale.\",\"--acceptance\",\"AC11 — Placement alternatives describe benefits, drawbacks and constraints, or explicit reason no viable alternative is established.\",\"--acceptance\",\"AC12 — Alternatives do not invent compatibility or runtime facts.\",\"--acceptance\",\"AC13 — Authority declarations are attributable to exact input; observed candidate sources are not declared authoritative.\",\"--acceptance\",\"AC14 — Conflicting authority and placement constraints remain explicit.\",\"--acceptance\",\"AC15 — Structural review candidates bind to inspectable evidence or declarations.\",\"--acceptance\",\"AC16 — Co-location, containment and shared technology do not imply dependencies or coupling.\",\"--acceptance\",\"AC17 — Bounded improvement advice includes validation requirements and never performs file moves or scaffolding.\",\"--acceptance\",\"AC18 — Portable path validation prevents traversal, collisions and unsafe proposal paths.\",\"--acceptance\",\"AC19 — Limits and malformed inputs produce explicit coverage/refusal without corrupting inherited output.\",\"--acceptance\",\"AC20 — Existing discovery/component records, technology recommendations and approval fingerprints retain semantics.\",\"--acceptance\",\"AC21 — New structured output is deterministic and conforms to additive schema and separate source-free plan contract.\",\"--acceptance\",\"AC22 — Human-readable output matches structured retained assertions and limitations.\",\"--acceptance\",\"AC23 — Receipts bind actual output hashes and exact source or normalized context identity.\",\"--acceptance\",\"AC24 — All 51 inherited native regression methods retain assertions and pass on both OS.\",\"--acceptance\",\"AC25 — New focused positive/negative suite passes on both OS.\",\"--acceptance\",\"AC26 — Exact approved file envelope, historical refs, protected files and .3.4 README basis preserved.\",\"--note\",\"Owner-approved frozen CS-RSI-005 FR-005 r1; WP03–16; exact 15 paths, ordinary public runners, no stage merge release tag upgrade\",\"--owner-approved\"]")
+          criteria = [command[i+1] for i, x in enumerate(command) if x == '--acceptance']
+          old = json.loads(Path('ledger/issue-versions.json').read_text())
+          old_h = json.loads(Path('ledger/handoff.json').read_text())
+          p = subprocess.run(command, check=True, capture_output=True, text=True)
+          print(p.stdout)
+          plan = json.loads(p.stdout)
+          assert plan['status'] == 'planned'
+          new = plan['ledger']
+          h = plan['handoff']
+          assert new['issues'][:-1] == old['issues']
+          assert new['issues'][-1] == {'issue':11,'version':'v0.0.3.5','state':'in_progress','acceptance':criteria}
+          assert old_h['active'] is None and h['active']['issue'] == 11 and h['active']['phase'] == 'Worker'
+          assert h['active']['version'] == 'v0.0.3.5'
+          assert h['history'] == old_h['history']
+          print('EXACT NATIVE CLAIM PREVIEW VERIFIED')
+          PY
+      - name: Apply approved native claim
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          command = json.loads("[\"python\",\"-m\",\"tools.session\",\"--target\",\"vixttha/Code-Stack\",\"--expected-sha\",\"7051b9ccb11db6146284cd1537be39702c106651\",\"claim\",\"11\",\"--acceptance\",\"AC01 — Observed organization binds to exact committed source revision, not worktree.\",\"--acceptance\",\"AC02 — Safe file and derived directory records preserve inherited component ownership.\",\"--acceptance\",\"AC03 — Generated/vendor, symlink/gitlink and unsafe paths never become first-party placements.\",\"--acceptance\",\"AC04 — Observed, declared, inferred, unresolved and proposed structure remain distinct.\",\"--acceptance\",\"AC05 — Existing goals-only context and prior registry input remain compatible.\",\"--acceptance\",\"AC06 — Explicit context-only planning works without repository/source execution or fictitious revision.\",\"--acceptance\",\"AC07 — Invalid, contradictory and incomplete structure inputs are rejected or explicitly unresolved.\",\"--acceptance\",\"AC08 — Supported placement rules are linked to relevant technology/role/constraints.\",\"--acceptance\",\"AC09 — Unsupported technologies or missing context do not receive fabricated advice.\",\"--acceptance\",\"AC10 — Placement advice explains artifact responsibility and rationale.\",\"--acceptance\",\"AC11 — Placement alternatives describe benefits, drawbacks and constraints, or explicit reason no viable alternative is established.\",\"--acceptance\",\"AC12 — Alternatives do not invent compatibility or runtime facts.\",\"--acceptance\",\"AC13 — Authority declarations are attributable to exact input; observed candidate sources are not declared authoritative.\",\"--acceptance\",\"AC14 — Conflicting authority and placement constraints remain explicit.\",\"--acceptance\",\"AC15 — Structural review candidates bind to inspectable evidence or declarations.\",\"--acceptance\",\"AC16 — Co-location, containment and shared technology do not imply dependencies or coupling.\",\"--acceptance\",\"AC17 — Bounded improvement advice includes validation requirements and never performs file moves or scaffolding.\",\"--acceptance\",\"AC18 — Portable path validation prevents traversal, collisions and unsafe proposal paths.\",\"--acceptance\",\"AC19 — Limits and malformed inputs produce explicit coverage/refusal without corrupting inherited output.\",\"--acceptance\",\"AC20 — Existing discovery/component records, technology recommendations and approval fingerprints retain semantics.\",\"--acceptance\",\"AC21 — New structured output is deterministic and conforms to additive schema and separate source-free plan contract.\",\"--acceptance\",\"AC22 — Human-readable output matches structured retained assertions and limitations.\",\"--acceptance\",\"AC23 — Receipts bind actual output hashes and exact source or normalized context identity.\",\"--acceptance\",\"AC24 — All 51 inherited native regression methods retain assertions and pass on both OS.\",\"--acceptance\",\"AC25 — New focused positive/negative suite passes on both OS.\",\"--acceptance\",\"AC26 — Exact approved file envelope, historical refs, protected files and .3.4 README basis preserved.\",\"--note\",\"Owner-approved frozen CS-RSI-005 FR-005 r1; WP03–16; exact 15 paths, ordinary public runners, no stage merge release tag upgrade\",\"--owner-approved\"]")
+          subprocess.run(command + ['--apply'], check=True)
+          PY
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 11
