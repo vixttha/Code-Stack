@@ -1,0 +1,47 @@
+name: Native VIB v0.0.3.5 review-event recovery
+on:
+  push:
+    branches: ['verify/vib-v0035-rebind']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  rebind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '182366bdc25d10a7cbdc4fe5e97388d6e6aada05'
+          persist-credentials: false
+      - name: Verify exact review recovery pins
+        run: |
+          test "$(git rev-parse HEAD)" = '182366bdc25d10a7cbdc4fe5e97388d6e6aada05'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '182366bdc25d10a7cbdc4fe5e97388d6e6aada05'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '4a94d861e99355f4bc6f809a4190a933b532c65b'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.5 | cut -f1)" = '282bbf9550e1dbc76d26746756980d0da89f7c0b'
+          test "$(git ls-remote origin refs/pull/13/merge | cut -f1)" = '992f3a85bca97b2f64b057338513b0d19f1dfbb6'
+          git fetch --no-tags origin '282bbf9550e1dbc76d26746756980d0da89f7c0b' '992f3a85bca97b2f64b057338513b0d19f1dfbb6' 'f359a7fdd1ddf0ed75d4a947858f45e872d1a190'
+          test "$(git rev-parse '282bbf9550e1dbc76d26746756980d0da89f7c0b^{tree}')" = '8624eeeae40de3f1b71bad0ace1952875fc7a2f3'
+          test "$(git rev-parse '992f3a85bca97b2f64b057338513b0d19f1dfbb6^{tree}')" = '8624eeeae40de3f1b71bad0ace1952875fc7a2f3'
+          test "$(git rev-parse 'f359a7fdd1ddf0ed75d4a947858f45e872d1a190^{tree}')" = '8624eeeae40de3f1b71bad0ace1952875fc7a2f3'
+          python -c 'import json; a=json.load(open("ledger/handoff.json"))["active"]; assert a["issue"]==11 and a["phase"]=="Validate" and a["pull_request"]==12 and a["fix_sha"]=="f359a7fdd1ddf0ed75d4a947858f45e872d1a190"'
+      - name: Native rework archived review binding
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 182366bdc25d10a7cbdc4fe5e97388d6e6aada05 advance --issue 11 --rework --note 'Review PR 12 closed unmerged solely because PR-event evidence did not trigger; preserve original fix and ordinary push evidence in issue 11; same-tree new review PR 13'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 182366bdc25d10a7cbdc4fe5e97388d6e6aada05 advance --issue 11 --rework --note 'Review PR 12 closed unmerged solely because PR-event evidence did not trigger; preserve original fix and ordinary push evidence in issue 11; same-tree new review PR 13' --apply
+      - name: Native rebind Worker to Validate
+        run: |
+          lease="$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)"
+          git fetch --no-tags origin "$lease"
+          test "$(git rev-parse "$lease^")" = '182366bdc25d10a7cbdc4fe5e97388d6e6aada05'
+          git show "$lease:ledger/handoff.json" | python -c 'import json,sys; a=json.load(sys.stdin)["active"]; assert a["issue"]==11 and a["phase"]=="Worker" and a["candidate_sha"] is None'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha "$lease" advance --issue 11 --fix f359a7fdd1ddf0ed75d4a947858f45e872d1a190 --candidate 282bbf9550e1dbc76d26746756980d0da89f7c0b --pr 13 --note 'Same exact product tree; native review-event recovery only; awaiting successful pull_request evidence; no staging or merge'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha "$lease" advance --issue 11 --fix f359a7fdd1ddf0ed75d4a947858f45e872d1a190 --candidate 282bbf9550e1dbc76d26746756980d0da89f7c0b --pr 13 --note 'Same exact product tree; native review-event recovery only; awaiting successful pull_request evidence; no staging or merge' --apply
+      - name: Native Validate readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 11
