@@ -438,6 +438,18 @@ class StructureScenarios(Fixture):
         self.assertEqual(row["rule_id"], "G01")
         self.assert_refs(ambiguous)
 
+        # CR-035-07: every retained source condition of inferred specialization
+        # must be linked; explicit selection does not need this fallback.
+        ref = self.commit({"app/pyproject.toml": "[project]\nname='app'\n",
+                           "app/main.py": "x=1\n"})
+        s = section(self.registry(ref, context([artifact("pkg", "app", "library",
+            "python", path="app/pkg")])))
+        row = by_artifact(s, "pkg")
+        self.assertTrue(row["rule_id"].startswith("PY01"))
+        self.assertIn("app/pyproject.toml", {ev.get("path") for ev in s["evidence"]
+            if ev["id"] in row["evidence_ids"]})
+        self.assert_refs(s)
+
     def test_T03_declarative_customization(self):
         rows = [artifact("p", "app", "library", "python", ["language:python"], "app/pkg"),
                 artifact("p2", "app2", "library", "python", ["language:python"], "app2/pkg")]
@@ -466,6 +478,17 @@ class StructureScenarios(Fixture):
         self.assertNotEqual(alt["path"], row["path"])
         self.assertTrue(alt["benefits"] and alt["drawbacks"] and alt["verification"])
         self.assertNotIn("runtime_verified", alt)
+        self.assert_refs(s)
+
+        # CR-035-08: alternatives replace, not coexist with, their own selection.
+        a = artifact("substitute", ".", "source", path="src/item/sub/item", path_kind="file")
+        s = section(self.plan(context([a])))
+        self.assertEqual({p for _, p in paths_for(s, "substitute")},
+                         {"src/item", "src/item/sub/item"})
+        self.assert_refs(s)
+        other = artifact("other", ".", "source", path="src/item/sub/other", path_kind="file")
+        cs = [constraint("force", ".", "require-path", "src/item/sub/other", "other")]
+        s = section(self.plan(context([a, other], constraints=cs)))
         self.assert_refs(s)
 
     def test_T04_unavailable_and_no_fabricated_feasibility(self):
@@ -580,6 +603,14 @@ class StructureScenarios(Fixture):
         self.assertTrue(any(r["code"] == "R05" and r["status"] == "review-candidate"
                             for r in overlap["review_candidates"]))
         self.assert_refs(overlap)
+
+        # CR-035-06: exact required spelling differs from portable occupancy.
+        ref = self.commit({"App.py": "x=1\n"})
+        s = section(self.registry(ref, context(constraints=[
+            constraint("exact-case", ".", "require-path", "app.py")])))
+        self.assertTrue(any(x["code"] == "R07" and x["path"] == "app.py"
+                            for x in s["review_candidates"]))
+        self.assert_refs(s)
 
     def test_T06_no_dependency_inference(self):
         ref = self.commit({"a/pyproject.toml": "[project]\nname='a'\n",
@@ -890,6 +921,36 @@ class StructureScenarios(Fixture):
                 self.assertIn("work_units", result["coverage"]["limits_hit"])
                 self.assertEqual(result["coverage"]["status"], "partial")
 
+        # CR-035-11: observe the actual reservation immediately before the
+        # nonempty contradiction pass, then test both sides of that boundary.
+        constrained["structure"]["analysis"].pop("budgets", None)
+        observed = []
+        charge = si.Projection.charge
+        def track(q, n=1):
+            result = charge(q, n)
+            if n == 6:
+                observed.append((q.work_units, result))
+            return result
+        with mock.patch.object(si.Projection, "charge", track):
+            self.plan(constrained)
+        self.assertTrue(observed)
+        # Locate the exact first call by sweeping a bounded interval; a
+        # failed reservation must not enter the nonempty helper.
+        first = None
+        for cap in range(1, 100):
+            constrained["structure"]["analysis"]["budgets"] = {"work_units": cap}
+            with mock.patch.object(si, "contradiction", wraps=original_contradiction) as spy:
+                self.plan(constrained)
+            if any(call.args[0] for call in spy.call_args_list):
+                first = cap
+                break
+        self.assertIsNotNone(first)
+        self.assertGreater(first, 6)
+        constrained["structure"]["analysis"]["budgets"] = {"work_units": first-1}
+        with mock.patch.object(si, "contradiction", wraps=original_contradiction) as spy:
+            self.plan(constrained)
+        self.assertFalse(any(call.args[0] for call in spy.call_args_list))
+
     def test_T07_output_safety_and_failure(self):
         ref = self.commit({"src/file.py": "x\n", "protected/REPORT.md": "sentinel\n"})
         registry = self.registry(ref)
@@ -1061,6 +1122,80 @@ class StructureScenarios(Fixture):
         with self.assertRaises(ValueError):
             stack.write_reports(registry, fresh, BASE)
 
+        # CR-035-01: Git subdirectory input must still protect sibling paths.
+        (self.repo / "src").mkdir(exist_ok=True)
+        with self.subTest(finding="CR-035-01"):
+            with self.assertRaises(ValueError):
+                si.target_output_safety(self.repo / "src", ref, self.repo / "protected")
+        # CR-035-02: actual POSIX whitespace path; Windows rejects trailing
+        # spaces natively, so use an explicit Git response witness there.
+        if os.name != "nt":
+            spaced = self.root / "space "
+            spaced.mkdir()
+            subprocess.run(["git", "clone", "-q", str(self.repo), str(spaced)], check=True)
+            with self.subTest(finding="CR-035-02"):
+                with self.assertRaises(ValueError):
+                    si.target_output_safety(spaced, ref, spaced / "protected")
+        else:
+            from audit import git as real_git
+            def trailing(repo, *args):
+                if args == ("rev-parse", "--show-toplevel"):
+                    return str(self.repo.resolve()).encode() + b" \n"
+                return real_git(repo, *args)
+            with mock.patch("audit.git", side_effect=trailing):
+                # Verify exact terminator removal independently of filesystem
+                # support for a trailing-space directory on Windows.
+                with self.subTest(finding="CR-035-02"):
+                    self.assertEqual(si.git_path(b"leading and trailing \n"), "leading and trailing ")
+        # CR-035-03: a competing ordinary writer enters during the first
+        # final replacement, before the receipt exists. It must refuse.
+        competing = self.root / "competing"
+        entered = []
+        refused = []
+        def interleave(source, target):
+            if Path(target) == competing / "code-stack.json" and not entered:
+                entered.append(True)
+                try:
+                    stack.write_reports({**registry, "source_ref": "other"}, competing, BASE)
+                except (ValueError, OSError):
+                    refused.append(True)
+            return original_replace(source, target)
+        with mock.patch.object(si.os, "replace", side_effect=interleave):
+            stack.write_reports(registry, competing, BASE)
+        with self.subTest(finding="CR-035-03"):
+            self.assertEqual(refused, [True])
+            for name, sha in json.loads((competing / "receipt.json").read_bytes())["outputs_sha256"].items():
+                self.assertEqual(exact_bytes(competing / name), sha)
+        # CR-035-04: baseline is captured before build; a newer valid
+        # publication must survive a stale build's attempted publication.
+        stale = self.root / "stale"
+        stack.write_reports(registry, stale, BASE)
+        before = si.preflight_output(stale, snapshot=True)[1]
+        newer = {**registry, "source_ref": "newer"}
+        stack.write_reports(newer, stale, BASE)
+        retained = {n: (stale / n).read_bytes() for n in si.REVIEW_NAMES}
+        with self.subTest(finding="CR-035-04"):
+            with self.assertRaises(ValueError):
+                stack.write_reports(registry, stale, BASE, expected_previous=before)
+            self.assertEqual({n: (stale / n).read_bytes() for n in si.REVIEW_NAMES}, retained)
+        stack.write_reports(registry, stale, BASE)
+        build = stack.build_registry
+        def refresh_during_build(*args, **kwargs):
+            result = build(*args, **kwargs)
+            stack.write_reports({**result, "source_ref": "newer-during-build"}, stale, BASE)
+            return result
+        with mock.patch.object(sys, "argv", ["stack.py", "--repo", str(self.repo),
+                "--ref", ref, "--project", "fixture", "--out", str(stale)]), \
+             mock.patch.object(stack, "build_registry", refresh_during_build):
+            with self.assertRaises(SystemExit) as error:
+                stack.main()
+        self.assertEqual(error.exception.code, 1)
+        self.assertEqual(json.loads((stale / "code-stack.json").read_bytes())["source_ref"],
+                         "newer-during-build")
+        for name, sha in json.loads((stale / "receipt.json").read_bytes())["outputs_sha256"].items():
+            self.assertEqual(exact_bytes(stale / name), sha)
+        self.assertFalse((stale / si.PUBLISH_LOCK).exists())
+
     def test_T08_inherited_registry_and_decisions(self):
         ref = self.commit({"package.json": '{"bin":"main.js","dependencies":{"react":"1"}}',
                            "main.js": "x\n"})
@@ -1144,6 +1279,27 @@ class StructureScenarios(Fixture):
         self.assert_refs(focus_ab)
         self.assert_refs(focus_ba)
 
+        # CR-035-05: focused observed entries take priority before retention.
+        ref = self.commit({"a/pyproject.toml": "[project]\nname='a'\n", "a/x.py": "x\n",
+                           "b/pyproject.toml": "[project]\nname='b'\n", "b/y.py": "y\n"})
+        s = section(self.registry(ref, context(profile="detailed",
+            budgets={"observed_paths": 1}, focus={"focus_components": ["b"]})))
+        with self.subTest(finding="CR-035-05"):
+            self.assertEqual({r["component"] for r in s["observed_paths"]}, {"b"})
+            self.assertIn("observed_paths", s["coverage"]["limits_hit"])
+        self.assert_refs(s)
+        # CR-035-09: mandatory authority/conflict work is not non-requested.
+        aa = [authority("one", ".", "domain", "state", "one"),
+              authority("two", ".", "domain", "state", "two")]
+        s = section(self.plan(context([artifact("doc", ".", "documentation")],
+                                      authorities=aa, profile="overview")))
+        with self.subTest(finding="CR-035-09"):
+            self.assertTrue(any(x["code"] == "R04" for x in s["review_candidates"]))
+            coverage = {x["family"]: x["status"] for x in s["coverage"]["families"]}
+            self.assertNotEqual(coverage["authority"], "not-requested")
+            self.assertNotEqual(coverage["review"], "not-requested")
+        self.assert_refs(s)
+
     def test_T09_presentation_receipts_and_isolation(self):
         rows = [artifact("pkg", "app", "library", "python", ["language:python"], "app/pkg")]
         plans = [self.plan(context(rows, presentation={"depth": depth, "views": ["placements"]}))
@@ -1185,6 +1341,16 @@ class StructureScenarios(Fixture):
         self.assertIn("&lt;script&gt;", report)
         self.assertEqual(set(p.name for p in safe_out.iterdir()), set(si.PLAN_NAMES))
         self.assertNotEqual(plans[0]["context_sha256"], plans[2]["context_sha256"])
+
+        # CR-035-10: material authority overlap warning survives hidden views.
+        aa = [authority("parent", ".", "domain", "state", "parent"),
+              authority("child", ".", "domain", "state", "child", "parent")]
+        s = section(self.plan(context([artifact("doc", ".", "documentation")],
+            authorities=aa, presentation={"views": []})))
+        overlap = next(x for x in s["review_candidates"] if x["code"] == "R05")
+        report = "\n".join(si.render_structure(s, stack.safe))
+        self.assertIn(overlap["id"], report)
+        self.assertIn("Verify the declared scope division", report)
 
     def test_T11_code_stack_self_analysis(self):
         def git(*args):

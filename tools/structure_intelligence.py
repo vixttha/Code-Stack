@@ -253,6 +253,11 @@ class Projection:
         for section in SECTIONS:
             if section != "diagnostics":
                 self.data[section].sort(key=lambda row: row["id"])
+        # Mandatory checks performed outside the optional profile are partial.
+        for family, section in (("constraints", "constraints"), ("authority", "authority"),
+                                ("review", "review_candidates")):
+            if self.family_states[family] == "not-requested" and self.data[section]:
+                self.family_states[family] = "partial"
         partial = bool(self.limited or self.excluded or self.data["diagnostics"])
         for family, state in self.family_states.items():
             if state == "partial" or state == "unsupported":
@@ -326,6 +331,8 @@ class PathIndex:
         self.nodes = {}
         self.conflicts = set()
         self.leaves = {}
+        self.variants = {}
+        self.totals = {}
 
     def add(self, path, kind):
         parts = path.split("/")
@@ -333,6 +340,9 @@ class PathIndex:
             actual = "/".join(parts[:n])
             key = actual.lower()
             k = kind if n == len(parts) else "directory"
+            variants = self.variants.setdefault(key, {})
+            variants[(actual, k)] = variants.get((actual, k), 0) + 1
+            self.totals[key] = self.totals.get(key, 0) + 1
             previous = self.nodes.get(key)
             if previous is not None and previous != (actual, k):
                 self.conflicts.add(key)
@@ -352,6 +362,25 @@ class PathIndex:
                 return True
             previous = self.nodes.get(key)
             if previous is not None and previous != (actual, k):
+                return True
+        return False
+
+    def conflict_except(self, path, kind, own_path, own_kind):
+        """Check substitutes against all selected occupants except this artifact."""
+        if path == ".":
+            return False
+        parts, own = path.split("/"), own_path.split("/")
+        for n in range(1, len(parts) + 1):
+            actual = "/".join(parts[:n])
+            key = actual.lower()
+            wanted = (actual, kind if n == len(parts) else "directory")
+            incompatible = self.totals.get(key, 0) - self.variants.get(key, {}).get(wanted, 0)
+            if n <= len(own):
+                prefix = "/".join(own[:n])
+                contribution = (prefix, own_kind if n == len(own) else "directory")
+                if prefix.lower() == key and contribution != wanted:
+                    incompatible -= 1
+            if incompatible > 0:
                 return True
         return False
 
@@ -377,6 +406,12 @@ def observed_inventory(projection, entries, groups, components, goals, *, focus=
         roots.add(goal["component"])
     index = PathIndex()
     eligible = []
+    # Retain bounded priority buckets while the work cap bounds scanning.
+    from collections import deque
+    priorities = {root: i for i, root in enumerate(focus)}
+    buckets = {}
+    admitted = 0
+    worst = -1
     for path, entry in entries.items():
         if not out.charge():
             break
@@ -396,19 +431,30 @@ def observed_inventory(projection, entries, groups, components, goals, *, focus=
             out.excluded_entry("generated-or-vendor")
         elif focused_only and component_root(path, roots) not in focus:
             out.excluded_entry("scope-not-requested")
-        elif len(eligible) < out.limits["observed_paths"]:
-            eligible.append((path, entry))
+        elif not focus:
+            if len(eligible) < out.limits["observed_paths"]:
+                eligible.append((path, entry))
+            else:
+                out.hit("observed_paths")
+                break
         else:
-            out.hit("observed_paths")
-            # Stop the new-module scan at its bounded retained input ceiling.
-            # Coverage explicitly becomes partial; no global availability claim.
-            break
-    if focus:
-        priorities = {root: i for i, root in enumerate(focus)}
-        if out.charge(len(eligible)):
-            eligible.sort(key=lambda item: (priorities.get(component_root(item[0], roots), len(focus)), item[0]))
-        else:
-            eligible = []
+            if not out.charge():
+                break
+            priority = priorities.get(component_root(path, roots), len(focus))
+            if admitted < out.limits["observed_paths"]:
+                buckets.setdefault(priority, deque()).append((path, entry))
+                admitted += 1
+                worst = max(worst, priority)
+            else:
+                out.hit("observed_paths")
+                if priority < worst:
+                    buckets[worst].pop()
+                    if not buckets[worst]:
+                        del buckets[worst]
+                    buckets.setdefault(priority, deque()).append((path, entry))
+                    worst = max(buckets)
+    if focus and out.charge(admitted + len(buckets)):
+        eligible = [item for priority in sorted(buckets) for item in buckets[priority]]
     dirs = {}
     retained = {}
     for path, entry in eligible:
@@ -1058,7 +1104,8 @@ def collect_source_signals(out, entries, retained, components, discovery):
             path = m["path"]
             if path in retained and retained[path]["component"] == c["path"] and manifest_kind(PurePosixPath(path).name):
                 manifest_paths.add(path)
-                component_manifest.setdefault(c["path"], set()).add(path)
+                component_manifest.setdefault(c["path"], source_evidence(
+                    out.data["source"], path, entries[path], "inherited-manifest"))
     for row in discovery.get("technologies", []):
         if not out.charge():
             break
@@ -1246,7 +1293,7 @@ def observed_placements(out, retained, tech, roles, constraints, ctx, index):
             if not out.charge():
                 break
             if (c["kind"] == "require-path" and c["strength"] == "hard" and
-                    c["value"] not in index.nodes and c["value"].lower() not in index.nodes):
+                    index.nodes.get(c["value"].lower(), (None, None))[0] != c["value"]):
                 finding = review_row("R07", c["component"], c["value"],
                     c["evidence_ids"], [c["id"]], "confirmed-conflict",
                     "Explicit required path is missing from complete tracked coverage.",
@@ -1332,6 +1379,8 @@ def proposed_placements(out, ctx, constraints, retained, index,
                 if tid.startswith("language:"):
                     technologies.add(tid)
                     ev_rows.append(source_ev)
+            if technologies:
+                ev_rows.append(component_manifest[component])
         if "work_units" in out.limited:
             return
         chosen = {**a, "role": role}
@@ -1430,9 +1479,10 @@ def proposed_placements(out, ctx, constraints, retained, index,
             row["verification"] = chosen["verification"]
             alternatives = candidates[1:] if effective in ("detailed", "comprehensive", "custom") else []
             for alt in alternatives:
-                if not out.charge(len(alt["path"].split("/")) + 1):
+                if not out.charge(len(alt["path"].split("/")) + len(chosen["path"].split("/")) + 1):
                     break
-                if chosen_index.conflict(alt["path"], alt["path_kind"]):
+                if chosen_index.conflict_except(alt["path"], alt["path_kind"],
+                                                chosen["path"], chosen["path_kind"]):
                     continue
                 if alt["path_kind"] == "file" and any(
                         x != a["id"] for x in selected_owners.get(alt["path"].lower(), [])):
@@ -1602,6 +1652,7 @@ import tempfile
 REVIEW_NAMES = ("code-stack.json", "REPORT.md", "receipt.json")
 PLAN_NAMES = ("structure-plan.json", "REPORT.md", "structure-plan-receipt.json")
 UNSET = object()
+PUBLISH_LOCK = ".code-stack-publish.lock"
 
 
 def render_structure(section, safe):
@@ -1656,7 +1707,7 @@ def render_structure(section, safe):
     add("")
     add("### Conflicts, uncertainty and verification")
     for row in section["review_candidates"]:
-        if row["status"] in ("confirmed-conflict", "unresolved"):
+        if row["status"] in ("confirmed-conflict", "unresolved") or row["code"] in ("R04", "R05"):
             add("- " + safe(row["id"]) + " · " + safe(row["status"]) +
                 " · " + safe(row["component"]) + " · " + safe(row["rationale"]) +
                 " · Recommendation: " + safe(row["recommendation"]) +
@@ -1754,7 +1805,7 @@ def file_digest(path):
     return result.hexdigest()
 
 
-def existing_review(output, expected_project=None, expected_repository=UNSET):
+def existing_review(output, expected_project=None, expected_repository=UNSET, *, snapshot=False):
     """Check byte consistency, not authenticity, of a prior report trio."""
     known = set(REVIEW_NAMES + PLAN_NAMES)
     found = set()
@@ -1772,8 +1823,10 @@ def existing_review(output, expected_project=None, expected_repository=UNSET):
         return None
     if found != set(REVIEW_NAMES):
         raise ValueError("incomplete or incompatible report set; use a new output directory")
-    old = json.loads((output / "code-stack.json").read_bytes().decode("utf-8"))
-    receipt = json.loads((output / "receipt.json").read_bytes().decode("utf-8"))
+    registry_bytes = (output / "code-stack.json").read_bytes()
+    receipt_bytes = (output / "receipt.json").read_bytes()
+    old = json.loads(registry_bytes.decode("utf-8"))
+    receipt = json.loads(receipt_bytes.decode("utf-8"))
     if (not isinstance(old, dict) or old.get("schema_version") != 3 or
             not isinstance(receipt, dict) or receipt.get("receipt_version") != 1 or
             receipt.get("result") != "pass" or
@@ -1785,19 +1838,30 @@ def existing_review(output, expected_project=None, expected_repository=UNSET):
             (expected_repository is not UNSET and old.get("source_repository") != expected_repository)):
         raise ValueError("incompatible prior review identity or receipt")
     digests = receipt.get("outputs_sha256")
-    if (not isinstance(digests, dict) or set(digests) != set(REVIEW_NAMES[:2]) or
-            any(file_digest(output / name) != digests[name] for name in REVIEW_NAMES[:2])):
+    actual = {"code-stack.json": hashlib.sha256(registry_bytes).hexdigest(),
+              "REPORT.md": file_digest(output / "REPORT.md")}
+    if not isinstance(digests, dict) or digests != actual:
         raise ValueError("prior review output digest mismatch")
+    if snapshot:
+        return (old, tuple(actual[name] for name in REVIEW_NAMES[:2]) +
+                (hashlib.sha256(receipt_bytes).hexdigest(),))
     return old
 
 
-def preflight_output(output, *, plan_only=False, project=None, repository=UNSET):
+def preflight_output(output, *, plan_only=False, project=None, repository=UNSET, snapshot=False):
     path = safe_directory(output)
     if plan_only:
         if optional_stat(path) is not None:
             raise ValueError("source-free planning requires a brand-new output directory")
         return path, None
-    return path, existing_review(path, project, repository)
+    return path, existing_review(path, project, repository, snapshot=snapshot)
+
+
+def git_path(raw):
+    # Git emits one LF terminator. Do not strip filesystem whitespace.
+    if not raw.endswith(b"\n"):
+        raise ValueError("Git filesystem path lacks its output terminator")
+    return raw[:-1].decode("utf-8", "strict")
 
 
 def target_output_safety(repo, revision, output):
@@ -1805,10 +1869,10 @@ def target_output_safety(repo, revision, output):
     # These are read-only Git queries for write isolation, not observations
     # about the target's technical organization.
     bare = git(repo, "rev-parse", "--is-bare-repository").decode().strip() == "true"
-    root = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()) if not bare else Path(repo)
+    root = Path(git_path(git(repo, "rev-parse", "--show-toplevel"))) if not bare else Path(repo)
     root = root.resolve()
-    git_dir = Path(git(repo, "rev-parse", "--absolute-git-dir").decode().strip()).resolve()
-    common = Path(git(repo, "rev-parse", "--git-common-dir").decode().strip())
+    git_dir = Path(git_path(git(repo, "rev-parse", "--absolute-git-dir"))).resolve()
+    common = Path(git_path(git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")))
     if not common.is_absolute():
         common = Path(repo) / common
     metadata = (git_dir, common.resolve())
@@ -1816,7 +1880,7 @@ def target_output_safety(repo, revision, output):
     # Both Git's root and the output must use the same canonical filesystem
     # namespace (including Windows short/long path aliases).
     output = safe_directory(output).resolve()
-    candidates = (output, *(output / name for name in REVIEW_NAMES))
+    candidates = (output, *(output / name for name in (*REVIEW_NAMES, PUBLISH_LOCK)))
     def fold(path):
         return tuple(part.casefold() for part in path.parts)
     def overlaps(a, b):
@@ -1840,8 +1904,8 @@ def target_output_safety(repo, revision, output):
     if not relative:
         return
     # Index and exact pinned tree are both consulted only for output safety.
-    tracked = (decode_paths(git(repo, "ls-files", "-z")) +
-               decode_paths(git(repo, "ls-tree", "-r", "-z", "--name-only", revision)))
+    tracked = (decode_paths(git(root, "ls-files", "-z")) +
+               decode_paths(git(root, "ls-tree", "-r", "-z", "--name-only", revision)))
     for path in tracked:
         parts = tuple(p.casefold() for p in path.split("/"))
         for is_directory, rel in relative:
@@ -1851,13 +1915,15 @@ def target_output_safety(repo, revision, output):
 
 
 def publish_files(files, output, *, plan_only=False, project=None,
-                  repository=UNSET, safety=None):
+                  repository=UNSET, safety=None, expected_previous=UNSET):
     """Receipt-last bounded publication, without a crash-atomicity claim."""
     names = PLAN_NAMES if plan_only else REVIEW_NAMES
     if tuple(files) != names or not all(isinstance(files[name], str) for name in names):
         raise ValueError("invalid output artifact set")
     output, previous = preflight_output(output, plan_only=plan_only,
-                                       project=project, repository=repository)
+                                       project=project, repository=repository, snapshot=True)
+    if expected_previous is not UNSET and previous != expected_previous:
+        raise ValueError("output changed since review build; reconcile before refreshing")
     if safety is not None:
         safety(output)
     created = False
@@ -1868,8 +1934,19 @@ def publish_files(files, output, *, plan_only=False, project=None,
         output.mkdir(parents=True, exist_ok=True)
     safe_directory(output)
     receipt_name = names[-1]
-    changed = False
+    lock = None
     try:
+        if not plan_only:
+            # Atomic exclusive mkdir for cooperating POSIX/Windows writers.
+            # Never remove or take over another writer's existing lock.
+            candidate = output / PUBLISH_LOCK
+            candidate.mkdir(exist_ok=False)
+            lock = candidate
+            if safety is not None:
+                safety(output)
+            current = existing_review(output, project, repository, snapshot=True)
+            if current != previous:
+                raise ValueError("output changed before acquiring publication ownership")
         with tempfile.TemporaryDirectory(dir=output) as stage_name:
             stage = Path(stage_name)
             for name in names:
@@ -1883,13 +1960,12 @@ def publish_files(files, output, *, plan_only=False, project=None,
             safe_directory(output)
             if safety is not None:
                 safety(output)
-            current = existing_review(output, project, repository) if not plan_only else None
+            current = existing_review(output, project, repository, snapshot=True) if not plan_only else None
             if current != previous:
                 raise ValueError("output changed during preflight")
             if plan_only and any(optional_stat(output / name) is not None for name in PLAN_NAMES):
                 raise ValueError("plan destination changed during preflight")
             try:
-                changed = True
                 if previous is not None:
                     (output / receipt_name).unlink()
                 for name in names:
@@ -1926,3 +2002,6 @@ def publish_files(files, output, *, plan_only=False, project=None,
             except OSError:
                 pass
         raise
+    finally:
+        if lock is not None:
+            lock.rmdir()

@@ -361,7 +361,7 @@ def render_discovery(section):
     return lines
 
 
-def write_reports(registry, output, template_source, *, repo=None):
+def write_reports(registry, output, template_source, *, repo=None, expected_previous=structure.UNSET):
     files = {"code-stack.json": json_text(registry, indent=2) + "\n", "REPORT.md": render_report(registry)}
     receipt = {
         "receipt_version": 1, "result": "pass", "template_version": VERSION, "package_version": PACKAGE_VERSION,
@@ -378,7 +378,8 @@ def write_reports(registry, output, template_source, *, repo=None):
     safety = None if repo is None else lambda path: structure.target_output_safety(
         repo, registry["source_commit"], path)
     structure.publish_files(files, output, project=registry["project"],
-                            repository=registry["source_repository"], safety=safety)
+                            repository=registry["source_repository"], safety=safety,
+                            expected_previous=expected_previous)
     print("CODE_STACK_REVIEW_RECEIPT " + json_text(receipt))
 
 
@@ -446,7 +447,8 @@ def main():
         source_revision = revision_at(args.repo, ref)
         repository = github_project(args.repo)
         project = args.project or (repository.split("/")[-1] if repository else args.repo.resolve().name)
-        out, existing = structure.preflight_output(args.out, project=project, repository=repository)
+        out, baseline = structure.preflight_output(args.out, project=project, repository=repository, snapshot=True)
+        existing = baseline[0] if baseline is not None else None
         structure.target_output_safety(args.repo, source_revision, out)
         previous = read_json(args.previous) if args.previous else (existing or {})
         context = structure.load_context(args.context)
@@ -454,7 +456,7 @@ def main():
                                   read_json(args.approve) if args.approve else [])
         if registry["source_commit"] != source_revision:
             raise ValueError("source ref changed during review")
-        write_reports(registry, out, args.template_commit, repo=args.repo)
+        write_reports(registry, out, args.template_commit, repo=args.repo, expected_previous=baseline)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, UnicodeError,
             RecursionError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Code Stack review failed: {error}\n")
