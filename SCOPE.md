@@ -1,3 +1,9 @@
+# CS-DOC-004 Revision 1 · v0.0.3.4
+
+Owner-authorized [documentation checkpoint #9](https://github.com/vixttha/Code-Stack/issues/9). Independent README v0.0.1, locked Hybrid Flagship D + E design, 49 selected techniques, seven ordered BNAI Branch Tools; no fabricated branding. [Exact approved design draft](https://github.com/vixttha/Code-Stack/blob/d26eae2e24efdcbae4b2ce60b71ee78cd197dc02/workspace/hybrid-flagship/README.md). Product version metadata only: preserve the stable v0.0.3 engine and fingerprint semantics, registry schema, discovery and component intelligence. Nine existing paths; only package-version literals and the corresponding protected blob pin change in Python code/tests. Preserve all 51 native methods (owner-authorized count reconciliation; original AC05 remains recorded; see issue #9), prior scope, licenses, six historical refs and independent workspaces. Ordinary public Ubuntu/Windows verification and same-agent Internal Auditor review; no new functionality, advanced qualification, merge, release, tag or installation upgrade without separate owner authorization.
+
+## Historical v0.0.3.3 scope retained
+
 # CS-CTI-003 Revision 1 · v0.0.3.3
 
 Owner-authorized [issue #7](https://github.com/vixttha/Code-Stack/issues/7); [frozen plan](https://github.com/vixttha/Code-Stack/blob/728d80a7f2439d342d4d1e2e0173dfb6e675c9ce/context/ideas/IDEA-000004.md). 12 decisions, 16 contracts, 17 work packages, 31 obligations (28 immutable VIB criteria plus 3 separate mandatory lifecycle gates), 14-path envelope, 36 retained native regressions and 12 ordinary verification groups. Add static component intelligence only; preserve CS-REQ-001, discovery, scanner, inherited recommendation fingerprints, historical files and all independent systems. No staging, merge, release, tag, upgrade, repository structure intelligence, runtime resolution or additional version authorized.

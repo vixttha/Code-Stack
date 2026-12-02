@@ -1,7 +1,7 @@
 name: Code Stack ordinary verification
 on:
   push:
-    branches: ['development/v0.0.3.3', 'main']
+    branches: ['development/v0.0.3.4', 'main']
   pull_request:
     branches: ['main']
 permissions:
@@ -71,7 +71,7 @@ jobs:
                       for line in git('ls-tree','-r',ref).splitlines()}
           base='5c42f75de16f16070280847dd01cb5983400732b'
           previous='da61fb92b41f024481b739709757954bdd56ded1'
-          old,new=entries(base),entries('HEAD')
+          old,new=entries(base),entries('cff996c2aaeead670f0d6dec42a5e386ade12c92')
           expected=set(["tools/component_intelligence.py","tools/test_component_intelligence.py","tools/stack.py","tools/test_discovery.py","tools/test_foundation.py",".github/workflows/code-stack-check.yml","README.md","AUDIT.md","SCOPE.md","STACK.md","skills/code-stack/SKILL.md","state/README.md","install-manifest.example.json","VERSION"])
           assert {p for p in old.keys()|new.keys() if old.get(p)!=new.get(p)}==expected
           assert set(new)-set(old)=={'tools/component_intelligence.py','tools/test_component_intelligence.py'}
@@ -83,15 +83,138 @@ jobs:
           assert len(before)==27 and set(old)-set(before)=={'tools/discovery.py','tools/test_discovery.py'}
           assert all(old[p].startswith('100644 blob ') for p in prior_expected)
           def source(ref,path): return git('show',ref+':'+path)
-          assert source('HEAD','tools/test_discovery.py')==source(base,'tools/test_discovery.py').replace('"v0.0.3.2"','"v0.0.3.3"')
+          assert source('cff996c2aaeead670f0d6dec42a5e386ade12c92','tools/test_discovery.py')==source(base,'tools/test_discovery.py').replace('"v0.0.3.2"','"v0.0.3.3"')
           sha=new['tools/stack.py'].split()[2]
-          assert source('HEAD','tools/test_foundation.py')==source(base,'tools/test_foundation.py').replace('8cecab878f7268d92c0d1a95152834a69ec31507',sha)
-          assert sum(len(re.findall(r'^    def test_',source('HEAD',p),re.M)) for p in ('tools/test_audit.py','tools/test_stack.py','tools/test_foundation.py','tools/test_discovery.py'))==36
+          assert source('cff996c2aaeead670f0d6dec42a5e386ade12c92','tools/test_foundation.py')==source(base,'tools/test_foundation.py').replace('8cecab878f7268d92c0d1a95152834a69ec31507',sha)
+          assert sum(len(re.findall(r'^    def test_',source('cff996c2aaeead670f0d6dec42a5e386ade12c92',p),re.M)) for p in ('tools/test_audit.py','tools/test_stack.py','tools/test_foundation.py','tools/test_discovery.py'))==36
           archive={'v0.0.1':'1d9c7142599193c43f70769e0f8388761c7d1bd5','v0.0.2':'0d291a47f5ab8f6ea3f9b64aecc82aa3617be052','v0.0.3':'61a894a2fe8157a2a23c4e2ea2ecf850a9e700de','v0.0.3.1':previous,'v0.0.3.2':base}
           actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in archive]).splitlines())}
           assert actual==archive
-          assert 'pending publication approval' in source('HEAD','NOTICE.md')
+          assert 'pending publication approval' in source('cff996c2aaeead670f0d6dec42a5e386ade12c92','NOTICE.md')
           print('Exact 14 paths; 17 protected existing files; 36 inherited methods; five historical refs unchanged; v0.0.3.2 envelope reproduced')
+          current=entries('HEAD')
+          allowed=set(["README.md","VERSION","install-manifest.example.json","tools/stack.py","tools/test_discovery.py","tools/test_component_intelligence.py","tools/test_foundation.py","SCOPE.md",".github/workflows/code-stack-check.yml"])
+          assert len(current)==len(new)==31 and set(current)==set(new)
+          assert {p for p in new if current[p]!=new[p]}==allowed
+          assert all(current[p].startswith('100644 blob ') for p in allowed)
+          prior='cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          assert source('HEAD','VERSION')=='v0.0.3.4\n'
+          assert source('HEAD','tools/stack.py')==source(prior,'tools/stack.py').replace('PACKAGE_VERSION = "v0.0.3.3"','PACKAGE_VERSION = "v0.0.3.4"')
+          assert source('HEAD','install-manifest.example.json')==source(prior,'install-manifest.example.json').replace('"package_version": "v0.0.3.3"','"package_version": "v0.0.3.4"')
+          for p in ('tools/test_discovery.py','tools/test_component_intelligence.py'):
+              assert source('HEAD',p)==source(prior,p).replace('"v0.0.3.3"','"v0.0.3.4"')
+          assert source('HEAD','tools/test_foundation.py')==source(prior,'tools/test_foundation.py').replace('5f63fac0dddf807566d8c7155a131e52257884b8',current['tools/stack.py'].split()[2])
+          assert source('HEAD','SCOPE.md').endswith(source(prior,'SCOPE.md'))
+          tests=('tools/test_audit.py','tools/test_stack.py','tools/test_foundation.py','tools/test_discovery.py','tools/test_component_intelligence.py')
+          baseline_counts={"tools/test_audit.py":15,"tools/test_stack.py":4,"tools/test_foundation.py":3,"tools/test_discovery.py":14,"tools/test_component_intelligence.py":15}
+          def test_names(ref,p):
+              return re.findall(r'^    def (test_\w+)\(',source(ref,p),re.M)
+          assert {p:len(test_names(prior,p)) for p in tests}==baseline_counts
+          assert all(test_names('HEAD',p)==test_names(prior,p) for p in tests)
+          assert sum(baseline_counts.values())==51
+          archive={"v0.0.1":"1d9c7142599193c43f70769e0f8388761c7d1bd5","v0.0.2":"0d291a47f5ab8f6ea3f9b64aecc82aa3617be052","v0.0.3":"61a894a2fe8157a2a23c4e2ea2ecf850a9e700de","v0.0.3.1":"da61fb92b41f024481b739709757954bdd56ded1","v0.0.3.2":"5c42f75de16f16070280847dd01cb5983400732b","v0.0.3.3":"cff996c2aaeead670f0d6dec42a5e386ade12c92"}
+          actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in archive]).splitlines())}
+          assert actual==archive
+          print('Exact nine paths; all 51 methods retained; six snapshots unchanged; Python changes restricted to version metadata and corresponding test expectations')
+          PY
+      - name: T13 Locked README and native documentation navigation
+        shell: bash
+        run: |
+          set -e
+          git fetch --no-tags origin 'd26eae2e24efdcbae4b2ce60b71ee78cd197dc02'
+          python - <<'PY'
+          import subprocess, json, re, tempfile, runpy, sys
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          def git(*a,cwd=None): return subprocess.check_output(['git',*a],cwd=cwd).decode('utf-8')
+          root=Path.cwd()
+          draft='d26eae2e24efdcbae4b2ce60b71ee78cd197dc02'
+          prior='cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          locked=git('show',draft+':workspace/hybrid-flagship/README.md')
+          design=json.loads(git('show',draft+':workspace/hybrid-flagship/design-lock.json'))
+          actual=git('show','HEAD:README.md')
+          expected=locked.replace('v0.0.3.4 (target) | Python 3.11+ | Git + Python | Standalone | Documentation update pending integration','v0.0.3.4 | Python 3.11+ | Git + Python | Standalone | Development; no release asserted').replace('Illustrative expected output. Exact walkthrough verification for this README remains pending.','Illustrative expected output. See the [documentation verification checkpoint](https://github.com/vixttha/Code-Stack/issues/9) for exact-revision walkthrough evidence.')
+          expected=re.sub(r'https://github\.com/vixttha/Code-Stack/(?:blob|tree)/'+prior+r'/(?!README\.md(?:[)#]))','',expected)
+          assert actual==expected
+          assert len(design['techniques'])==len(set(design['techniques']))==49
+          assert design['documentation_version']=='v0.0.1' and design['target_product_version']=='v0.0.3.4'
+          section=actual.split('### BNAI Branch Tools\n',1)[1].split('## Product direction\n',1)[0]
+          outside=actual.replace(section,'')
+          rows=[line for line in section.splitlines() if line.startswith('| **')]
+          assert len(rows)==7
+          for row,rec in zip(rows,design['branch_inventory']):
+              assert '**'+rec['label']+'**' in row and '/tree/'+rec['name']+')' in row
+              assert rec['label'] not in outside
+              assert git('ls-remote','origin','refs/heads/'+rec['name']).strip()
+          assert not re.search(r'<img|!\[|<svg',actual,re.I)
+          with tempfile.TemporaryDirectory() as td:
+              hq=Path(td)/'hq'; lib=Path(td)/'lib'
+              for folder,sha in [(hq,'b1bbc9a72a5193afcaeaf823f097753070bfa43f'),(lib,'88feb6971d2f49c530535f09d0defb1e9e1808bf')]:
+                  folder.mkdir()
+                  git('init','-q',cwd=folder)
+                  git('config','core.autocrlf','false',cwd=folder)
+                  git('fetch','-q','--no-tags','--depth=1','https://github.com/vixttha/README-HQ.git',sha,cwd=folder)
+                  git('checkout','-q','--detach',sha,cwd=folder)
+                  assert git('rev-parse','HEAD',cwd=folder).strip()==sha
+              # Run the pinned upstream validator in its own workspace, then use its native
+              # Markdown parser against the actual product candidate; no upstream mutation.
+              subprocess.run([sys.executable,str(hq/'tools/check_readme_hq.py')],cwd=hq,check=True)
+              subprocess.run([sys.executable,str(lib/'tools/catalog.py'),'check'],cwd=lib,check=True)
+              records=json.loads((lib/'catalog/index.json').read_text(encoding='utf-8'))['records']
+              assert all(any(r['id']==k and r['kind']=='technique' and r['status']=='active' for r in records) for k in design['techniques'])
+              native=runpy.run_path(str(hq/'tools/check_readme_hq.py'))
+              md=root/'README.md'; count=0
+              for line in native['markdown_lines'](md):
+                  for raw in native['MARKDOWN_LINK'].findall(line):
+                      url=urlsplit(raw.strip('<>'))
+                      if url.scheme or url.netloc:
+                          if '/blob/'+prior+'/' in raw:
+                              p=url.path.split('/blob/'+prior+'/',1)[1]
+                              assert git('cat-file','-t',prior+':'+p).strip()=='blob'
+                              if url.fragment:
+                                  temp=Path(td)/'pinned.md'
+                                  temp.write_text(git('show',prior+':'+p),encoding='utf-8')
+                                  assert url.fragment in native['headings'](temp)
+                          continue
+                      target=(md.parent/unquote(url.path)).resolve() if url.path else md
+                      assert target.is_relative_to(root) and target.exists(),raw
+                      if url.fragment and target.suffix=='.md':
+                          assert unquote(url.fragment) in native['headings'](target),raw
+                      count+=1
+              print('Pinned native navigation helpers verified',count,'local links and anchors; 49 active techniques; seven live workspace destinations')
+          assert actual.count('```mermaid')==3
+          assert 'Product direction — not yet implemented.' in actual and '13 curated language comparison profiles' in actual
+          print('Locked draft adaptation is exact; static documentation verification is not a rendered reader review')
+          PY
+      - name: T14 Exact documented quickstart and receipt
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, json, hashlib, tempfile
+          from pathlib import Path
+          root=Path.cwd()
+          def git(*a,cwd=None): return subprocess.check_output(['git',*a],cwd=cwd).decode('utf-8').strip()
+          with tempfile.TemporaryDirectory() as td:
+              repo=Path(td)/'project'; out=Path(td)/'review'
+              repo.mkdir()
+              git('init','-q',cwd=repo)
+              git('config','core.autocrlf','false',cwd=repo)
+              git('fetch','-q','--no-tags','--depth=1','https://github.com/vixttha/Code-Stack.git','cff996c2aaeead670f0d6dec42a5e386ade12c92',cwd=repo)
+              git('checkout','-q','-B','main','cff996c2aaeead670f0d6dec42a5e386ade12c92',cwd=repo)
+              assert git('rev-parse','main',cwd=repo)=='cff996c2aaeead670f0d6dec42a5e386ade12c92'
+              assert git('status','--porcelain',cwd=repo)==''
+              subprocess.run([sys.executable,'tools/stack.py','--repo',str(repo),'--ref','main','--out',str(out)],cwd=root,check=True)
+              assert {p.name for p in out.iterdir()}=={'REPORT.md','code-stack.json','receipt.json'}
+              registry=json.loads((out/'code-stack.json').read_text(encoding='utf-8'))
+              receipt=json.loads((out/'receipt.json').read_text(encoding='utf-8'))
+              for data in (registry,receipt):
+                  assert data['package_version']=='v0.0.3.4' and data['template_version']=='v0.0.3'
+                  assert data['source_commit']=='cff996c2aaeead670f0d6dec42a5e386ade12c92'
+              assert registry['schema_version']==3 and receipt['runtime_validated'] is False
+              assert 'package v0.0.3.4' in (out/'REPORT.md').read_text(encoding='utf-8')
+              assert receipt['outputs_sha256']=={p:hashlib.sha256((out/p).read_bytes()).hexdigest() for p in ('REPORT.md','code-stack.json')}
+              assert git('rev-parse','main',cwd=repo)=='cff996c2aaeead670f0d6dec42a5e386ade12c92' and git('status','--porcelain',cwd=repo)==''
+              print('Documented quickstart produced all three artifacts with exact source/version/digest bindings; target unchanged')
           PY
       - name: Unchanged checkout
         shell: bash
