@@ -132,6 +132,8 @@ class Projection:
         self.work_units = 0
         self.ref_units = 0
         self.seen = {}
+        self.positions = {}
+        self.authority_index = None
         self.limited = set()
         self.excluded = {}
         self.family_states = {name: "not-requested" for name in FAMILIES}
@@ -209,8 +211,32 @@ class Projection:
         self.byte_units += bytes_needed
         self.seen.update(new_ids)
         for section, row in pending:
+            if "id" in row:
+                self.positions[row["id"]] = (section, len(self.data[section]))
             self.data[section].append(row)
         return True
+
+    def extend_directory(self, row, owner, evidence_id):
+        if owner in row["components"]:
+            return row
+        if not self.charge(3):
+            return row
+        new = {**row, "components": sorted([*row["components"], owner]),
+               "evidence_ids": sorted(set([*row["evidence_ids"], evidence_id]))}
+        extra_refs = references(new) - references(row)
+        extra_bytes = record_size(new) - record_size(row)
+        if self.ref_units + extra_refs > self.limits["references"]:
+            self.hit("references")
+            return row
+        if self.reserve + self.byte_units + extra_bytes > self.limits["projection_bytes"]:
+            self.hit("projection_bytes")
+            return row
+        section, index = self.positions[row["id"]]
+        self.data[section][index] = new
+        self.seen[row["id"]] = (section, new)
+        self.ref_units += extra_refs
+        self.byte_units += extra_bytes
+        return new
 
     def finish(self):
         # Diagnostic storage is bounded above and separately accounted; never
@@ -243,10 +269,42 @@ class Projection:
                                 "references": self.ref_units},
         }
         self.data["analysis"]["work_units"] = self.work_units
+        # Integrity checking is prepaid by the record/reference retention charge.
+        validate_references(self.data)
         # Account for exact embedded indentation and final bytes before write.
         if record_size(self.data) > self.limits["projection_bytes"]:
             raise ValueError("minimum coherent structure output exceeds projection budget")
         return self.data
+
+
+def validate_references(data):
+    records = {}
+    for section in SECTIONS:
+        if section == "diagnostics":
+            continue
+        for row in data[section]:
+            key = row["id"]
+            if key in records:
+                raise ValueError("duplicate retained structure identity")
+            records[key] = section
+    for section in SECTIONS:
+        if section == "diagnostics":
+            continue
+        for row in data[section]:
+            for key in ("evidence_ids", "role_evidence_ids"):
+                if any(records.get(ref) != "evidence" for ref in row.get(key, [])):
+                    raise ValueError("dangling structure evidence reference")
+            for key, target in (("authority_ids", "authority"),
+                                ("constraint_ids", "constraints"),
+                                ("alternative_ids", "alternatives"),
+                                ("conflict_ids", "review_candidates")):
+                if any(records.get(ref) != target for ref in row.get(key, [])):
+                    raise ValueError("dangling typed structure reference")
+            if any(ref not in records for ref in row.get("related_ids", [])):
+                raise ValueError("dangling structural review reference")
+            for key, target in (("parent_id", "authority"), ("placement_id", "placements")):
+                if row.get(key) is not None and records.get(row[key]) != target:
+                    raise ValueError("dangling structural parent or placement reference")
 
 
 def source_evidence(source, path, entry, locator="inherited-tracked-entry"):
@@ -298,7 +356,7 @@ class PathIndex:
         return False
 
 
-def observed_inventory(projection, entries, groups, components, goals):
+def observed_inventory(projection, entries, groups, components, goals, *, focus=(), focused_only=False):
     """Build a bounded occupancy index and retain exact source-backed leaves.
 
     Ownership uses the inherited root set, not retained intelligence profiles.
@@ -336,6 +394,8 @@ def observed_inventory(projection, entries, groups, components, goals):
         elif (in_sorted(groups["generated"], path) or
               in_sorted(groups["vendored"], path)):
             out.excluded_entry("generated-or-vendor")
+        elif focused_only and component_root(path, roots) not in focus:
+            out.excluded_entry("scope-not-requested")
         elif len(eligible) < out.limits["observed_paths"]:
             eligible.append((path, entry))
         else:
@@ -343,6 +403,12 @@ def observed_inventory(projection, entries, groups, components, goals):
             # Stop the new-module scan at its bounded retained input ceiling.
             # Coverage explicitly becomes partial; no global availability claim.
             break
+    if focus:
+        priorities = {root: i for i, root in enumerate(focus)}
+        if out.charge(len(eligible)):
+            eligible.sort(key=lambda item: (priorities.get(component_root(item[0], roots), len(focus)), item[0]))
+        else:
+            eligible = []
     dirs = {}
     retained = {}
     for path, entry in eligible:
@@ -382,6 +448,8 @@ def observed_inventory(projection, entries, groups, components, goals):
         retained[path] = row
         for d in pending:
             dirs[d["path"]] = d
+        for d in chain:
+            dirs[d] = out.extend_directory(dirs[d], owner, ev["id"])
     if out.limited or out.excluded:
         out.family_states["hierarchy"] = "partial"
     return index, retained
@@ -1029,6 +1097,12 @@ def collect_source_signals(out, entries, retained, components, discovery, archit
 
 
 def retain_manifest_candidates(out, retained, entries, paths, authorities):
+    by_scope = {}
+    for declared in authorities.values():
+        if not out.charge():
+            return
+        key = (declared["component"], declared["domain"], declared["responsibility"])
+        by_scope.setdefault(key, []).append(declared)
     for path in sorted(paths):
         if not out.charge():
             break
@@ -1043,11 +1117,10 @@ def retain_manifest_candidates(out, retained, entries, paths, authorities):
         group = [("evidence", ev), ("authority", row)]
         # Only an explicit matching scoped declaration is relevant; a candidate
         # never becomes a competing declared authority or wins automatically.
-        for declared in authorities.values():
+        for declared in by_scope.get((component, row["domain"], row["responsibility"]), []):
             if not out.charge():
                 break
-            if (declared["component"] == component and declared["domain"] == row["domain"] and
-                    declared["responsibility"] == row["responsibility"] and declared["path"] != path):
+            if declared["path"] != path:
                 finding = review_row("R05", component, path,
                     [ev["id"], *declared["evidence_ids"]], [aid, declared["id"]],
                     "review-candidate", "Retained manifest signal differs from declared authority.",
@@ -1059,12 +1132,16 @@ def retain_manifest_candidates(out, retained, entries, paths, authorities):
 
 
 def authority_for(out, component, path):
-    matches = []
-    for row in out.data["authority"]:
-        if not out.charge():
-            return [], "unresolved"
-        if path is not None and row["component"] == component and row["path"] == path:
-            matches.append(row)
+    if out.authority_index is None:
+        index = {}
+        for row in out.data["authority"]:
+            if not out.charge():
+                return [], "unresolved"
+            index.setdefault((row["component"], row["path"]), []).append(row)
+        out.authority_index = index
+    matches = out.authority_index.get((component, path), []) if path is not None else []
+    if not out.charge(1 + len(matches)):
+        return [], "unresolved"
     ids = [row["id"] for row in matches]
     if any(row["conflict_ids"] for row in matches):
         return ids, "conflict"
@@ -1104,9 +1181,10 @@ def observed_placements(out, retained, tech, roles, constraints, ctx, index):
             any(t.startswith("language:") for t in ptech) else "file")
         evidence = list(record["evidence_ids"])
         ev_rows = []
-        for ev in list(ptech.values()) + ([proles[role]] if role else []):
-            if not out.charge():
-                break
+        signals = list(ptech.values()) + ([proles[role]] if role else [])
+        if not out.charge(len(signals)):
+            break
+        for ev in signals:
             ev_rows.append(("evidence", ev))
             evidence.append(ev["id"])
         aids, astate = authority_for(out, component, path)
@@ -1129,6 +1207,7 @@ def observed_placements(out, retained, tech, roles, constraints, ctx, index):
         row = placement_base(pid, component, None, kind, path, "observed",
                              role, "inferred" if role else "unresolved",
                              ptech, evidence, applicable, aids, astate)
+        row["role_evidence_ids"] = [proles[role]["id"]] if role else []
         row["rationale"] = "Regular tracked leaf in the inherited component scope."
         row["benefits"] = ["Preserves the existing organization as observed."]
         row["drawbacks"] = ["Purpose and runtime use require separate verification."]
@@ -1417,15 +1496,26 @@ def build_structure(source, entries, groups, components, discovery, architecture
         out.family_states[family] = "evaluated"
     known_components = {a["component"] for a in ctx["artifacts"]}
     known_components.update(a["component"] for a in ctx["technologies"])
+    for c in components:
+        if not out.charge():
+            break
+        known_components.add(c["path"])
     for focus in ctx["analysis"]["focus_components"]:
-        if focus not in known_components and not any(c["path"] == focus for c in components):
+        if focus not in known_components:
             out.diagnostic("unresolved-focus-component", focus)
     known_artifacts = {a["id"] for a in ctx["artifacts"]}
     for focus in ctx["analysis"]["focus_artifacts"]:
         if focus not in known_artifacts:
             out.diagnostic("unresolved-focus-artifact")
+    focus_components = list(ctx["analysis"]["focus_components"])
+    by_artifact_id = {a["id"]: a["component"] for a in ctx["artifacts"]}
+    for aid in ctx["analysis"]["focus_artifacts"]:
+        component = by_artifact_id.get(aid)
+        if component is not None and component not in focus_components:
+            focus_components.append(component)
     index, retained = (PathIndex(), {}) if plan_only else observed_inventory(
-        out, entries, groups, components, goals)
+        out, entries, groups, components, goals, focus=focus_components,
+        focused_only=effective == "custom" and bool(focus_components))
     constraints, authorities = retain_declarations(out, ctx)
     if constraints is None:
         out.family_states["basic-placement"] = "partial"
