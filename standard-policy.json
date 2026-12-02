@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "repository": "vixttha/Code-Stack",
+  "repository_id": 1478643543,
+  "product_branch": "main",
+  "source_sha": "8d9a6e0e173906ef47429991b7dd0aa10c230678",
+  "installed_sha": "48b2306927d8be5340864cdde0cc0fb60f4f43e4",
+  "pull_request": 10,
+  "head_sha": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
+  "base_sha": "cff996c2aaeead670f0d6dec42a5e386ade12c92",
+  "merge_sha": "5fe3fab229c38e8da2bd5397db15abf807eb2dcf",
+  "issues": [
+    {
+      "issue": 9,
+      "version": "v0.0.3.4",
+      "fix_sha": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
+      "criteria": [
+        {
+          "text": "AC01 — Locked README v0.0.1 design and 49 technique selections are preserved; no fabricated branding or peer examples outside the BNAI directory.",
+          "checks": [
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "Exact checkout",
+                "T13 Locked README and native documentation navigation"
+              ]
+            },
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "Exact checkout",
+                "T13 Locked README and native documentation navigation"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC02 — All seven ordered BNAI Branch Tools and README navigation targets resolve; product capabilities and limitations remain accurately scoped.",
+          "checks": [
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "Exact checkout",
+                "T13 Locked README and native documentation navigation"
+              ]
+            },
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "Exact checkout",
+                "T13 Locked README and native documentation navigation"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC03 — VERSION, package metadata, example manifest, report, registry and receipt consistently identify v0.0.3.4 while inherited engine v0.0.3 semantics remain unchanged.",
+          "checks": [
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "Exact checkout",
+                "T08 Registry, decision and discovery compatibility",
+                "T09 Deterministic reports and receipt integrity",
+                "T12 Exact source envelope and historical preservation",
+                "T14 Exact documented quickstart and receipt"
+              ]
+            },
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "Exact checkout",
+                "T08 Registry, decision and discovery compatibility",
+                "T09 Deterministic reports and receipt integrity",
+                "T12 Exact source envelope and historical preservation",
+                "T14 Exact documented quickstart and receipt"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC04 — Exact README quickstart executes against a pinned committed fixture and produces the three expected artifacts with matching source and digests on Ubuntu and Windows.",
+          "checks": [
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "Exact checkout",
+                "T14 Exact documented quickstart and receipt"
+              ]
+            },
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "Exact checkout",
+                "T14 Exact documented quickstart and receipt"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC05 — Existing 49 native regression methods retain assertions and pass on Ubuntu and Windows; only version expectations and the protected stack blob pin may change.",
+          "checks": [
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "Exact checkout",
+                "T10 All inherited native regressions",
+                "T11 Full new component intelligence suite",
+                "T12 Exact source envelope and historical preservation"
+              ]
+            },
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "Exact checkout",
+                "T10 All inherited native regressions",
+                "T11 Full new component intelligence suite",
+                "T12 Exact source envelope and historical preservation"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC06 — Exact nine-path product envelope, unchanged licenses and protected files, all six historical snapshots and independent workspaces are preserved.",
+          "checks": [
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "Exact checkout",
+                "T12 Exact source envelope and historical preservation",
+                "Unchanged checkout"
+              ]
+            },
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "Exact checkout",
+                "T12 Exact source envelope and historical preservation",
+                "Unchanged checkout"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC07 — README heading hierarchy, links, text equivalents and code examples receive ordinary documentation verification; limitations of rendered review are reported separately.",
+          "checks": [
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "Exact checkout",
+                "T13 Locked README and native documentation navigation",
+                "T14 Exact documented quickstart and receipt"
+              ]
+            },
+            {
+              "run": 46892688584,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "Exact checkout",
+                "T13 Locked README and native documentation navigation",
+                "T14 Exact documented quickstart and receipt"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

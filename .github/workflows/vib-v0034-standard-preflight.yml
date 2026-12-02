@@ -1,0 +1,53 @@
+name: Read-only proposed Standard policy preflight v0.0.3.4
+on:
+  push:
+    branches: ['verify/vib-v0034-standard-preflight']
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '48b2306927d8be5340864cdde0cc0fb60f4f43e4'
+          persist-credentials: false
+      - name: Read proposed policy from exact verification commit
+        run: |
+          test "$(git rev-parse HEAD)" = '48b2306927d8be5340864cdde0cc0fb60f4f43e4'
+          git fetch --no-tags origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:standard-policy.json" > /tmp/standard-policy.json
+      - name: Validate schema and exact active Head evidence without staging
+        run: |
+          python - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          from tools import standard,gate,session,install
+          p=json.loads(Path('/tmp/standard-policy.json').read_text(encoding='utf-8'))
+          standard.validate_policy(p)
+          api=install.GitHub(os.environ['GH_TOKEN'])
+          state=session.load(api,p['repository'],p['installed_sha'])
+          prefix=install.repo_path(p['repository'])
+          a=state['handoff']['active']
+          row=next(x for x in state['ledger']['issues'] if x['issue']==9)
+          assert a['phase']=='Head' and a['issue']==9 and a['fix_sha']==p['issues'][0]['fix_sha'] and a['candidate_sha']==p['head_sha'] and a['integration_base_sha']==p['base_sha'] and a['integration_merge_sha']==p['merge_sha']
+          assert row['acceptance']==[c['text'] for c in p['issues'][0]['criteria']]
+          assert json.load(open('vib-install.json'))['source_sha']==p['source_sha']
+          gate.assert_current_pr(api,prefix,p)
+          # Native individual check primitive, not the staged Standard evaluator.
+          for c in p['issues'][0]['criteria']:
+              for test in c['checks']:
+                  standard.check_test(api,prefix,p,a['evidence'],test)
+          assert install.read_ref(api,prefix,install.BRANCH)==p['installed_sha']
+          gate.assert_current_pr(api,prefix,p)
+          print('All 14 criterion/platform mappings verified; active Head retained; no staging, native Standard verdict or integration authority')
+          print('policy_canonical_sha256='+session.closure_digest(p))
+          print('policy_file_sha256='+hashlib.sha256(Path('/tmp/standard-policy.json').read_bytes()).hexdigest())
+          PY
