@@ -18,7 +18,7 @@ from discovery import discover_technologies
 from component_intelligence import map_components, architecture_evidence, render_architecture
 
 VERSION = "v0.0.3"  # Stable inherited recommendation semantics and fingerprint seed.
-PACKAGE_VERSION = "v0.0.3.3"
+PACKAGE_VERSION = "v0.0.3.4"
 ACTIONS = {"keep", "adopt", "defer", "drop"}
 GITHUB_ID = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 

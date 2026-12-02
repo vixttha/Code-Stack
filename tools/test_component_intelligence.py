@@ -251,7 +251,7 @@ class T08Compatibility(ArchitectureFixture):
             self.assertEqual(new[key], old[key], key)
         self.assertEqual(new["approved_decisions"][0]["status"], "current")
         self.assertEqual(new["template_version"], "v0.0.3")
-        self.assertEqual(new["package_version"], "v0.0.3.3")
+        self.assertEqual(new["package_version"], "v0.0.3.4")
         self.assertEqual(self.registry(ref, previous=new)["approved_decisions"], old["approved_decisions"])
         later = self.commit({"package.json": '{"bin":{"app":"main.js"},"dependencies":{"react":"1"}}'})
         self.assertEqual(self.registry(later, previous=new)["approved_decisions"][0]["status"], "review-needed")
@@ -299,7 +299,7 @@ class T09Outputs(ArchitectureFixture):
         self.assertIn("- Association units: "+str(s["coverage"]["association_units"]), report)
         receipt = json.loads((out1/"receipt.json").read_bytes())
         self.assertEqual(receipt["source_commit"], ref)
-        self.assertEqual(receipt["package_version"], "v0.0.3.3")
+        self.assertEqual(receipt["package_version"], "v0.0.3.4")
         self.assertFalse(receipt["runtime_validated"])
         self.assertEqual(receipt["external_links_fetched"], 0)
         for name, sha in receipt["outputs_sha256"].items():
