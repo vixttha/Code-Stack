@@ -175,6 +175,16 @@ class StructureScenarios(Fixture):
                          {"src/core.py", "pyproject.toml", "tests/test_core.py", "first.txt"})
         self.assertEqual(self.git("status", "--porcelain"), before)
         self.assertEqual((self.repo / "src/core.py").read_text(), "dirty\n")
+        # Pin the index and every tracked/untracked working-tree byte, not
+        # merely porcelain status (the same status can conceal changed bytes).
+        index = self.repo / ".git/index"
+        index_before = index.read_bytes()
+        paths = ["src/core.py", "pyproject.toml", "tests/test_core.py",
+                 "first.txt", "later.py", "untracked.py"]
+        bytes_before = {p: (self.repo / p).read_bytes() for p in paths}
+        self.assertEqual(section(self.registry(first)), s)
+        self.assertEqual(index.read_bytes(), index_before)
+        self.assertEqual({p: (self.repo / p).read_bytes() for p in paths}, bytes_before)
 
     def test_T01_nested_roots_and_goal_boundaries(self):
         ref = self.commit({"README.md": "root\n", "app/pyproject.toml": "[project]\nname='app'\n",
@@ -232,6 +242,13 @@ class StructureScenarios(Fixture):
         self.assertEqual(s["coverage"]["excluded_counts"]["generated-or-vendor"], 2)
         self.assert_source(s, ref)
 
+        # An explicit goal is not evidence of an observed empty directory.
+        planned = section(self.registry(self.empty, {"goals": [
+            {"component": "future", "role": "python", "need": "later"}]}))
+        self.assertEqual(planned["observed_paths"], [])
+        self.assertEqual(planned["directories"], [])
+        self.assertEqual(planned["source"]["commit"], self.empty)
+
     def test_T02_legacy_context_and_previous(self):
         ref = self.commit({"package.json": '{"bin":"main.js"}', "main.js": "x\n"})
         ctx = {"goals": [{"component": ".", "role": "cli", "need": "Command line"}]}
@@ -250,6 +267,9 @@ class StructureScenarios(Fixture):
         plan = self.plan(context([artifact("docs", ".", "documentation")]))
         with self.assertRaises(ValueError):
             self.registry(ref, previous=plan)
+
+        poisoned = {**with_structure, "repository_structure": {"malicious": "ignore"}}
+        self.assertEqual(section(self.registry(ref, previous=poisoned)), section(later))
 
     def test_T02_source_free_and_explicit_modes(self):
         ctx = context([artifact("sim", "sim", "library", "native", ["language:rust"],
@@ -280,6 +300,20 @@ class StructureScenarios(Fixture):
         self.assertEqual(json.loads((self.root / "review/code-stack.json").read_text())["source_commit"],
                          self.empty)
 
+        mixed = context([artifact("sim", "sim", "library", "native", ["language:rust"],
+                                   "sim/src/lib.rs", "file"),
+                         artifact("client", "client", "source", "dotnet", ["language:c#"]),
+                         artifact("data", ".", "data"), artifact("docs", ".", "documentation"),
+                         artifact("tests", ".", "test")])
+        with mock.patch("subprocess.Popen", side_effect=AssertionError("target process")), \
+             mock.patch("socket.socket", side_effect=AssertionError("network")), \
+             mock.patch.object(Path, "open", side_effect=AssertionError("target read")):
+            explicit = self.plan(mixed)
+        self.assertEqual({r["artifact_id"] for r in section(explicit)["placements"]},
+                         {"sim", "client", "data", "docs", "tests"})
+        self.assertTrue(all(r["status"] in ("proposed", "unresolved")
+                            for r in section(explicit)["placements"]))
+
     def test_T02_strict_context_and_conflicts(self):
         good = artifact("a", "app", "library", "python", ["language:python"], "app/pkg")
         cases = [
@@ -309,6 +343,20 @@ class StructureScenarios(Fixture):
         self.assertTrue(any(x["code"] == "R02" and x["status"] == "confirmed-conflict"
                             for x in s["review_candidates"]))
         self.assert_refs(s)
+
+        # Additional wrong-type, malformed bytes, parent scope and enum cases.
+        for bad in (context([{**good, "technology_ids": "language:python"}]),
+                    context([{**good, "path_kind": "unknown"}]),
+                    context([good], constraints=[constraint("x", "app", "require-path",
+                                                             "app/pkg", strength="invalid")]),
+                    context([good], authorities=[authority("a", "app", "d", "r", "app/a", "missing")]),
+                    context([good], authorities=[authority("a", "app", "d", "r", "app/a"),
+                         authority("b", "app2", "d", "r", "app2/b", "a")])):
+            with self.assertRaises(ValueError):
+                self.plan(bad)
+        duplicate.write_bytes(b'{"structure":{"schema_version":1,"bad":"\xff"}}')
+        with self.assertRaises(ValueError):
+            si.load_context(duplicate, plan_only=True)
 
     def test_T03_supported_rule_applicability(self):
         rows = [
@@ -354,6 +402,21 @@ class StructureScenarios(Fixture):
                 self.assertTrue(row["benefits"] and row["drawbacks"] and row["verification"])
         self.assert_refs(s)
 
+        # A neighboring manifest/language must not supply specialized advice
+        # to a different component. Wrong explicit role is also insufficient.
+        ref = self.commit({"a/pyproject.toml": "[project]\nname='a'\n",
+                           "a/main.py": "x\n", "b/package.json": "{}",
+                           "b/main.js": "x\n"})
+        scoped = section(self.registry(ref, context([
+            artifact("neighbor", "b", "library", "python", path="b/pkg"),
+            artifact("wrong-role", "a", "library", "dotnet", ["language:python"], "a/pkg"),
+            artifact("missing-name", "a", "library", "python", ["language:python"])])))
+        for name in ("neighbor", "wrong-role", "missing-name"):
+            row = by_artifact(scoped, name)
+            self.assertFalse((row["rule_id"] or "").startswith("PY01"))
+            self.assertEqual(row["component"], "b" if name == "neighbor" else "a")
+        self.assert_refs(scoped)
+
     def test_T03_unknown_and_missing_signal(self):
         rows = [artifact("unsupported", "x", "library", "native", ["language:fictional"]),
                 artifact("missing", "y", "entrypoint", "cli", [], None, "file"),
@@ -365,6 +428,15 @@ class StructureScenarios(Fixture):
         self.assertTrue(any(d["code"] == "specialized-placement-unresolved" for d in s["diagnostics"]))
         self.assertFalse(any((p["rule_id"] or "").startswith("PY01") for p in s["placements"]))
         self.assert_refs(s)
+
+        ambiguous = section(self.plan(context([artifact("ambiguous", "app", "library",
+            path="app/pkg")], technologies=[
+            {"id": "py", "component": "app", "technology_id": "language:python", "role": "python"},
+            {"id": "js", "component": "app", "technology_id": "language:javascript", "role": "javascript"}])))
+        row = by_artifact(ambiguous, "ambiguous")
+        self.assertIsNone(row["role"])
+        self.assertEqual(row["rule_id"], "G01")
+        self.assert_refs(ambiguous)
 
     def test_T03_declarative_customization(self):
         rows = [artifact("p", "app", "library", "python", ["language:python"], "app/pkg"),
@@ -412,6 +484,15 @@ class StructureScenarios(Fixture):
                 self.assertEqual(row["alternative_unavailable"], reason)
                 self.assert_refs(s)
 
+        # Identical selected file destinations cannot be accepted as two
+        # independent artifacts. Partial occupancy never proves availability.
+        collisions = section(self.plan(context([
+            artifact("one", "app", "entrypoint", "native", ["language:rust"], "app/src/main.rs", "file"),
+            artifact("two", "app", "entrypoint", "native", ["language:rust"], "app/src/main.rs", "file")])))
+        self.assertEqual({r["status"] for r in collisions["placements"]}, {"unresolved"})
+        self.assertTrue(any(r["code"] == "R01" for r in collisions["review_candidates"]))
+        self.assert_refs(collisions)
+
     def test_T05_authority_declarations_and_candidates(self):
         ref = self.commit({"sim/Cargo.toml": "[package]\nname='sim'\nversion='0.1.0'\n",
                            "sim/src/lib.rs": "pub fn a() {}\n", "sim/state.rs": "x\n"})
@@ -433,6 +514,19 @@ class StructureScenarios(Fixture):
             self.assertEqual(ev["kind"], "input")
             self.assertEqual(ev["input_sha256"], s["context_sha256"])
         self.assert_refs(s)
+
+        # Same responsibility token in a different scope is independent.
+        cross = section(self.plan(context([artifact("doc", ".", "documentation")],
+            authorities=[authority("a", "app", "state", "owner", "app/a"),
+                         authority("b", "app2", "state", "owner", "app2/a"),
+                         authority("c", "app", "State", "owner", "app/b")])))
+        self.assertEqual(len(cross["authority"]), 3)
+        self.assertTrue(all(not r["conflict_ids"] for r in cross["authority"]))
+        self.assert_refs(cross)
+        duplicate = [authority("a", "app", "state", "owner", "app/a"),
+                     authority("b", "app", "state", "owner", "app/a")]
+        with self.assertRaises(ValueError):
+            self.plan(context([artifact("doc", ".", "documentation")], authorities=duplicate))
 
     def test_T05_constraint_precedence_and_authority_conflict(self):
         a = artifact("pkg", "app", "library", "python", ["language:python"], "app/pkg")
@@ -469,6 +563,24 @@ class StructureScenarios(Fixture):
         self.assertEqual(self.git("status", "--porcelain"), before)
         self.assert_refs(s)
 
+        drift = context(constraints=[constraint("missing", "app", "require-path", "app/missing.py")])
+        complete = section(self.registry(ref, drift))
+        self.assertTrue(any(r["code"] == "R07" and r["path"] == "app/missing.py"
+                            and r["status"] == "confirmed-conflict"
+                            for r in complete["review_candidates"]))
+        limited = section(self.registry(ref, context(
+            constraints=[constraint("missing", "app", "require-path", "app/missing.py")],
+            budgets={"observed_paths": 1})))
+        self.assertEqual(limited["coverage"]["status"], "partial")
+        self.assertFalse(any(r["code"] == "R07" for r in limited["review_candidates"]))
+        self.assert_refs(limited)
+        overlap = section(self.plan(context([artifact("doc", ".", "documentation")],
+            authorities=[authority("a", "app", "state", "owner", "app/a"),
+                         authority("b", "app/sub", "state", "owner", "app/sub/b", "a")])))
+        self.assertTrue(any(r["code"] == "R05" and r["status"] == "review-candidate"
+                            for r in overlap["review_candidates"]))
+        self.assert_refs(overlap)
+
     def test_T06_no_dependency_inference(self):
         ref = self.commit({"a/pyproject.toml": "[project]\nname='a'\n",
                            "a/main.py": "x\n", "a/b/pyproject.toml": "[project]\nname='b'\n",
@@ -500,6 +612,17 @@ class StructureScenarios(Fixture):
         with self.assertRaises(ValueError):
             self.plan(context([artifact("bad", ".", "source", path="../escape")]))
 
+        # Independent real boundary values: exactly 512 characters, 128 per
+        # segment and 32 segments, without checking invalid paths out.
+        for size in (511, 512, 513):
+            path = "/".join(["a" * 127] * 3 + ["b" * (size - 384)])
+            self.assertEqual(len(path), size)
+            self.assertEqual(si.portable(path), size <= 512 and size - 384 <= 128)
+        for depth in (31, 32, 33):
+            self.assertEqual(si.portable("/".join(["x"] * depth)), depth <= 32)
+        for size in (127, 128, 129):
+            self.assertEqual(si.portable("x" * size), size <= 128)
+
     def test_T07_invalid_input_and_nonexecution(self):
         sentinel = self.root / "executed"
         ref = self.commit({"package.json": json.dumps({"scripts": {"test": "echo X > " + str(sentinel)}}),
@@ -522,6 +645,26 @@ class StructureScenarios(Fixture):
              mock.patch("subprocess.check_output", side_effect=AssertionError("source-free execution")):
             plan = self.plan(context([artifact("doc", ".", "documentation")]))
         self.assertIsNone(section(plan)["source"])
+
+        # Permit only the inherited read-only Git operations; the canary
+        # manifest and JavaScript must never be invoked.
+        check = subprocess.check_output
+        seen = []
+        def git_only(args, *a, **kw):
+            self.assertEqual(args[:3], ["git", "-C", str(self.repo)])
+            self.assertIn(args[3], {"rev-parse", "config", "cat-file", "ls-tree", "grep", "diff"})
+            seen.append(args[3])
+            return check(args, *a, **kw)
+        prior = self.git("status", "--porcelain")
+        with mock.patch("subprocess.check_output", side_effect=git_only), \
+             mock.patch("subprocess.run", wraps=subprocess.run) as processes, \
+             mock.patch("socket.socket", side_effect=AssertionError("network")):
+            self.registry(ref)
+            self.assertTrue(seen)
+            for call in processes.call_args_list:
+                self.assertEqual(call.args[0][0], "git")
+        self.assertEqual(self.git("status", "--porcelain"), prior)
+        self.assertFalse(sentinel.exists())
 
     def test_T07_budgets_before_expansion(self):
         rows = [artifact("pkg" + str(i), "app" + str(i), "library", "python",
@@ -553,6 +696,139 @@ class StructureScenarios(Fixture):
         s = section(self.plan(context(rows, budgets={"projection_bytes": 16000})))
         self.assertLessEqual(si.record_size(s), 16000)
         self.assert_refs(s)
+
+        # F15: admission boundaries at cap-1, cap, cap+1 for every input
+        # cardinality. Fixtures use independent fixed row IDs and scopes.
+        for key in ("artifacts", "technologies", "constraints", "authorities", "focus"):
+            for n in (2, 3, 4):
+                with self.subTest(admission=key, count=n):
+                    kw = {"budgets": {key: 3}}
+                    aa = [artifact("doc", ".", "documentation")]
+                    if key == "artifacts":
+                        aa = [artifact("a"+str(i), ".", "documentation") for i in range(n)]
+                    elif key == "technologies":
+                        kw[key] = [{"id": "t"+str(i), "component": ".",
+                                    "technology_id": "language:python"} for i in range(n)]
+                    elif key == "constraints":
+                        kw[key] = [constraint("c"+str(i), ".", "forbid-path", "no"+str(i)) for i in range(n)]
+                    elif key == "authorities":
+                        kw[key] = [authority("a"+str(i), ".", "domain", "r"+str(i), "p"+str(i))
+                                   for i in range(n)]
+                    else:
+                        kw["focus"] = {"focus_artifacts": ["a"+str(i) for i in range(n)]}
+                    ctx = context(aa, **kw)
+                    if n > 3:
+                        with self.assertRaises(ValueError):
+                            self.plan(ctx)
+                    else:
+                        self.assert_refs(section(self.plan(ctx)))
+        # Actual lower and full input byte boundaries, independent of JSON
+        # serialization choices (trailing JSON whitespace is legal).
+        p = self.root / "budget.json"
+        for cap in (4096, 256*1024):
+            raw = json.dumps(context([artifact("doc", ".", "documentation")],
+                                      budgets={"input_bytes": cap})).encode("utf-8")
+            for n in (cap-1, cap, cap+1):
+                p.write_bytes(raw + b" " * (n-len(raw)))
+                if n > cap:
+                    with self.assertRaises(ValueError):
+                        si.load_context(p, plan_only=True)
+                else:
+                    self.assertEqual(si.load_context(p, plan_only=True), json.loads(raw))
+        for depth in (31, 32, 33):
+            raw = b"["*depth + b"0" + b"]"*depth
+            if depth > 32:
+                with self.assertRaises(ValueError):
+                    si.json_depth(raw, 32)
+            else:
+                si.json_depth(raw, 32)
+
+        # Real projection admission for every retained record counter,
+        # with lower/equal/overflow cardinalities and coherent group refusal.
+        for key in ("observed_paths", "directories", "proposals", "placements",
+                    "alternatives", "evidence", "authority_review", "references"):
+            for n in (2, 3, 4):
+                with self.subTest(retention=key, count=n):
+                    lim = {**si.LIMITS, key: 3}
+                    q = si.Projection("plan-only", None, None, lim, {})
+                    records = []
+                    for i in range(n):
+                        name = "row"+str(i)
+                        if key == "references":
+                            records.extend([("evidence", {"id": "ev"+str(i)}),
+                                            ("placements", {"id": name, "evidence_ids": ["ev"+str(i)]})])
+                        else:
+                            records.append(("authority" if key == "authority_review" else key, {"id": name}))
+                    accepted = q.retain(records)
+                    self.assertEqual(accepted, n <= 3)
+                    result = q.finish()
+                    self.assert_refs(result)
+                    if n > 3:
+                        self.assertIn(key, result["coverage"]["limits_hit"])
+                        self.assertEqual(result["coverage"]["status"], "partial")
+                        self.assertTrue(all(not result[s] for s in si.SECTIONS if s != "diagnostics"))
+                    else:
+                        self.assertEqual(result["coverage"]["status"], "supported")
+        for n in (1, 2, 3):
+            q = si.Projection("plan-only", None, None, {**si.LIMITS, "diagnostics": 3}, {})
+            for i in range(n):
+                q.diagnostic("code"+str(i))
+            result = q.finish()
+            self.assertLessEqual(len(result["diagnostics"]), 3)
+            self.assertEqual("diagnostics" in result["coverage"]["limits_hit"], n > 2)
+            if n > 2:
+                self.assertIn("structure-output-limit", [d["code"] for d in result["diagnostics"]])
+
+        ref = self.commit({"a/x.py": "x\n", "b/y.py": "y\n", "c/z.py": "z\n"})
+        for cap in (2, 3, 4):
+            result = section(self.registry(ref, context(budgets={"observed_paths": cap})))
+            self.assertEqual(len(result["observed_paths"]), min(cap, 3))
+            self.assertEqual("observed_paths" in result["coverage"]["limits_hit"], cap < 3)
+            self.assert_refs(result)
+        for cap in (3, 4, 5):
+            result = section(self.registry(ref, context(budgets={"directories": cap})))
+            self.assertLessEqual(len(result["directories"]), cap)
+            self.assertEqual("directories" in result["coverage"]["limits_hit"], cap < 4)
+            self.assert_refs(result)
+        # Independent actual embedded JSON bytes, not the product's size helper.
+        for cap in (12000, 16000, 24000):
+            result = section(self.plan(context(rows, budgets={"projection_bytes": cap})))
+            encoded = json.dumps({"repository_structure": result}, sort_keys=True,
+                                 ensure_ascii=True, indent=2).encode("utf-8")
+            self.assertLessEqual(len(encoded)-len(b'{"repository_structure":}'), cap)
+            self.assert_refs(result)
+        report_section = section(self.plan(context([artifact("doc", ".", "documentation")],
+                                                      presentation={"views": []})))
+        actual = len(("\n".join(si.render_structure(report_section, stack.safe))+"\n").encode("utf-8"))
+        for cap in (actual-1, actual, actual+1):
+            report_section["analysis"]["limits"]["report_bytes"] = cap
+            if cap < actual:
+                with self.assertRaises(ValueError):
+                    si.render_structure(report_section, stack.safe)
+            else:
+                body = ("\n".join(si.render_structure(report_section, stack.safe))+"\n").encode("utf-8")
+                self.assertLessEqual(len(body), cap)
+        # Charge must precede retention. Check that a failed reservation
+        # never creates a record, and the exact admitted unit is inclusive.
+        for cap in (1, 2, 3):
+            q = si.Projection("plan-only", None, None, {**si.LIMITS, "work_units": cap}, {})
+            self.assertEqual(q.charge(2), cap >= 2)
+            self.assertLessEqual(q.work_units, cap)
+            if cap == 2:
+                self.assertFalse(q.retain([("evidence", {"id": "not-admitted"})]))
+                self.assertEqual(q.data["evidence"], [])
+                self.assertIn("work_units", q.limited)
+        # At exact exhaustion, omitted requested work must still be visible
+        # as partial, not silently reported as completely supported.
+        requested = [artifact("exact-budget", ".", "documentation")]
+        for cap in range(1, 16):
+            result = section(self.plan(context(requested, budgets={"work_units": cap})))
+            self.assertLessEqual(result["analysis"]["work_units"], cap)
+            if not result["placements"]:
+                with self.subTest(exact_work_units=cap):
+                    self.assertEqual(result["coverage"]["status"], "partial")
+                    self.assertIn("work_units", result["coverage"]["limits_hit"])
+            self.assert_refs(result)
 
     def test_T07_output_safety_and_failure(self):
         ref = self.commit({"src/file.py": "x\n", "protected/REPORT.md": "sentinel\n"})
@@ -619,6 +895,111 @@ class StructureScenarios(Fixture):
         with self.assertRaises(ValueError):
             stack.write_plan(plan, out, BASE)
         self.assertEqual({n: (out / n).read_bytes() for n in si.REVIEW_NAMES}, old)
+
+        # F16: synthetic attribute predicate complements, never replaces,
+        # native reparse tests. Check the actual reserved output pathname.
+        import stat
+        self.assertTrue(si.unsafe_stat(types.SimpleNamespace(
+            st_mode=stat.S_IFREG, st_file_attributes=0x400)))
+        self.assertTrue(si.unsafe_stat(types.SimpleNamespace(st_mode=stat.S_IFLNK)))
+        self.assertFalse(si.unsafe_stat(types.SimpleNamespace(
+            st_mode=stat.S_IFREG, st_file_attributes=0)))
+        reserved = self.root / "reserved"
+        reserved.mkdir()
+        report_link = reserved / "REPORT.md"
+        if os.name == "nt":
+            result = subprocess.run(["cmd", "/c", "mklink", "/J", str(report_link), str(target)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, "native reserved-output reparse unavailable: " + result.stderr)
+        else:
+            canary = target / "canary"
+            canary.write_bytes(b"untouched")
+            report_link.symlink_to(canary)
+        try:
+            self.assertTrue(si.unsafe_stat(report_link.lstat()))
+            with self.assertRaises(ValueError):
+                stack.write_reports(registry, reserved, BASE)
+            if os.name != "nt":
+                self.assertEqual(canary.read_bytes(), b"untouched")
+            self.assertFalse((reserved / "receipt.json").exists())
+        finally:
+            if os.name == "nt":
+                report_link.rmdir()
+            else:
+                report_link.unlink()
+        # Reserved filename directory and output ancestor file collisions.
+        (reserved / "REPORT.md").mkdir()
+        with self.assertRaises(ValueError):
+            stack.write_reports(registry, reserved, BASE)
+        (reserved / "REPORT.md").rmdir()
+        blocked = self.root / "ancestor-file"
+        blocked.write_bytes(b"keep")
+        with self.assertRaises(ValueError):
+            stack.write_reports(registry, blocked / "child", BASE)
+        self.assertEqual(blocked.read_bytes(), b"keep")
+
+        unrelated = out / "unrelated.txt"
+        unrelated.write_bytes(b"never replace")
+        stack.write_reports(registry, out, BASE)
+        self.assertEqual(unrelated.read_bytes(), b"never replace")
+        self.assertEqual({n: (out / n).read_bytes() for n in si.REVIEW_NAMES}, old)
+        # Mismatched project and receipt identity must be refused before writes.
+        with self.assertRaises(ValueError):
+            stack.write_reports({**registry, "project": "other-project"}, out, BASE)
+        receipt_path = out / "receipt.json"
+        receipt_data = json.loads(old["receipt.json"])
+        for key, value in (("source_commit", "0"*40), ("result", "fail"),
+                           ("outputs_sha256", {"REPORT.md": "0"*64})):
+            receipt_path.write_text(json.dumps({**receipt_data, key: value}), encoding="utf-8")
+            before = {n: (out / n).read_bytes() for n in si.REVIEW_NAMES}
+            with self.assertRaises(ValueError):
+                stack.write_reports(registry, out, BASE)
+            self.assertEqual({n: (out / n).read_bytes() for n in si.REVIEW_NAMES}, before)
+            receipt_path.write_bytes(old["receipt.json"])
+
+        # Preflight and staging failures cannot mutate a verified prior trio.
+        original_write = Path.write_bytes
+        def fail_stage(path, data):
+            if path.name == "REPORT.md" and path.parent != out:
+                raise OSError("injected staging failure")
+            return original_write(path, data)
+        with mock.patch.object(si, "safe_directory", side_effect=ValueError("preflight refused")):
+            with self.assertRaises(ValueError):
+                stack.write_reports(registry, out, BASE)
+        with mock.patch.object(Path, "write_bytes", fail_stage):
+            with self.assertRaises(OSError):
+                stack.write_reports(registry, out, BASE)
+        self.assertEqual({n: (out / n).read_bytes() for n in si.REVIEW_NAMES}, old)
+        # Failure before receipt invalidation, then normal best-effort restore.
+        original_unlink = Path.unlink
+        fired = []
+        def fail_invalidation(path, *a, **kw):
+            if path == receipt_path and not fired:
+                fired.append(True)
+                raise OSError("injected receipt invalidation failure")
+            return original_unlink(path, *a, **kw)
+        with mock.patch.object(Path, "unlink", fail_invalidation):
+            with self.assertRaises(OSError):
+                stack.write_reports(registry, out, BASE)
+        self.assertTrue(fired)
+        self.assertEqual({n: (out / n).read_bytes() for n in si.REVIEW_NAMES}, old)
+        for name, digest in json.loads(receipt_path.read_bytes())["outputs_sha256"].items():
+            self.assertEqual(exact_bytes(out / name), digest)
+        self.assertEqual(unrelated.read_bytes(), b"never replace")
+
+        # Failed first publication must not leave a success receipt; an
+        # incomplete report set cannot be silently refreshed.
+        fresh = self.root / "incomplete"
+        def fail_report(source, target):
+            if Path(target) == fresh / "REPORT.md":
+                raise OSError("injected fresh publication failure")
+            return original_replace(source, target)
+        with mock.patch.object(si.os, "replace", side_effect=fail_report):
+            with self.assertRaises(OSError):
+                stack.write_reports(registry, fresh, BASE)
+        self.assertFalse((fresh / "receipt.json").exists())
+        with self.assertRaises(ValueError):
+            stack.write_reports(registry, fresh, BASE)
 
     def test_T08_inherited_registry_and_decisions(self):
         ref = self.commit({"package.json": '{"bin":"main.js","dependencies":{"react":"1"}}',
@@ -691,6 +1072,18 @@ class StructureScenarios(Fixture):
         self.assertEqual({r["artifact_id"] for r in s["placements"]}, {"b"})
         self.assert_refs(s)
 
+        focus_ab = section(self.plan(context(rows, profile="custom",
+            focus={"focus_artifacts": ["a", "b"]})))
+        focus_ba = section(self.plan(context(rows, profile="custom",
+            focus={"focus_artifacts": ["b", "a"]})))
+        self.assertNotEqual(focus_ab["context_sha256"], focus_ba["context_sha256"])
+        self.assertEqual({r["artifact_id"] for r in focus_ab["placements"]}, {"a", "b"})
+        self.assertEqual({r["artifact_id"] for r in focus_ba["placements"]}, {"a", "b"})
+        with mock.patch.dict(os.environ, {"TZ": "UTC", "LC_ALL": "C"}, clear=False):
+            self.assertEqual(self.plan(context(rows)), a)
+        self.assert_refs(focus_ab)
+        self.assert_refs(focus_ba)
+
     def test_T09_presentation_receipts_and_isolation(self):
         rows = [artifact("pkg", "app", "library", "python", ["language:python"], "app/pkg")]
         plans = [self.plan(context(rows, presentation={"depth": depth, "views": ["placements"]}))
@@ -722,6 +1115,17 @@ class StructureScenarios(Fixture):
         with self.assertRaises(ValueError):
             stack.write_reports(self.registry(ref), out, BASE)
 
+        # Hostile explicit project text must not become active HTML or links.
+        hostile = stack.build_plan(context(rows), "[click](https://example.invalid) <script>")
+        safe_out = self.root / "escaped"
+        stack.write_plan(hostile, safe_out, BASE)
+        report = (safe_out / "REPORT.md").read_text(encoding="utf-8")
+        self.assertNotIn("[click](https://example.invalid)", report)
+        self.assertNotIn("<script>", report)
+        self.assertIn("&lt;script&gt;", report)
+        self.assertEqual(set(p.name for p in safe_out.iterdir()), set(si.PLAN_NAMES))
+        self.assertNotEqual(plans[0]["context_sha256"], plans[2]["context_sha256"])
+
     def test_T11_code_stack_self_analysis(self):
         def git(*args):
             return subprocess.check_output(["git", "-C", str(ROOT), *args],
@@ -744,6 +1148,19 @@ class StructureScenarios(Fixture):
         for name, sha in receipt["outputs_sha256"].items():
             self.assertEqual(exact_bytes(out / name), sha)
         self.assertEqual(git("status", "--porcelain"), before)
+        # All retained source evidence, not just four named samples, binds
+        # to the actual candidate tree and regular file modes.
+        actual = {}
+        for item in subprocess.check_output(["git", "-C", str(ROOT), "ls-tree", "-r", "-z", revision]).decode("utf-8").split("\0"):
+            if item:
+                meta, path = item.split("\t", 1)
+                actual[path] = meta.split()
+        for ev in s["evidence"]:
+            if ev["kind"] == "source":
+                self.assertEqual(ev["source_commit"], revision)
+                self.assertEqual(actual[ev["path"]], [ev["mode"], "blob", ev["blob"]])
+        for row in s["observed_paths"]:
+            self.assertEqual(actual[row["path"]], [row["mode"], "blob", row["blob"]])
 
 
 if __name__ == "__main__":
