@@ -1,18 +1,5 @@
 {
-  "active": {
-    "candidate_sha": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
-    "evidence": [
-      "https://github.com/vixttha/Code-Stack/actions/runs/46892688584/attempts/1"
-    ],
-    "fix_sha": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
-    "integration_base_sha": "cff996c2aaeead670f0d6dec42a5e386ade12c92",
-    "integration_merge_sha": "5fe3fab229c38e8da2bd5397db15abf807eb2dcf",
-    "issue": 9,
-    "next_action": "Same-agent audit recorded in issue 9 comment 7347181362; all ordinary criteria supported with owner count clarification; rendered desktop and narrow review outstanding before publication; owner decision required; no stage or merge",
-    "phase": "Head",
-    "pull_request": 10,
-    "version": "v0.0.3.4"
-  },
+  "active": null,
   "history": [
     {
       "decision": "Correct only the inherited relative migration link; failed checks https://github.com/vixttha/Code-Stack/actions/runs/46560288501 and https://github.com/vixttha/Code-Stack/actions/runs/46560297250; preserve history and all protected files",
@@ -128,6 +115,25 @@
         "version": "v0.0.3.3"
       },
       "merged_sha": "cff996c2aaeead670f0d6dec42a5e386ade12c92"
+    },
+    {
+      "decision": "Owner explicitly accepts documented rendered README limitations and approves exact candidate 6f7dceb4787ce764c4dc29c7d199d12d3d47152e; native staging of issue 9 on PR 10 and ordinary Standard advisory only. Preserve original criteria with owner-authorized 51-method clarification, 49 techniques, seven BNAI branches, nine-path envelope and historical evidence. Final rendered review issue 9 comment 7347607515; premerge run 46892688584 attempt 1. No merge, release, tag or installation upgrade.",
+      "disposition": "staged",
+      "handoff": {
+        "candidate_sha": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
+        "evidence": [
+          "https://github.com/vixttha/Code-Stack/actions/runs/46892688584/attempts/1"
+        ],
+        "fix_sha": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
+        "integration_base_sha": "cff996c2aaeead670f0d6dec42a5e386ade12c92",
+        "integration_merge_sha": "5fe3fab229c38e8da2bd5397db15abf807eb2dcf",
+        "issue": 9,
+        "next_action": "Same-agent audit recorded in issue 9 comment 7347181362; all ordinary criteria supported with owner count clarification; rendered desktop and narrow review outstanding before publication; owner decision required; no stage or merge",
+        "phase": "Head",
+        "pull_request": 10,
+        "version": "v0.0.3.4"
+      },
+      "merged_sha": null
     }
   ],
   "schema_version": 1
