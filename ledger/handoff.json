@@ -1,5 +1,14 @@
 {
-  "active": null,
+  "active": {
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
+    "issue": 11,
+    "next_action": "Owner-approved frozen CS-RSI-005 FR-005 r1; WP03\u201316; exact 15 paths, ordinary public runners, no stage merge release tag upgrade",
+    "phase": "Worker",
+    "pull_request": null,
+    "version": "v0.0.3.5"
+  },
   "history": [
     {
       "decision": "Correct only the inherited relative migration link; failed checks https://github.com/vixttha/Code-Stack/actions/runs/46560288501 and https://github.com/vixttha/Code-Stack/actions/runs/46560297250; preserve history and all protected files",
