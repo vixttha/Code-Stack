@@ -8,8 +8,8 @@
     "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
     "integration_merge_sha": "9f007e2e6cd0e12fa104cb62e4bc8bcb4322188a",
     "issue": 7,
-    "next_action": "Corrected exact preview passed all T01-T12 on Ubuntu and Windows; 36 inherited and 15 focused tests per OS; enter same-agent Internal Auditor; no staging",
-    "phase": "Internal Auditor",
+    "next_action": "G01 native mapping preflight passed; G02 same-agent Internal Auditor verified both corrected boundary findings and exact preservation; 28 criteria supported by 56 mappings and 82 references; G03 owner gated; no staging or merge",
+    "phase": "Head",
     "pull_request": 8,
     "version": "v0.0.3.3"
   },
