@@ -1,0 +1,46 @@
+name: Native post-merge reconciliation v0.0.3.4
+on:
+  push:
+    branches: ['verify/vib-v0034-integrated']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          persist-credentials: false
+      - name: Bind actual merge and exact installed lease
+        run: |
+          test "$(git rev-parse HEAD)" = '6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '4a94d861e99355f4bc6f809a4190a933b532c65b'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '6f062454b299c0eb4daaaabc5942c8363ee19d53'
+          git fetch --no-tags origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:post-merge-policy.json" > /tmp/post-merge-policy.json
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from tools import session,standard
+          p=Path('/tmp/post-merge-policy.json')
+          data=json.loads(p.read_text(encoding='utf-8'))
+          standard.validate_policy(data)
+          print('policy_canonical_sha256='+session.closure_digest(data))
+          print('policy_file_sha256='+hashlib.sha256(p.read_bytes()).hexdigest())
+          PY
+      - name: Native post-merge reconciliation preview
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 6f062454b299c0eb4daaaabc5942c8363ee19d53 reconcile 9 --policy /tmp/post-merge-policy.json --decision 'Owner-approved exact production integration under premerge Standard SHA-256 a29809c3c047d7a0208e1cf4b6cb7b8c3bf2810261b99591c2144ad384462abe; actual merge 4a94d861e99355f4bc6f809a4190a933b532c65b matches approved tree and parents. Same-agent reviewed actual Ubuntu and Windows checkout logs and all T01-T14; all 51 native methods per OS, original AC05 with authorized clarification, rendered limitations accepted, exact scope retained. Native reconciliation only; no release tag upgrade or next version.' --owner-approved
+      - name: Apply owner-authorized reconciliation
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 6f062454b299c0eb4daaaabc5942c8363ee19d53 reconcile 9 --policy /tmp/post-merge-policy.json --decision 'Owner-approved exact production integration under premerge Standard SHA-256 a29809c3c047d7a0208e1cf4b6cb7b8c3bf2810261b99591c2144ad384462abe; actual merge 4a94d861e99355f4bc6f809a4190a933b532c65b matches approved tree and parents. Same-agent reviewed actual Ubuntu and Windows checkout logs and all T01-T14; all 51 native methods per OS, original AC05 with authorized clarification, rendered limitations accepted, exact scope retained. Native reconciliation only; no release tag upgrade or next version.' --owner-approved --apply
+      - name: Native integrated readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 9
