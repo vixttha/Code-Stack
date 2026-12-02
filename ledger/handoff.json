@@ -1,15 +1,13 @@
 {
   "active": {
-    "candidate_sha": "282bbf9550e1dbc76d26746756980d0da89f7c0b",
-    "evidence": [
-      "https://github.com/vixttha/Code-Stack/actions/runs/46929864923/attempts/1"
-    ],
+    "candidate_sha": "3d3d58f0efe665742f9de7b747783ef2ac7c8df6",
+    "evidence": [],
     "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
     "integration_base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
-    "integration_merge_sha": "992f3a85bca97b2f64b057338513b0d19f1dfbb6",
+    "integration_merge_sha": "0e15734fec9c9b01d579fc395c1b17f90486eea3",
     "issue": 11,
-    "next_action": "Native G01 mapped all 26 frozen criteria to both exact PR-preview jobs (52 checks, 66 step references); actual checkout and logs reviewed; same-agent Internal Auditor review next; no staging or merge",
-    "phase": "Internal Auditor",
+    "next_action": "Owner consolidated CR-035 correction; preserve original fix, archive prior exact PR evidence, rebind current candidate and preview; no staging or merge",
+    "phase": "Validate",
     "pull_request": 13,
     "version": "v0.0.3.5"
   },
@@ -181,6 +179,25 @@
         "next_action": "Owner-authorized consolidated correction; ordinary branch run 46926815300 passed both platforms; exact draft review PR preview qualification required; no staging or merge",
         "phase": "Validate",
         "pull_request": 12,
+        "version": "v0.0.3.5"
+      },
+      "merged_sha": null
+    },
+    {
+      "decision": "Refresh integration evidence: Owner consolidated CR-035 correction; preserve original fix, archive prior exact PR evidence, rebind current candidate and preview; no staging or merge",
+      "disposition": "rework",
+      "handoff": {
+        "candidate_sha": "282bbf9550e1dbc76d26746756980d0da89f7c0b",
+        "evidence": [
+          "https://github.com/vixttha/Code-Stack/actions/runs/46929864923/attempts/1"
+        ],
+        "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
+        "integration_base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
+        "integration_merge_sha": "992f3a85bca97b2f64b057338513b0d19f1dfbb6",
+        "issue": 11,
+        "next_action": "Native G01 mapped all 26 frozen criteria to both exact PR-preview jobs (52 checks, 66 step references); actual checkout and logs reviewed; same-agent Internal Auditor review next; no staging or merge",
+        "phase": "Internal Auditor",
+        "pull_request": 13,
         "version": "v0.0.3.5"
       },
       "merged_sha": null
