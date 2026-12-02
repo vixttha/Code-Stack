@@ -1,0 +1,300 @@
+{
+  "candidate": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
+  "readme_blob": "733bdeccd61c3815863337c01a46172c5a59da08",
+  "browser": "158.0.8127.36",
+  "reports": [
+    {
+      "viewport": 1440,
+      "url": "https://github.com/vixttha/Code-Stack/blob/6f7dceb4787ce764c4dc29c7d199d12d3d47152e/README.md",
+      "http": 200,
+      "article": {
+        "width": 1012,
+        "scrollWidth": 1012,
+        "height": 5365,
+        "headings": [
+          "Code Stack",
+          "What is Code Stack?",
+          "Technical intelligence",
+          "How Code Stack works",
+          "Choose your starting point",
+          "Quickstart",
+          "Understand your results",
+          "Agent-assisted development",
+          "Portable installation",
+          "Verification and evidence",
+          "Independent by design",
+          "BNAI Branch Tools",
+          "Product direction",
+          "Documentation"
+        ],
+        "links": 64,
+        "tables": [
+          {
+            "width": 778,
+            "client": 778,
+            "scroll": 778,
+            "rows": 2
+          },
+          {
+            "width": 1012,
+            "client": 1012,
+            "scroll": 1012,
+            "rows": 2
+          },
+          {
+            "width": 649,
+            "client": 649,
+            "scroll": 649,
+            "rows": 8
+          },
+          {
+            "width": 460,
+            "client": 460,
+            "scroll": 460,
+            "rows": 5
+          },
+          {
+            "width": 637,
+            "client": 637,
+            "scroll": 637,
+            "rows": 4
+          },
+          {
+            "width": 446,
+            "client": 446,
+            "scroll": 446,
+            "rows": 8
+          },
+          {
+            "width": 458,
+            "client": 458,
+            "scroll": 458,
+            "rows": 5
+          },
+          {
+            "width": 671,
+            "client": 671,
+            "scroll": 671,
+            "rows": 8
+          },
+          {
+            "width": 822,
+            "client": 822,
+            "scroll": 822,
+            "rows": 5
+          },
+          {
+            "width": 291,
+            "client": 291,
+            "scroll": 291,
+            "rows": 5
+          }
+        ],
+        "frames": [
+          {
+            "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=light#6bb419f8-7953-424b-81b0-ea3f6e408071",
+            "title": "File display",
+            "width": 1012,
+            "height": 464
+          },
+          {
+            "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=light#45dca055-0b2c-4ecd-b5f8-e8bea2ddcc2c",
+            "title": "File display",
+            "width": 1012,
+            "height": 180
+          },
+          {
+            "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=light#a5db32d4-38d4-4382-8297-17d69bd19ca9",
+            "title": "File display",
+            "width": 1012,
+            "height": 304
+          }
+        ],
+        "articleOverflow": false
+      },
+      "branchLabels": [
+        "Version Issues Hub",
+        "Provenistem",
+        "Dogfood Code Stack",
+        "Veraphify",
+        "Lydite",
+        "README HQ",
+        "Brand Identity"
+      ],
+      "diagrams": [
+        {
+          "svg": true,
+          "text": "Your software project: exact repository revision\n\nCode Stack: discovery, analysis, decisions\n\nREPORT.md\n\ncode-stack.json\n\nreceipt.json",
+          "errors": false
+        },
+        {
+          "svg": true,
+          "text": "Head\n\nWorker\n\nValidate\n\nInternal Auditor\n\nHead",
+          "errors": false
+        },
+        {
+          "svg": true,
+          "text": "Your repository\n\nmain: application source\n\nCode-Stack: dedicated advisor workspace",
+          "errors": false
+        }
+      ],
+      "files": [
+        "1440-00.png",
+        "1440-01.png",
+        "1440-02.png",
+        "1440-03.png",
+        "1440-04.png",
+        "1440-05.png",
+        "1440-full.png"
+      ]
+    },
+    {
+      "viewport": 390,
+      "url": "https://github.com/vixttha/Code-Stack/blob/6f7dceb4787ce764c4dc29c7d199d12d3d47152e/README.md",
+      "http": 200,
+      "article": {
+        "width": 324,
+        "scrollWidth": 324,
+        "height": 7679,
+        "headings": [
+          "Code Stack",
+          "What is Code Stack?",
+          "Technical intelligence",
+          "How Code Stack works",
+          "Choose your starting point",
+          "Quickstart",
+          "Understand your results",
+          "Agent-assisted development",
+          "Portable installation",
+          "Verification and evidence",
+          "Independent by design",
+          "BNAI Branch Tools",
+          "Product direction",
+          "Documentation"
+        ],
+        "links": 64,
+        "tables": [
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 507,
+            "rows": 2
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 347,
+            "rows": 2
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 324,
+            "rows": 8
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 324,
+            "rows": 5
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 324,
+            "rows": 4
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 324,
+            "rows": 8
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 324,
+            "rows": 5
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 343,
+            "rows": 8
+          },
+          {
+            "width": 324,
+            "client": 324,
+            "scroll": 324,
+            "rows": 5
+          },
+          {
+            "width": 291,
+            "client": 291,
+            "scroll": 291,
+            "rows": 5
+          }
+        ],
+        "frames": [
+          {
+            "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=light#6bb419f8-7953-424b-81b0-ea3f6e408071",
+            "title": "File display",
+            "width": 324,
+            "height": 238
+          },
+          {
+            "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=light#45dca055-0b2c-4ecd-b5f8-e8bea2ddcc2c",
+            "title": "File display",
+            "width": 324,
+            "height": 180
+          },
+          {
+            "src": "https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com&color_mode=light#a5db32d4-38d4-4382-8297-17d69bd19ca9",
+            "title": "File display",
+            "width": 324,
+            "height": 224
+          }
+        ],
+        "articleOverflow": false
+      },
+      "branchLabels": [
+        "Version Issues Hub",
+        "Provenistem",
+        "Dogfood Code Stack",
+        "Veraphify",
+        "Lydite",
+        "README HQ",
+        "Brand Identity"
+      ],
+      "diagrams": [
+        {
+          "svg": true,
+          "text": "Your software project: exact repository revision\n\nCode Stack: discovery, analysis, decisions\n\nREPORT.md\n\ncode-stack.json\n\nreceipt.json",
+          "errors": false
+        },
+        {
+          "svg": true,
+          "text": "Head\n\nWorker\n\nValidate\n\nInternal Auditor\n\nHead",
+          "errors": false
+        },
+        {
+          "svg": true,
+          "text": "Your repository\n\nmain: application source\n\nCode-Stack: dedicated advisor workspace",
+          "errors": false
+        }
+      ],
+      "files": [
+        "390-00.png",
+        "390-01.png",
+        "390-02.png",
+        "390-03.png",
+        "390-04.png",
+        "390-05.png",
+        "390-06.png",
+        "390-07.png",
+        "390-08.png",
+        "390-full.png"
+      ]
+    }
+  ]
+}
