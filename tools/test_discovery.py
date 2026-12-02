@@ -305,7 +305,7 @@ class T09Outputs(Fixture):
         result=self.review(rev)
         second=self.review(rev)
         self.assertEqual(result,second)
-        self.assertEqual(result["package_version"],"v0.0.3.4")
+        self.assertEqual(result["package_version"],"v0.0.3.5")
         self.assertEqual(result["template_version"],"v0.0.3")
         a,b=self.root/"a",self.root/"b"
         stack.write_reports(result,a,BASE)
@@ -325,7 +325,7 @@ class T09Outputs(Fixture):
         receipt=json.loads((a/"receipt.json").read_bytes())
         self.assertEqual(receipt["source_commit"],rev)
         self.assertEqual(receipt["template_commit"],BASE)
-        self.assertEqual(receipt["package_version"],"v0.0.3.4")
+        self.assertEqual(receipt["package_version"],"v0.0.3.5")
         for name,sha in receipt["outputs_sha256"].items():
             self.assertEqual(hashlib.sha256((a/name).read_bytes()).hexdigest(),sha)
             self.assertNotEqual(hashlib.sha256((a/name).read_bytes()+b"x").hexdigest(),sha)
