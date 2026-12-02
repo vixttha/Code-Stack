@@ -67,46 +67,60 @@
   "draft": "workspace/hybrid-flagship/README.md",
   "branch_inventory": [
     {
+      "name": "Version-Issues-Hub",
+      "label": "Version Issues Hub",
+      "purpose": "Development checkpoints and version evidence",
+      "sha": "636b4cda53ad1fed840de14dcbc36c97df89cb59",
+      "position": 1,
+      "ordering_reason": "Resolve active version, issue and permitted scope"
+    },
+    {
       "name": "Provenistem",
       "label": "Provenistem",
       "purpose": "Product ideas, features and design context",
-      "sha": "728d80a7f2439d342d4d1e2e0173dfb6e675c9ce"
-    },
-    {
-      "name": "Veraphify",
-      "label": "Veraphify",
-      "purpose": "Historical source and architecture references",
-      "sha": "e4daed2bf00c2d1e64a30082a127414056598a64"
-    },
-    {
-      "name": "Lydite-Test-Vault",
-      "label": "Lydite",
-      "purpose": "Test definitions and execution receipts",
-      "sha": "e7ff0728d401fdc13b2d01a4e703d47c351eca92"
-    },
-    {
-      "name": "readme-hq",
-      "label": "README HQ",
-      "purpose": "README drafts and documentation records",
-      "sha": "e4c4e6fdcdd2ed5c17a5c23c669a48ca64041440"
-    },
-    {
-      "name": "Brand-Identity",
-      "label": "Brand Identity",
-      "purpose": "Planning only; no approved identity or logo",
-      "sha": "31e770cadb67c2d70808b5165ce5477c25713419"
+      "sha": "728d80a7f2439d342d4d1e2e0173dfb6e675c9ce",
+      "position": 2,
+      "ordering_reason": "Recover requirements, decisions and design context"
     },
     {
       "name": "Code-Stack",
       "label": "Dogfood Code Stack",
       "purpose": "Technical reviews and approved state",
-      "sha": "6aa9820d11812cf132d2b8374a1aee1f2d175fbf"
+      "sha": "6aa9820d11812cf132d2b8374a1aee1f2d175fbf",
+      "position": 3,
+      "ordering_reason": "Inspect technology and component state"
     },
     {
-      "name": "Version-Issues-Hub",
-      "label": "Version Issues Hub",
-      "purpose": "Development checkpoints and version evidence",
-      "sha": "636b4cda53ad1fed840de14dcbc36c97df89cb59"
+      "name": "Veraphify",
+      "label": "Veraphify",
+      "purpose": "Historical source and architecture references",
+      "sha": "e4daed2bf00c2d1e64a30082a127414056598a64",
+      "position": 4,
+      "ordering_reason": "Trace historical architecture evidence"
+    },
+    {
+      "name": "Lydite-Test-Vault",
+      "label": "Lydite",
+      "purpose": "Test definitions and execution receipts",
+      "sha": "e7ff0728d401fdc13b2d01a4e703d47c351eca92",
+      "position": 5,
+      "ordering_reason": "Find regression obligations and actual test results"
+    },
+    {
+      "name": "readme-hq",
+      "label": "README HQ",
+      "purpose": "README drafts and documentation records",
+      "sha": "0c5d54105ad1ef2e374425f47e4069bc2a208e3e",
+      "position": 6,
+      "ordering_reason": "Maintain reader-facing documentation"
+    },
+    {
+      "name": "Brand-Identity",
+      "label": "Brand Identity",
+      "purpose": "Planning only; no approved identity or logo",
+      "sha": "31e770cadb67c2d70808b5165ce5477c25713419",
+      "position": 7,
+      "ordering_reason": "Consult visual identity planning only when relevant"
     }
   ],
   "verification": {
@@ -117,5 +131,8 @@
   },
   "conversion": "Prior mockup existed in chat, not a committed README. Markdown tables and functional Mermaid diagrams preserve section order and design intent. Source links are pinned for the isolated draft; recheck publication destination separately.",
   "owner_clarification": "The prior generic role-only labels were a misunderstanding. Owner explicitly requests actual tool names in the directory, not elsewhere as illustrative examples.",
-  "previous_revision": "e4c4e6fdcdd2ed5c17a5c23c669a48ca64041440"
+  "previous_revision": "0c5d54105ad1ef2e374425f47e4069bc2a208e3e",
+  "documentation_version": "v0.0.1",
+  "documentation_version_status": "provisional working draft; first proposed independent Code Stack README version; not accepted archive or published homepage",
+  "directory_order": "Owner delegated ordering by typical agent discovery needs: version/scope, requirements, technical context, historical evidence, tests, documentation, brand. Advisory navigation, not required sequence or dependency."
 }
