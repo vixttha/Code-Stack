@@ -6,9 +6,9 @@ Understand · Decide · Evolve
 
 Make informed technical decisions throughout the lifetime of your software project.
 
-| Runtime | Engine | Architecture | Status |
-| --- | --- | --- | --- |
-| Python 3.11+ | Git + Python | Standalone | Development |
+| Product version | Runtime | Engine | Architecture | Status |
+| --- | --- | --- | --- | --- |
+| v0.0.3.4 (target) | Python 3.11+ | Git + Python | Standalone | Documentation update pending integration |
 
 [Overview](#what-is-code-stack) · [Capabilities](#technical-intelligence) · [Quickstart](#quickstart) · [For agents](#agent-assisted-development) · [Architecture](#how-code-stack-works) · [Verification](#verification-and-evidence) · [Roadmap](#product-direction) · [BNAI Branch Tools](#bnai-branch-tools)
 

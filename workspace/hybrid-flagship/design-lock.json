@@ -131,8 +131,10 @@
   },
   "conversion": "Prior mockup existed in chat, not a committed README. Markdown tables and functional Mermaid diagrams preserve section order and design intent. Source links are pinned for the isolated draft; recheck publication destination separately.",
   "owner_clarification": "The prior generic role-only labels were a misunderstanding. Owner explicitly requests actual tool names in the directory, not elsewhere as illustrative examples.",
-  "previous_revision": "0c5d54105ad1ef2e374425f47e4069bc2a208e3e",
+  "previous_revision": "e555b22c1cfafaa0a2896013fe781b17e57f3413",
   "documentation_version": "v0.0.1",
   "documentation_version_status": "provisional working draft; first proposed independent Code Stack README version; not accepted archive or published homepage",
-  "directory_order": "Owner delegated ordering by typical agent discovery needs: version/scope, requirements, technical context, historical evidence, tests, documentation, brand. Advisory navigation, not required sequence or dependency."
+  "directory_order": "Owner delegated ordering by typical agent discovery needs: version/scope, requirements, technical context, historical evidence, tests, documentation, brand. Advisory navigation, not required sequence or dependency.",
+  "target_product_version": "v0.0.3.4",
+  "target_product_version_status": "Owner-designated documentation update target; not integrated, qualified or released. Existing product source pin remains v0.0.3.3. Reconfirm and synchronize canonical product version metadata and required lifecycle evidence before separately authorized integration. Do not assert v0.0.3.4 is current until actual main readback."
 }
