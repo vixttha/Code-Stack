@@ -1,0 +1,633 @@
+{
+  "schema_version": 1,
+  "repository": "vixttha/Code-Stack",
+  "repository_id": 1478643543,
+  "product_branch": "main",
+  "source_sha": "8d9a6e0e173906ef47429991b7dd0aa10c230678",
+  "installed_sha": "0877437321dbea5b1cbe8fe8d4ab5b87ecc2832a",
+  "pull_request": 13,
+  "head_sha": "282bbf9550e1dbc76d26746756980d0da89f7c0b",
+  "base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
+  "merge_sha": "992f3a85bca97b2f64b057338513b0d19f1dfbb6",
+  "issues": [
+    {
+      "issue": 11,
+      "version": "v0.0.3.5",
+      "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
+      "criteria": [
+        {
+          "text": "AC01 — Observed organization binds to exact committed source revision, not worktree.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC02 — Safe file and derived directory records preserve inherited component ownership.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC03 — Generated/vendor, symlink/gitlink and unsafe paths never become first-party placements.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership",
+                "T07 Safety, limits and non-execution"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership",
+                "T07 Safety, limits and non-execution"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC04 — Observed, declared, inferred, unresolved and proposed structure remain distinct.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership",
+                "T02 Context and source-free planning"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T01 Observed inventory and ownership",
+                "T02 Context and source-free planning"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC05 — Existing goals-only context and prior registry input remain compatible.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T02 Context and source-free planning",
+                "T08 Inherited registry and decision compatibility"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T02 Context and source-free planning",
+                "T08 Inherited registry and decision compatibility"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC06 — Explicit context-only planning works without repository/source execution or fictitious revision.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T02 Context and source-free planning",
+                "T07 Safety, limits and non-execution"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T02 Context and source-free planning",
+                "T07 Safety, limits and non-execution"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC07 — Invalid, contradictory and incomplete structure inputs are rejected or explicitly unresolved.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T02 Context and source-free planning",
+                "T07 Safety, limits and non-execution"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T02 Context and source-free planning",
+                "T07 Safety, limits and non-execution"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC08 — Supported placement rules are linked to relevant technology/role/constraints.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T03 Placement rules"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T03 Placement rules"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC09 — Unsupported technologies or missing context do not receive fabricated advice.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T03 Placement rules"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T03 Placement rules"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC10 — Placement advice explains artifact responsibility and rationale.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T03 Placement rules"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T03 Placement rules"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC11 — Placement alternatives describe benefits, drawbacks and constraints, or explicit reason no viable alternative is established.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T04 Layout alternatives"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T04 Layout alternatives"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC12 — Alternatives do not invent compatibility or runtime facts.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T04 Layout alternatives"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T04 Layout alternatives"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC13 — Authority declarations are attributable to exact input; observed candidate sources are not declared authoritative.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T05 Authority and constraints"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T05 Authority and constraints"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC14 — Conflicting authority and placement constraints remain explicit.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T05 Authority and constraints"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T05 Authority and constraints"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC15 — Structural review candidates bind to inspectable evidence or declarations.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T05 Authority and constraints",
+                "T06 Evidence-bound review and improvement advice"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T05 Authority and constraints",
+                "T06 Evidence-bound review and improvement advice"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC16 — Co-location, containment and shared technology do not imply dependencies or coupling.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T06 Evidence-bound review and improvement advice"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T06 Evidence-bound review and improvement advice"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC17 — Bounded improvement advice includes validation requirements and never performs file moves or scaffolding.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T06 Evidence-bound review and improvement advice",
+                "T07 Safety, limits and non-execution"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T06 Evidence-bound review and improvement advice",
+                "T07 Safety, limits and non-execution"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC18 — Portable path validation prevents traversal, collisions and unsafe proposal paths.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T07 Safety, limits and non-execution"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T07 Safety, limits and non-execution"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC19 — Limits and malformed inputs produce explicit coverage/refusal without corrupting inherited output.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T07 Safety, limits and non-execution"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T07 Safety, limits and non-execution"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC20 — Existing discovery/component records, technology recommendations and approval fingerprints retain semantics.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T08 Inherited registry and decision compatibility"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T08 Inherited registry and decision compatibility"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC21 — New structured output is deterministic and conforms to additive schema and separate source-free plan contract.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T09 Deterministic schema, report and receipts"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T09 Deterministic schema, report and receipts"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC22 — Human-readable output matches structured retained assertions and limitations.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T09 Deterministic schema, report and receipts"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T09 Deterministic schema, report and receipts"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC23 — Receipts bind actual output hashes and exact source or normalized context identity.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T09 Deterministic schema, report and receipts"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T09 Deterministic schema, report and receipts"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC24 — All 51 inherited native regression methods retain assertions and pass on both OS.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T10 All inherited native regressions"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T10 All inherited native regressions"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC25 — New focused positive/negative suite passes on both OS.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T11 Full new structure intelligence suite"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T11 Full new structure intelligence suite"
+              ]
+            }
+          ]
+        },
+        {
+          "text": "AC26 — Exact approved file envelope, historical refs, protected files and .3.4 README basis preserved.",
+          "checks": [
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (ubuntu-latest)",
+              "steps": [
+                "T12 Exact source envelope and historical preservation"
+              ]
+            },
+            {
+              "run": 46929864923,
+              "attempt": 1,
+              "workflow_id": 436431169,
+              "job_name": "regression (windows-latest)",
+              "steps": [
+                "T12 Exact source envelope and historical preservation"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

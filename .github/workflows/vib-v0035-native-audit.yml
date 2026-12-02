@@ -1,0 +1,71 @@
+name: Native VIB v0.0.3.5 evidence preflight and validation handoff
+on:
+  push:
+    branches: ['verify/vib-v0035-native-audit']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '0877437321dbea5b1cbe8fe8d4ab5b87ecc2832a'
+          persist-credentials: false
+      - name: Verify exact frozen pins and load proposed mapping
+        run: |
+          test "$(git rev-parse HEAD)" = '0877437321dbea5b1cbe8fe8d4ab5b87ecc2832a'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '0877437321dbea5b1cbe8fe8d4ab5b87ecc2832a'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '4a94d861e99355f4bc6f809a4190a933b532c65b'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.5 | cut -f1)" = '282bbf9550e1dbc76d26746756980d0da89f7c0b'
+          test "$(git ls-remote origin refs/pull/13/merge | cut -f1)" = '992f3a85bca97b2f64b057338513b0d19f1dfbb6'
+          git fetch --no-tags origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:criterion-mapping.json" > /tmp/criterion-mapping.json
+      - name: Native G01 preflight all 52 criterion checks and 66 step associations
+        run: |
+          python - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          from tools import standard,gate,session,install
+          p=json.loads(Path('/tmp/criterion-mapping.json').read_text(encoding='utf-8'))
+          standard.validate_policy(p)
+          api=install.GitHub(os.environ['GH_TOKEN'])
+          state=session.load(api,p['repository'],p['installed_sha'])
+          prefix=install.repo_path(p['repository'])
+          a=state['handoff']['active']
+          row=next(x for x in state['ledger']['issues'] if x['issue']==11)
+          assert a['phase']=='Validate' and a['issue']==11 and a['fix_sha']==p['issues'][0]['fix_sha'] and a['candidate_sha']==p['head_sha'] and a['integration_base_sha']==p['base_sha'] and a['integration_merge_sha']==p['merge_sha']
+          assert not a['evidence'] and a['pull_request']==13 and row['state']=='in_progress'
+          assert row['acceptance']==[c['text'] for c in p['issues'][0]['criteria']]
+          assert json.load(open('vib-install.json'))['source_sha']==p['source_sha']
+          gate.assert_current_pr(api,prefix,p)
+          gate.check_ancestry(api,prefix,a['fix_sha'],a['candidate_sha'])
+          links=['https://github.com/vixttha/Code-Stack/actions/runs/46929864923/attempts/1']
+          session.verify_candidate_runs(api,state,a,links)
+          count=steps=0
+          for c in p['issues'][0]['criteria']:
+              for test in c['checks']:
+                  result=standard.check_test(api,prefix,p,links,test)
+                  count+=1
+                  steps+=len(test['steps'])
+                  print(c['text'].split(' ')[0],test['job_name'],result['job_id'],test['steps'])
+          assert count==52 and steps==66
+          assert install.read_ref(api,prefix,install.BRANCH)==p['installed_sha']
+          gate.assert_current_pr(api,prefix,p)
+          print('G01: native individual check primitive verified 52 mappings and 66 step references; no staging or Standard verdict')
+          print('mapping_canonical_sha256='+session.closure_digest(p))
+          print('mapping_file_sha256='+hashlib.sha256(Path('/tmp/criterion-mapping.json').read_bytes()).hexdigest())
+          PY
+      - name: Native Validate to Internal Auditor
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 0877437321dbea5b1cbe8fe8d4ab5b87ecc2832a advance --issue 11 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46929864923/attempts/1 --note 'Native G01 mapped all 26 frozen criteria to both exact PR-preview jobs (52 checks, 66 step references); actual checkout and logs reviewed; same-agent Internal Auditor review next; no staging or merge'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 0877437321dbea5b1cbe8fe8d4ab5b87ecc2832a advance --issue 11 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46929864923/attempts/1 --note 'Native G01 mapped all 26 frozen criteria to both exact PR-preview jobs (52 checks, 66 step references); actual checkout and logs reviewed; same-agent Internal Auditor review next; no staging or merge' --apply
+      - name: Native Internal Auditor readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 11
