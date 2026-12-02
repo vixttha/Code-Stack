@@ -830,6 +830,66 @@ class StructureScenarios(Fixture):
                     self.assertIn("work_units", result["coverage"]["limits_hit"])
             self.assert_refs(result)
 
+        # RSI-D01: force a collision-index reservation failure through a
+        # real work cap, including cases where some capacity remains. Track
+        # actual add calls, not a synthetic success flag.
+        deep = "/".join(["nested"] * 28)
+        wanted = deep + "/src/main.rs"
+        collision_rows = [
+            artifact("a", deep, "entrypoint", "native", ["language:rust"], wanted, "file"),
+            artifact("b", deep, "entrypoint", "native", ["language:rust"], wanted, "file"),
+            artifact("c", ".", "documentation")]
+        full = section(self.plan(context(collision_rows)))
+        self.assertEqual({r["artifact_id"] for r in full["placements"]}, {"a", "b", "c"})
+        self.assertEqual(by_artifact(full, "a")["status"], "unresolved")
+        self.assertEqual(by_artifact(full, "b")["status"], "unresolved")
+        original_add = si.PathIndex.add
+        saw_incomplete_index = False
+        for cap in range(1, 270):
+            indexed = []
+            def add(index, path, kind):
+                indexed.append((path, kind))
+                return original_add(index, path, kind)
+            with mock.patch.object(si.PathIndex, "add", add):
+                result = section(self.plan(context(collision_rows, budgets={"work_units": cap})))
+            self.assertLessEqual(result["analysis"]["work_units"], cap)
+            self.assert_refs(result)
+            if indexed and indexed.count((wanted, "file")) < 2:
+                saw_incomplete_index = True
+                self.assertIn("work_units", result["coverage"]["limits_hit"])
+                self.assertEqual(result["coverage"]["status"], "partial")
+                self.assertEqual(result["proposals"], [])
+            self.assertFalse(any(p["path"] == wanted for p in result["proposals"]))
+        self.assertTrue(saw_incomplete_index, "native boundary sweep did not exercise partial collision indexing")
+
+        # RSI-D02: a failed precharge must not run rule matching or the
+        # contradiction helper. These are actual function entry witnesses.
+        original_rules = si.rule_candidates
+        original_contradiction = si.contradiction
+        for cap in (1, 2, 3, 4):
+            with mock.patch.object(si, "rule_candidates", wraps=original_rules) as rules, \
+                 mock.patch.object(si, "contradiction", wraps=original_contradiction) as checks:
+                result = section(self.plan(context(requested, budgets={"work_units": cap})))
+            self.assertFalse(rules.called)
+            self.assertEqual(result["coverage"]["status"], "partial")
+            self.assertIn("work_units", result["coverage"]["limits_hit"])
+            self.assert_refs(result)
+        constrained = context([artifact("p", "app", "library", "python",
+                                        ["language:python"], "app/pkg")],
+                              constraints=[constraint("a", "app", "require-prefix", "app/src"),
+                                           constraint("b", "app", "forbid-path", "app/pkg")])
+        complete = section(self.plan(constrained))
+        self.assertEqual(by_artifact(complete, "p")["path"], "app/src/pkg")
+        for cap in range(1, 70):
+            constrained["structure"]["analysis"]["budgets"] = {"work_units": cap}
+            result = section(self.plan(constrained))
+            self.assertLessEqual(result["analysis"]["work_units"], cap)
+            self.assert_refs(result)
+            self.assertTrue(all(p["path"] == "app/src/pkg" for p in result["proposals"]))
+            if not result["placements"]:
+                self.assertIn("work_units", result["coverage"]["limits_hit"])
+                self.assertEqual(result["coverage"]["status"], "partial")
+
     def test_T07_output_safety_and_failure(self):
         ref = self.commit({"src/file.py": "x\n", "protected/REPORT.md": "sentinel\n"})
         registry = self.registry(ref)

@@ -984,6 +984,10 @@ def retain_declarations(out, ctx):
     if not out.retain(constraint_rows):
         out.family_states["constraints"] = "partial"
         return None, {}
+    # Reserve the identity pass before building the declaration index.
+    if not out.charge(len(ctx["authorities"])):
+        out.family_states["authority"] = "partial"
+        return cid, {}
     aids = {a["id"]: identity("authority", a["component"], a["domain"],
                               a["responsibility"], a["id"])
             for a in ctx["authorities"]}
@@ -1170,6 +1174,8 @@ def placement_base(pid, component, artifact, kind, path, status, role, role_stat
 
 def observed_placements(out, retained, tech, roles, constraints, ctx, index):
     by_component = {}
+    if not out.charge(len(ctx["artifacts"])):
+        return
     artifacts = {a["id"]: a for a in ctx["artifacts"]}
     for c in constraints.values():
         if not out.charge():
@@ -1193,11 +1199,13 @@ def observed_placements(out, retained, tech, roles, constraints, ctx, index):
             ev_rows.append(("evidence", ev))
             evidence.append(ev["id"])
         aids, astate = authority_for(out, component, path)
+        if "work_units" in out.limited:
+            break
         applicable = []
         violations = []
         for c in by_component.get(component, []):
             if not out.charge():
-                break
+                return
             target = artifacts.get(c["artifact_id"])
             if target is not None and target["preferred_path"] != path:
                 continue
@@ -1220,6 +1228,8 @@ def observed_placements(out, retained, tech, roles, constraints, ctx, index):
         row["alternative_unavailable"] = "insufficient-evidence"
         row["verification"] = ["Confirm intended responsibility and relevant project configuration."]
         records = ev_rows + [("placements", row)]
+        if not out.charge(len(violations)):
+            break
         for c in violations:
             finding = review_row("R03", component, path,
                 row["evidence_ids"] + c["evidence_ids"], [pid, c["id"]],
@@ -1276,12 +1286,18 @@ def proposed_placements(out, ctx, constraints, retained, index,
             intent["packages"] += 1
         if a["kind"] == "entrypoint":
             intent["commands"] += 1
-    order = sorted(artifacts, key=lambda a: (focus_key(focus_a, a["id"]),
-                   focus_key(focus_c, a["component"]), a["component"], a["id"]))
+    # Prepay the ordering pass; map focus priorities once instead of
+    # repeatedly scanning the ordered focus arrays for every artifact.
+    if not out.charge(len(artifacts) + len(focus_a) + len(focus_c)):
+        return
+    priority_a = {key: i for i, key in enumerate(focus_a)}
+    priority_c = {key: i for i, key in enumerate(focus_c)}
+    order = sorted(artifacts, key=lambda a: (priority_a.get(a["id"], len(focus_a)),
+                   priority_c.get(a["component"], len(focus_c)), a["component"], a["id"]))
     pending = []
     for a in order:
         if not out.charge():
-            break
+            return
         if effective == "custom" and (focus_c or focus_a) and (
                 a["component"] not in focus_c and a["id"] not in focus_a):
             out.excluded_entry("scope-not-requested")
@@ -1300,7 +1316,12 @@ def proposed_placements(out, ctx, constraints, retained, index,
                 if t["role"]:
                     declared_roles.add(t["role"])
         if out.work_units >= out.limits["work_units"]:
-            break
+            # Exact exhaustion is not completion when this artifact still
+            # needs a placement. Never publish an unfinished candidate set.
+            out.hit("work_units")
+            return
+        if "work_units" in out.limited:
+            return
         role = a["role"] or (next(iter(declared_roles)) if len(declared_roles) == 1 else None)
         # A retained manifest plus matching retained language evidence can
         # inform a convention, never declare the owner's selection.
@@ -1311,10 +1332,16 @@ def proposed_placements(out, ctx, constraints, retained, index,
                 if tid.startswith("language:"):
                     technologies.add(tid)
                     ev_rows.append(source_ev)
+        if "work_units" in out.limited:
+            return
         chosen = {**a, "role": role}
         scoped_constraints = active_constraints(out, constraints, a)
         if scoped_constraints is None:
-            break
+            return
+        # The contradiction helper filters hard constraints and traverses
+        # them at most twice; reserve those bounded passes before evaluating.
+        if not out.charge(3 * len(scoped_constraints)):
+            return
         bad = contradiction(scoped_constraints)
         candidates = []
         known = {"language:python", "language:javascript", "language:typescript",
@@ -1323,9 +1350,13 @@ def proposed_placements(out, ctx, constraints, retained, index,
         if specialized_unknown:
             out.diagnostic("specialized-placement-unresolved", component)
         if not bad:
+            # Five specialized rule-family predicates and the generic fallback
+            # are bounded; charge the catalog match pass before calling it.
+            if not out.charge(6):
+                return
             for c in rule_candidates(chosen, technologies, intents[component]):
                 if not out.charge(len(c["path"].split("/")) + 1):
-                    break
+                    return
                 if (not portable(c["path"], out.limits, root=c["path_kind"] == "directory") or
                         not scoped(c["path"], component) or index.conflict(c["path"], c["path_kind"])):
                     out.diagnostic("proposal-portable-path-conflict", component)
@@ -1338,8 +1369,7 @@ def proposed_placements(out, ctx, constraints, retained, index,
                 valid = True
                 for constraint in scoped_constraints:
                     if not out.charge():
-                        valid = False
-                        break
+                        return
                     match = satisfies(c["path"], constraint)
                     if constraint["strength"] == "hard" and not match:
                         valid = False
@@ -1357,8 +1387,12 @@ def proposed_placements(out, ctx, constraints, retained, index,
     chosen_index = PathIndex()
     selected_owners = {}
     for a, role, technologies, ev_rows, cs, bad, candidates in pending:
-        if not candidates or not out.charge(len(candidates[0]["path"].split("/")) + 1):
+        if not candidates:
             continue
+        if not out.charge(len(candidates[0]["path"].split("/")) + 1):
+            # Every selected destination must participate before any is
+            # emitted; a partial collision index cannot prove safety.
+            return
         selected = candidates[0]
         chosen_index.add(selected["path"], selected["path_kind"])
         selected_owners.setdefault(selected["path"].lower(), []).append(a["id"])
@@ -1369,12 +1403,16 @@ def proposed_placements(out, ctx, constraints, retained, index,
         related = [c["id"] for c in cs]
         input_ids = [e["id"] for e in ev_rows] + [i for c in cs for i in c["evidence_ids"]]
         chosen = candidates[0] if candidates else None
+        if chosen and not out.charge(len(chosen["path"].split("/"))):
+            break
         collision = bool(chosen and (chosen_index.conflict(chosen["path"], chosen["path_kind"]) or
             (chosen["path_kind"] == "file" and len(selected_owners.get(chosen["path"].lower(), [])) > 1)))
         if collision:
             chosen = None
         path = chosen["path"] if chosen else None
         aids, astate = authority_for(out, a["component"], path)
+        if "work_units" in out.limited:
+            break
         row = placement_base(pid, a["component"], a["id"], a["kind"], path,
             "proposed" if chosen else "unresolved", role, "declared" if role else "unresolved",
             technologies, input_ids, related, aids, astate,
@@ -1501,12 +1539,19 @@ def build_structure(source, entries, groups, components, discovery, architecture
                 FAMILIES[:4] if effective == "standard" else FAMILIES)
     for family in families:
         out.family_states[family] = "evaluated"
-    known_components = {a["component"] for a in ctx["artifacts"]}
-    known_components.update(a["component"] for a in ctx["technologies"])
+    # The focus lookup pass is needed only for explicitly requested focus.
+    # Charge declaration entries and focus keys before indexing them.
+    focus_count = len(ctx["analysis"]["focus_components"]) + len(ctx["analysis"]["focus_artifacts"])
+    if focus_count and not out.charge(2 * len(ctx["artifacts"]) + len(ctx["technologies"]) + 2 * focus_count):
+        return out.finish()
+    known_components = {a["component"] for a in ctx["artifacts"]} if focus_count else set()
+    if focus_count:
+        known_components.update(a["component"] for a in ctx["technologies"])
     for c in components:
         if not out.charge():
             break
-        known_components.add(c["path"])
+        if focus_count:
+            known_components.add(c["path"])
     for focus in ctx["analysis"]["focus_components"]:
         if focus not in known_components:
             out.diagnostic("unresolved-focus-component", focus)
@@ -1515,7 +1560,7 @@ def build_structure(source, entries, groups, components, discovery, architecture
         if focus not in known_artifacts:
             out.diagnostic("unresolved-focus-artifact")
     focus_components = list(ctx["analysis"]["focus_components"])
-    by_artifact_id = {a["id"]: a["component"] for a in ctx["artifacts"]}
+    by_artifact_id = {a["id"]: a["component"] for a in ctx["artifacts"]} if focus_count else {}
     for aid in ctx["analysis"]["focus_artifacts"]:
         component = by_artifact_id.get(aid)
         if component is not None and component not in focus_components:
