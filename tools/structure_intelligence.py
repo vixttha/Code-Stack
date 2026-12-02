@@ -256,7 +256,8 @@ class Projection:
         # Mandatory checks performed outside the optional profile are partial.
         for family, section in (("constraints", "constraints"), ("authority", "authority"),
                                 ("review", "review_candidates")):
-            if self.family_states[family] == "not-requested" and self.data[section]:
+            if (self.data["analysis"].get("effective_profile") in ("overview", "standard")
+                    and self.family_states[family] == "not-requested" and self.data[section]):
                 self.family_states[family] = "partial"
         partial = bool(self.limited or self.excluded or self.data["diagnostics"])
         for family, state in self.family_states.items():
