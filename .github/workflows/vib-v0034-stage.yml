@@ -1,0 +1,37 @@
+name: Native owner-approved VIB staging v0.0.3.4
+on:
+  push:
+    branches: ['verify/vib-v0034-stage']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '48b2306927d8be5340864cdde0cc0fb60f4f43e4'
+          persist-credentials: false
+      - name: Reconfirm exact approved Head and PR pins
+        run: |
+          test "$(git rev-parse HEAD)" = '48b2306927d8be5340864cdde0cc0fb60f4f43e4'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '48b2306927d8be5340864cdde0cc0fb60f4f43e4'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.4 | cut -f1)" = '6f7dceb4787ce764c4dc29c7d199d12d3d47152e'
+          test "$(git ls-remote origin refs/pull/10/merge | cut -f1)" = '5fe3fab229c38e8da2bd5397db15abf807eb2dcf'
+          python -c 'import json; a=json.load(open("ledger/handoff.json"))["active"]; assert a["phase"]=="Head" and a["issue"]==9 and a["candidate_sha"]=="6f7dceb4787ce764c4dc29c7d199d12d3d47152e"'
+      - name: Native staging preview
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 48b2306927d8be5340864cdde0cc0fb60f4f43e4 finish staged --issue 9 --decision 'Owner explicitly accepts documented rendered README limitations and approves exact candidate 6f7dceb4787ce764c4dc29c7d199d12d3d47152e; native staging of issue 9 on PR 10 and ordinary Standard advisory only. Preserve original criteria with owner-authorized 51-method clarification, 49 techniques, seven BNAI branches, nine-path envelope and historical evidence. Final rendered review issue 9 comment 7347607515; premerge run 46892688584 attempt 1. No merge, release, tag or installation upgrade.' --owner-approved
+      - name: Apply owner-approved staging only
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 48b2306927d8be5340864cdde0cc0fb60f4f43e4 finish staged --issue 9 --decision 'Owner explicitly accepts documented rendered README limitations and approves exact candidate 6f7dceb4787ce764c4dc29c7d199d12d3d47152e; native staging of issue 9 on PR 10 and ordinary Standard advisory only. Preserve original criteria with owner-authorized 51-method clarification, 49 techniques, seven BNAI branches, nine-path envelope and historical evidence. Final rendered review issue 9 comment 7347607515; premerge run 46892688584 attempt 1. No merge, release, tag or installation upgrade.' --owner-approved --apply
+      - name: Read back native staged state
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 9
