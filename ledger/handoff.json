@@ -1,14 +1,12 @@
 {
   "active": {
-    "candidate_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
+    "candidate_sha": null,
     "evidence": [],
-    "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
-    "integration_base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
-    "integration_merge_sha": "d3247213cfd4a606f24d173ec7d1bc8b7024cf6c",
+    "fix_sha": null,
     "issue": 11,
-    "next_action": "Owner-authorized consolidated correction; ordinary branch run 46926815300 passed both platforms; exact draft review PR preview qualification required; no staging or merge",
-    "phase": "Validate",
-    "pull_request": 12,
+    "next_action": "Review PR 12 closed unmerged solely because PR-event evidence did not trigger; preserve original fix and ordinary push evidence in issue 11; same-tree new review PR 13",
+    "phase": "Worker",
+    "pull_request": null,
     "version": "v0.0.3.5"
   },
   "history": [
@@ -165,6 +163,23 @@
         "version": "v0.0.3.4"
       },
       "merged_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b"
+    },
+    {
+      "decision": "Review PR 12 closed unmerged solely because PR-event evidence did not trigger; preserve original fix and ordinary push evidence in issue 11; same-tree new review PR 13",
+      "disposition": "rework",
+      "handoff": {
+        "candidate_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
+        "evidence": [],
+        "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
+        "integration_base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
+        "integration_merge_sha": "d3247213cfd4a606f24d173ec7d1bc8b7024cf6c",
+        "issue": 11,
+        "next_action": "Owner-authorized consolidated correction; ordinary branch run 46926815300 passed both platforms; exact draft review PR preview qualification required; no staging or merge",
+        "phase": "Validate",
+        "pull_request": 12,
+        "version": "v0.0.3.5"
+      },
+      "merged_sha": null
     }
   ],
   "schema_version": 1
