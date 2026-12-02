@@ -652,7 +652,7 @@ def load_context(path, *, plan_only=False):
         if top_level_structure_stream(stream):
             raise ValueError("explicit structure context exceeds byte limit")
         stream.seek(0)
-        return json.load(stream)
+        return json.loads(stream.read().decode("utf-8"))
 
 
 def top_level_structure(raw):
@@ -718,7 +718,7 @@ def normalize_context(context, goals, project, *, plan_only=False):
     if plan_only or "structure" in raw:
         if len(compact(normalized).encode("utf-8")) > structure["analysis"]["budgets"]["input_bytes"]:
             raise ValueError("normalized explicit context exceeds byte limit")
-    return structure, digest(normalized) if explicit or plan_only else None
+    return structure, digest(normalized) if plan_only or "structure" in raw else None
 
 
 def profile_for(requested, count, roots, tech_count, incomplete):
@@ -878,3 +878,568 @@ def contradiction(constraints):
             if prefix is not None and c["kind"] == "forbid-prefix" and scoped(prefix["value"], c["value"]):
                 return [prefix, c]
     return []
+
+
+def review_row(code, component, path, evidence_ids, related_ids, status,
+               rationale, recommendation, verification):
+    return {"id": identity("review", code, component, path, sorted(related_ids),
+                            sorted(evidence_ids)),
+            "code": code, "status": status,
+            "priority": "blocking" if status == "confirmed-conflict" else
+                        "review" if status == "review-candidate" else "informational",
+            "component": component, "path": path,
+            "related_ids": sorted(set(related_ids)),
+            "evidence_ids": sorted(set(evidence_ids)), "rationale": rationale,
+            "recommendation": recommendation, "verification": list(verification)}
+
+
+def retain_declarations(out, ctx):
+    """Retain constraints and declared authority as coherent groups.
+
+    If a declaration group cannot fit, no later proposal may act as though the
+    omitted constraints/authority had been evaluated.
+    """
+    cid = {}
+    constraint_rows = []
+    for c in ctx["constraints"]:
+        if not out.charge():
+            return None, {}
+        ev = input_evidence(out.data["context_sha256"], "constraints", c["id"])
+        row = {**c, "id": identity("constraint", c["component"], c["id"]),
+               "declaration_id": c["id"], "evidence_ids": [ev["id"]]}
+        cid[c["id"]] = row
+        constraint_rows.extend((("evidence", ev), ("constraints", row)))
+    if not out.retain(constraint_rows):
+        out.family_states["constraints"] = "partial"
+        return None, {}
+    aids = {a["id"]: identity("authority", a["component"], a["domain"],
+                              a["responsibility"], a["id"])
+            for a in ctx["authorities"]}
+    keyed = {}
+    authorities = {}
+    authority_rows = []
+    findings = []
+    for a in ctx["authorities"]:
+        if not out.charge():
+            out.family_states["authority"] = "partial"
+            return cid, {}
+        ev = input_evidence(out.data["context_sha256"], "authorities", a["id"])
+        row = {"id": aids[a["id"]], "component": a["component"],
+               "domain": a["domain"], "responsibility": a["responsibility"],
+               "path": a["path"], "parent_id": aids.get(a["parent_id"]),
+               "status": "declared", "evidence_ids": [ev["id"]], "conflict_ids": []}
+        authorities[a["id"]] = row
+        keyed.setdefault((a["component"], a["domain"], a["responsibility"]), []).append(row)
+        authority_rows.append(("evidence", ev))
+    for key, rows in sorted(keyed.items()):
+        if not out.charge(len(rows)):
+            out.family_states["authority"] = "partial"
+            return cid, {}
+        if len({row["path"] for row in rows}) > 1:
+            related = [row["id"] for row in rows]
+            evidence = [eid for row in rows for eid in row["evidence_ids"]]
+            finding = review_row("R04", key[0], None, evidence, related,
+                "confirmed-conflict", "Competing declared paths for the same scoped responsibility.",
+                "Resolve the conflicting owner declarations before selecting an authoritative source.",
+                ("Review domain and responsibility declarations with owner",))
+            findings.append(("review_candidates", finding))
+            for row in rows:
+                row["conflict_ids"].append(finding["id"])
+    for original in ctx["authorities"]:
+        row = authorities[original["id"]]
+        if not out.charge():
+            out.family_states["authority"] = "partial"
+            return cid, {}
+        parent = authorities.get(original["parent_id"])
+        if parent and parent["responsibility"] == row["responsibility"] and parent["path"] != row["path"]:
+            finding = review_row("R05", row["component"], row["path"],
+                row["evidence_ids"] + parent["evidence_ids"],
+                [row["id"], parent["id"]], "review-candidate",
+                "Explicit hierarchical declarations overlap the same responsibility.",
+                "Clarify the boundary of parent and child responsibility.",
+                ("Verify the declared scope division",))
+            findings.append(("review_candidates", finding))
+        authority_rows.append(("authority", row))
+    if not out.retain(authority_rows + findings):
+        out.family_states["authority"] = "partial"
+        return cid, {}
+    return cid, authorities
+
+
+def collect_source_signals(out, entries, retained, components, discovery, architecture):
+    """Index only retained evidence-backed signals; never infer runtime coupling."""
+    technology = {}
+    roles = {}
+    component_technology = {}
+    component_manifest = {}
+    manifest_paths = set()
+    for c in components:
+        if not out.charge():
+            break
+        for m in c["manifests"]:
+            if not out.charge():
+                break
+            path = m["path"]
+            if path in retained and retained[path]["component"] == c["path"] and manifest_kind(PurePosixPath(path).name):
+                manifest_paths.add(path)
+                component_manifest.setdefault(c["path"], set()).add(path)
+    for row in discovery.get("technologies", []):
+        if not out.charge():
+            break
+        tid = row["technology_id"]
+        component = row["component"]
+        if not isinstance(tid, str) or len(tid) > 128:
+            continue
+        for ev in row["evidence"]:
+            if not out.charge():
+                break
+            path = ev["path"]
+            if path not in retained or retained[path]["component"] != component:
+                continue
+            if ev.get("source_commit") != out.data["source"]["commit"] or ev.get("blob") != entries[path][2]:
+                out.diagnostic("unbound-technology-signal", component)
+                continue
+            bucket = technology.setdefault(path, {})
+            if tid not in bucket:
+                bucket[tid] = source_evidence(out.data["source"], path, entries[path],
+                                              "inherited-technology")
+            component_technology.setdefault(component, {}).setdefault(
+                tid, bucket[tid])
+    for c in architecture.get("components", []):
+        if not out.charge():
+            break
+        for rr in c.get("roles", []):
+            if not out.charge():
+                break
+            ev = rr.get("evidence")
+            if not isinstance(ev, dict):
+                continue
+            path = ev.get("path")
+            role = rr.get("role")
+            if (path in retained and retained[path]["component"] == c["path"] and
+                    ev.get("source_commit") == out.data["source"]["commit"] and
+                    ev.get("blob") == entries[path][2] and role in ROLES and role != "unknown"):
+                roles.setdefault(path, {})[role] = source_evidence(
+                    out.data["source"], path, entries[path], "inherited-role-signal")
+    return technology, roles, component_technology, component_manifest, manifest_paths
+
+
+def retain_manifest_candidates(out, retained, entries, paths, authorities):
+    for path in sorted(paths):
+        if not out.charge():
+            break
+        record = retained[path]
+        component = record["component"]
+        ev = source_evidence(out.data["source"], path, entries[path], "inherited-manifest")
+        aid = identity("authority-candidate", out.data["source"]["commit"], path)
+        row = {"id": aid, "component": component, "domain": "build-configuration",
+               "responsibility": "build-definition", "path": path, "parent_id": None,
+               "status": "inferred-candidate", "evidence_ids": [ev["id"]],
+               "conflict_ids": []}
+        group = [("evidence", ev), ("authority", row)]
+        # Only an explicit matching scoped declaration is relevant; a candidate
+        # never becomes a competing declared authority or wins automatically.
+        for declared in authorities.values():
+            if not out.charge():
+                break
+            if (declared["component"] == component and declared["domain"] == row["domain"] and
+                    declared["responsibility"] == row["responsibility"] and declared["path"] != path):
+                finding = review_row("R05", component, path,
+                    [ev["id"], *declared["evidence_ids"]], [aid, declared["id"]],
+                    "review-candidate", "Retained manifest signal differs from declared authority.",
+                    "Review the declared source; do not override it from a manifest signal.",
+                    ("Verify the intended authoritative build definition",))
+                group.append(("review_candidates", finding))
+        if not out.retain(group):
+            break
+
+
+def authority_for(out, component, path):
+    matches = []
+    for row in out.data["authority"]:
+        if not out.charge():
+            return [], "unresolved"
+        if path is not None and row["component"] == component and row["path"] == path:
+            matches.append(row)
+    ids = [row["id"] for row in matches]
+    if any(row["conflict_ids"] for row in matches):
+        return ids, "conflict"
+    if any(row["status"] == "declared" for row in matches):
+        return ids, "declared"
+    return ids, "inferred-candidate" if matches else "unresolved"
+
+
+def placement_base(pid, component, artifact, kind, path, status, role, role_status,
+                   technologies, evidence_ids, constraint_ids, authority_ids,
+                   authority_status, rule_id=None):
+    return {"id": pid, "component": component, "artifact_id": artifact,
+            "kind": kind, "path": path, "status": status, "role": role,
+            "role_status": role_status, "role_evidence_ids": list(evidence_ids) if role else [],
+            "technology_ids": sorted(technologies), "authority_ids": authority_ids,
+            "authority_status": authority_status, "evidence_ids": sorted(set(evidence_ids)),
+            "constraint_ids": constraint_ids, "rule_id": rule_id,
+            "rationale": "", "benefits": [], "drawbacks": [], "risks": [],
+            "alternative_ids": [], "alternative_unavailable": None, "verification": []}
+
+
+def observed_placements(out, retained, tech, roles, constraints, ctx, index):
+    by_component = {}
+    artifacts = {a["id"]: a for a in ctx["artifacts"]}
+    for c in constraints.values():
+        if not out.charge():
+            return
+        by_component.setdefault(c["component"], []).append(c)
+    for path, record in retained.items():
+        if not out.charge():
+            break
+        component = record["component"]
+        ptech = tech.get(path, {})
+        proles = roles.get(path, {})
+        role = next(iter(proles)) if len(proles) == 1 else None
+        kind = "manifest" if record["kind"] == "manifest" else ("source" if
+            any(t.startswith("language:") for t in ptech) else "file")
+        evidence = list(record["evidence_ids"])
+        ev_rows = []
+        for ev in list(ptech.values()) + ([proles[role]] if role else []):
+            if not out.charge():
+                break
+            ev_rows.append(("evidence", ev))
+            evidence.append(ev["id"])
+        aids, astate = authority_for(out, component, path)
+        applicable = []
+        violations = []
+        for c in by_component.get(component, []):
+            if not out.charge():
+                break
+            target = artifacts.get(c["artifact_id"])
+            if target is not None and target["preferred_path"] != path:
+                continue
+            # Component-wide required exact paths are existence requirements,
+            # not a requirement that every observed file share one filename.
+            if target is None and c["kind"] == "require-path":
+                continue
+            applicable.append(c["id"])
+            if c["strength"] == "hard" and not satisfies(path, c):
+                violations.append(c)
+        pid = identity("observed-placement", out.data["source"]["commit"], path)
+        row = placement_base(pid, component, None, kind, path, "observed",
+                             role, "inferred" if role else "unresolved",
+                             ptech, evidence, applicable, aids, astate)
+        row["rationale"] = "Regular tracked leaf in the inherited component scope."
+        row["benefits"] = ["Preserves the existing organization as observed."]
+        row["drawbacks"] = ["Purpose and runtime use require separate verification."]
+        row["risks"] = ["Observed placement is not proof that the layout meets requirements."]
+        row["alternative_unavailable"] = "insufficient-evidence"
+        row["verification"] = ["Confirm intended responsibility and relevant project configuration."]
+        records = ev_rows + [("placements", row)]
+        for c in violations:
+            finding = review_row("R03", component, path,
+                row["evidence_ids"] + c["evidence_ids"], [pid, c["id"]],
+                "confirmed-conflict", "Observed path contradicts an explicit hard constraint.",
+                "Review the constraint or propose a different placement without moving files.",
+                ("Verify owner intent against the pinned source",))
+            records.append(("review_candidates", finding))
+        if not out.retain(records):
+            break
+    # A missing exact path is only a confirmed constraint violation if the
+    # applicable observed coverage is complete and all entries were considered.
+    if not out.limited and not out.excluded:
+        for c in constraints.values():
+            if not out.charge():
+                break
+            if (c["kind"] == "require-path" and c["strength"] == "hard" and
+                    c["value"] not in index.nodes and c["value"].lower() not in index.nodes):
+                finding = review_row("R07", c["component"], c["value"],
+                    c["evidence_ids"], [c["id"]], "confirmed-conflict",
+                    "Explicit required path is missing from complete tracked coverage.",
+                    "Review the requirement and propose the missing artifact if appropriate.",
+                    ("Verify the declared path against the exact source tree",))
+                out.retain([("review_candidates", finding)])
+
+
+def active_constraints(out, constraints, artifact):
+    rows = []
+    for c in constraints.values():
+        if not out.charge():
+            return None
+        if c["component"] == artifact["component"] and c["artifact_id"] in (None, artifact["id"]):
+            rows.append(c)
+    return rows
+
+
+def focus_key(values, key):
+    try:
+        return values.index(key)
+    except ValueError:
+        return len(values)
+
+
+def proposed_placements(out, ctx, constraints, retained, index,
+                        component_technology, component_manifest, effective):
+    focus_c = ctx["analysis"]["focus_components"]
+    focus_a = ctx["analysis"]["focus_artifacts"]
+    artifacts = ctx["artifacts"]
+    intents = {}
+    for a in artifacts:
+        if not out.charge():
+            return
+        intent = intents.setdefault(a["component"], {"packages": 0, "commands": 0})
+        if a["kind"] in ("source", "library", "manifest") and a["path_kind"] == "directory":
+            intent["packages"] += 1
+        if a["kind"] == "entrypoint":
+            intent["commands"] += 1
+    order = sorted(artifacts, key=lambda a: (focus_key(focus_a, a["id"]),
+                   focus_key(focus_c, a["component"]), a["component"], a["id"]))
+    pending = []
+    for a in order:
+        if not out.charge():
+            break
+        if effective == "custom" and (focus_c or focus_a) and (
+                a["component"] not in focus_c and a["id"] not in focus_a):
+            out.excluded_entry("scope-not-requested")
+            continue
+        component = a["component"]
+        ev = input_evidence(out.data["context_sha256"], "artifacts", a["id"])
+        ev_rows = [ev]
+        technologies = set(a["technology_ids"])
+        declared_roles = set()
+        for t in ctx["technologies"]:
+            if not out.charge():
+                break
+            if t["component"] == component and (t["role"] is None or a["role"] is None or t["role"] == a["role"]):
+                technologies.add(t["technology_id"])
+                ev_rows.append(input_evidence(out.data["context_sha256"], "technologies", t["id"]))
+                if t["role"]:
+                    declared_roles.add(t["role"])
+        if out.work_units >= out.limits["work_units"]:
+            break
+        role = a["role"] or (next(iter(declared_roles)) if len(declared_roles) == 1 else None)
+        # A retained manifest plus matching retained language evidence can
+        # inform a convention, never declare the owner's selection.
+        if not technologies and component_manifest.get(component) and role:
+            for tid, source_ev in component_technology.get(component, {}).items():
+                if not out.charge():
+                    break
+                if tid.startswith("language:"):
+                    technologies.add(tid)
+                    ev_rows.append(source_ev)
+        chosen = {**a, "role": role}
+        scoped_constraints = active_constraints(out, constraints, a)
+        if scoped_constraints is None:
+            break
+        bad = contradiction(scoped_constraints)
+        candidates = []
+        known = {"language:python", "language:javascript", "language:typescript",
+                 "language:rust", "language:go", "language:c#"}
+        specialized_unknown = bool(technologies - known) or not technologies or role is None
+        if specialized_unknown:
+            out.diagnostic("specialized-placement-unresolved", component)
+        if not bad:
+            for c in rule_candidates(chosen, technologies, intents[component]):
+                if not out.charge(len(c["path"].split("/")) + 1):
+                    break
+                if (not portable(c["path"], out.limits, root=c["path_kind"] == "directory") or
+                        not scoped(c["path"], component) or index.conflict(c["path"], c["path_kind"])):
+                    out.diagnostic("proposal-portable-path-conflict", component)
+                    continue
+                # Exact collision with an excluded, unretained occupied leaf.
+                if c["path"] in index.leaves and c["path"] not in retained:
+                    out.diagnostic("proposal-occupied-unretained", component)
+                    continue
+                score = 0
+                valid = True
+                for constraint in scoped_constraints:
+                    if not out.charge():
+                        valid = False
+                        break
+                    match = satisfies(c["path"], constraint)
+                    if constraint["strength"] == "hard" and not match:
+                        valid = False
+                    if constraint["strength"] == "soft" and match:
+                        score += 1
+                if valid:
+                    c["preference_count"] = score
+                    candidates.append(c)
+        candidates.sort(key=lambda c: (-c["preference_count"],
+            not (c["path"] in retained or c["path"].lower() in index.nodes),
+            c["rule_id"], c["path"]))
+        pending.append((a, role, technologies, ev_rows, scoped_constraints, bad, candidates))
+    # Do not pick a winner between incompatible selected proposals. Alternatives
+    # are options for the same intent, not additional chosen destinations.
+    chosen_index = PathIndex()
+    selected_owners = {}
+    for a, role, technologies, ev_rows, cs, bad, candidates in pending:
+        if not candidates or not out.charge(len(candidates[0]["path"].split("/")) + 1):
+            continue
+        selected = candidates[0]
+        chosen_index.add(selected["path"], selected["path_kind"])
+        selected_owners.setdefault(selected["path"].lower(), []).append(a["id"])
+    for a, role, technologies, ev_rows, cs, bad, candidates in pending:
+        if not out.charge():
+            break
+        pid = identity("placement", a["component"], a["id"])
+        related = [c["id"] for c in cs]
+        input_ids = [e["id"] for e in ev_rows] + [i for c in cs for i in c["evidence_ids"]]
+        chosen = candidates[0] if candidates else None
+        collision = bool(chosen and (chosen_index.conflict(chosen["path"], chosen["path_kind"]) or
+            (chosen["path_kind"] == "file" and len(selected_owners.get(chosen["path"].lower(), [])) > 1)))
+        if collision:
+            chosen = None
+        path = chosen["path"] if chosen else None
+        aids, astate = authority_for(out, a["component"], path)
+        row = placement_base(pid, a["component"], a["id"], a["kind"], path,
+            "proposed" if chosen else "unresolved", role, "declared" if role else "unresolved",
+            technologies, input_ids, related, aids, astate,
+            chosen["rule_id"] if chosen else None)
+        records = [("evidence", e) for e in ev_rows]
+        if chosen:
+            rule = rule_evidence(chosen["rule_id"])
+            records.append(("evidence", rule))
+            row["evidence_ids"] = sorted(set(row["evidence_ids"] + [rule["id"]]))
+            row["rationale"] = "Conditional placement for the explicitly declared artifact and scoped constraints."
+            row["benefits"] = chosen["benefits"]
+            row["drawbacks"] = chosen["drawbacks"]
+            row["risks"] = ["Verify project configuration; placement is not proof of compatibility.",
+                            "Path availability is conditional when observed coverage is incomplete."]
+            row["verification"] = chosen["verification"]
+            alternatives = candidates[1:] if effective in ("detailed", "comprehensive", "custom") else []
+            for alt in alternatives:
+                if not out.charge(len(alt["path"].split("/")) + 1):
+                    break
+                if chosen_index.conflict(alt["path"], alt["path_kind"]):
+                    continue
+                if alt["path_kind"] == "file" and any(
+                        x != a["id"] for x in selected_owners.get(alt["path"].lower(), [])):
+                    continue
+                arule = rule_evidence(alt["rule_id"])
+                alt_id = identity("alternative", pid, alt["rule_id"], alt["path"])
+                alternative = {"id": alt_id, "placement_id": pid, "path": alt["path"],
+                    "status": "proposed", "rule_id": alt["rule_id"],
+                    "evidence_ids": sorted(set(input_ids + [arule["id"]])),
+                    "constraint_ids": related, "rationale": "Distinct conditional arrangement for the same artifact.",
+                    "benefits": alt["benefits"], "drawbacks": alt["drawbacks"],
+                    "risks": ["Verify configuration and constraints before adoption."],
+                    "verification": alt["verification"]}
+                row["alternative_ids"].append(alt_id)
+                records.extend((("evidence", arule), ("alternatives", alternative)))
+            if not row["alternative_ids"]:
+                row["alternative_unavailable"] = ("not-requested" if effective in ("overview", "standard")
+                    else "budget" if out.limited else "no-distinct-candidate")
+            records.append(("proposals", {"id": identity("proposal", pid, path),
+                "path": path, "kind": a["kind"], "component": a["component"],
+                "placement_id": pid, "status": "proposed"}))
+        else:
+            row["rationale"] = ("Explicit hard constraints conflict." if bad else
+                "Proposed paths collide across declared artifacts." if collision else
+                "No supported safe placement established from retained evidence and constraints.")
+            row["benefits"] = ["Avoids an unsupported layout decision."]
+            row["drawbacks"] = ["A placement remains unresolved."]
+            row["risks"] = ["Do not infer compatibility or availability from missing evidence."]
+            row["verification"] = ["Clarify explicit artifact intent and constraints before adoption."]
+            row["alternative_unavailable"] = ("conflict" if bad or collision or cs else
+                                              "budget" if out.limited else "insufficient-evidence")
+            if bad or collision:
+                ids = [c["id"] for c in bad] + [pid]
+                finding = review_row("R02" if bad else "R01", a["component"], None,
+                    input_ids, ids, "confirmed-conflict", row["rationale"],
+                    "Resolve conflicting declarations before selecting a placement.", row["verification"])
+                records.append(("review_candidates", finding))
+            elif effective in ("detailed", "comprehensive", "custom"):
+                records.append(("review_candidates", review_row("R06", a["component"], None,
+                    input_ids, [pid], "unresolved", row["rationale"],
+                    "Supply explicit requirements or evidence.", row["verification"])))
+        records.append(("placements", row))
+        if not out.retain(records):
+            break
+
+
+def source_free_goal_rows(out, goals, ctx):
+    if ctx["artifacts"]:
+        return
+    for goal in goals:
+        if not out.charge():
+            break
+        if not portable(goal["component"], out.limits, root=True):
+            raise ValueError("source-free goal component is not portable")
+        text_value(goal["need"])
+        ev = input_evidence(out.data["context_sha256"], "goals",
+                            goal["component"] + ":" + goal["role"])
+        pid = identity("goal-placement", goal["component"], goal["role"])
+        row = placement_base(pid, goal["component"], None, "unresolved", None,
+            "unresolved", goal["role"], "declared", [], [ev["id"]], [], [], "unresolved")
+        row.update({"rationale": "Goal does not declare an artifact or selected technology.",
+                    "benefits": ["Preserves the declared requirement."],
+                    "drawbacks": ["No specific placement is established."],
+                    "risks": ["Do not invent an implementation from a goal."],
+                    "alternative_unavailable": "insufficient-evidence",
+                    "verification": ["Declare artifact needs and selected technologies."]})
+        if not out.retain([("evidence", ev), ("placements", row)]):
+            break
+
+
+def build_structure(source, entries, groups, components, discovery, architecture,
+                    goals, context, project):
+    plan_only = source is None
+    ctx, context_sha = normalize_context(context, goals, project, plan_only=plan_only)
+    limits = ctx["analysis"]["budgets"]
+    tech_ids = set()
+    if plan_only:
+        for a in ctx["artifacts"]:
+            tech_ids.update(a["technology_ids"])
+        tech_ids.update(t["technology_id"] for t in ctx["technologies"])
+        roots = len({a["component"] for a in ctx["artifacts"] + ctx["technologies"] +
+                     ctx["authorities"] + ctx["constraints"]} | {g["component"] for g in goals})
+        count = len(ctx["artifacts"])
+        incomplete = False
+    else:
+        count = len(entries)
+        roots = len(components)
+        incomplete = any(c["status"] == "partial" for c in discovery.get("coverage", []))
+        for row in discovery.get("technologies", []):
+            tech_ids.add(row["technology_id"])
+            if len(tech_ids) > 32:
+                break
+    requested = ctx["analysis"]["profile"]
+    effective, reason = profile_for(requested, count, roots, len(tech_ids), incomplete)
+    out = Projection("plan-only" if plan_only else "repository", source, context_sha,
+        limits, {"requested_profile": requested, "effective_profile": effective,
+                 "reason": reason,
+                 "focus": {"components": ctx["analysis"]["focus_components"],
+                           "artifacts": ctx["analysis"]["focus_artifacts"]},
+                 "presentation": ctx["presentation"]})
+    families = (FAMILIES[:2] if effective == "overview" else
+                FAMILIES[:4] if effective == "standard" else FAMILIES)
+    for family in families:
+        out.family_states[family] = "evaluated"
+    known_components = {a["component"] for a in ctx["artifacts"]}
+    known_components.update(a["component"] for a in ctx["technologies"])
+    for focus in ctx["analysis"]["focus_components"]:
+        if focus not in known_components and not any(c["path"] == focus for c in components):
+            out.diagnostic("unresolved-focus-component", focus)
+    known_artifacts = {a["id"] for a in ctx["artifacts"]}
+    for focus in ctx["analysis"]["focus_artifacts"]:
+        if focus not in known_artifacts:
+            out.diagnostic("unresolved-focus-artifact")
+    index, retained = (PathIndex(), {}) if plan_only else observed_inventory(
+        out, entries, groups, components, goals)
+    constraints, authorities = retain_declarations(out, ctx)
+    if constraints is None:
+        out.family_states["basic-placement"] = "partial"
+        return out.finish()
+    if ctx["authorities"] and not authorities:
+        out.family_states["authority"] = "partial"
+        out.family_states["basic-placement"] = "partial"
+        return out.finish()
+    technology, roles, component_tech, component_manifests, manifest_paths = (
+        ({}, {}, {}, {}, set()) if plan_only else
+        collect_source_signals(out, entries, retained, components, discovery, architecture))
+    if not plan_only:
+        if effective != "overview":
+            retain_manifest_candidates(out, retained, entries, manifest_paths, authorities)
+        observed_placements(out, retained, technology, roles, constraints, ctx, index)
+    if ctx["artifacts"]:
+        proposed_placements(out, ctx, constraints, retained, index,
+                            component_tech, component_manifests, effective)
+    elif plan_only:
+        source_free_goal_rows(out, goals, ctx)
+    return out.finish()
