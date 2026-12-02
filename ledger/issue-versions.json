@@ -100,6 +100,20 @@
       "issue": 7,
       "state": "integrated",
       "version": "v0.0.3.3"
+    },
+    {
+      "acceptance": [
+        "AC01 \u2014 Locked README v0.0.1 design and 49 technique selections are preserved; no fabricated branding or peer examples outside the BNAI directory.",
+        "AC02 \u2014 All seven ordered BNAI Branch Tools and README navigation targets resolve; product capabilities and limitations remain accurately scoped.",
+        "AC03 \u2014 VERSION, package metadata, example manifest, report, registry and receipt consistently identify v0.0.3.4 while inherited engine v0.0.3 semantics remain unchanged.",
+        "AC04 \u2014 Exact README quickstart executes against a pinned committed fixture and produces the three expected artifacts with matching source and digests on Ubuntu and Windows.",
+        "AC05 \u2014 Existing 49 native regression methods retain assertions and pass on Ubuntu and Windows; only version expectations and the protected stack blob pin may change.",
+        "AC06 \u2014 Exact nine-path product envelope, unchanged licenses and protected files, all six historical snapshots and independent workspaces are preserved.",
+        "AC07 \u2014 README heading hierarchy, links, text equivalents and code examples receive ordinary documentation verification; limitations of rendered review are reported separately."
+      ],
+      "issue": 9,
+      "state": "in_progress",
+      "version": "v0.0.3.4"
     }
   ],
   "repository": "vixttha/Code-Stack",

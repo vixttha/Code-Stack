@@ -1,5 +1,14 @@
 {
-  "active": null,
+  "active": {
+    "candidate_sha": null,
+    "evidence": [],
+    "fix_sha": null,
+    "issue": 9,
+    "next_action": "Owner-authorized bounded CS-DOC-004 r1; nine paths; ordinary verification only; no stage merge release tag or upgrade",
+    "phase": "Worker",
+    "pull_request": null,
+    "version": "v0.0.3.4"
+  },
   "history": [
     {
       "decision": "Correct only the inherited relative migration link; failed checks https://github.com/vixttha/Code-Stack/actions/runs/46560288501 and https://github.com/vixttha/Code-Stack/actions/runs/46560297250; preserve history and all protected files",
