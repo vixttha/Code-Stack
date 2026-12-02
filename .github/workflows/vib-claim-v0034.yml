@@ -1,0 +1,35 @@
+name: Native owner-approved VIB claim v0.0.3.4
+on:
+  push:
+    branches: ['verify/vib-claim-v0034']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '636b4cda53ad1fed840de14dcbc36c97df89cb59'
+          persist-credentials: false
+      - name: Exact installed state and closed baseline
+        run: |
+          test "$(git rev-parse HEAD)" = '636b4cda53ad1fed840de14dcbc36c97df89cb59'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/heads/v0.0.3.3 | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/heads/readme-hq | cut -f1)" = 'd26eae2e24efdcbae4b2ce60b71ee78cd197dc02'
+      - name: Native claim preview
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 636b4cda53ad1fed840de14dcbc36c97df89cb59 claim 9 --acceptance 'AC01 — Locked README v0.0.1 design and 49 technique selections are preserved; no fabricated branding or peer examples outside the BNAI directory.' --acceptance 'AC02 — All seven ordered BNAI Branch Tools and README navigation targets resolve; product capabilities and limitations remain accurately scoped.' --acceptance 'AC03 — VERSION, package metadata, example manifest, report, registry and receipt consistently identify v0.0.3.4 while inherited engine v0.0.3 semantics remain unchanged.' --acceptance 'AC04 — Exact README quickstart executes against a pinned committed fixture and produces the three expected artifacts with matching source and digests on Ubuntu and Windows.' --acceptance 'AC05 — Existing 49 native regression methods retain assertions and pass on Ubuntu and Windows; only version expectations and the protected stack blob pin may change.' --acceptance 'AC06 — Exact nine-path product envelope, unchanged licenses and protected files, all six historical snapshots and independent workspaces are preserved.' --acceptance 'AC07 — README heading hierarchy, links, text equivalents and code examples receive ordinary documentation verification; limitations of rendered review are reported separately.' --note 'Owner-authorized bounded CS-DOC-004 r1; nine paths; ordinary verification only; no stage merge release tag or upgrade' --owner-approved
+      - name: Apply approved claim
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 636b4cda53ad1fed840de14dcbc36c97df89cb59 claim 9 --acceptance 'AC01 — Locked README v0.0.1 design and 49 technique selections are preserved; no fabricated branding or peer examples outside the BNAI directory.' --acceptance 'AC02 — All seven ordered BNAI Branch Tools and README navigation targets resolve; product capabilities and limitations remain accurately scoped.' --acceptance 'AC03 — VERSION, package metadata, example manifest, report, registry and receipt consistently identify v0.0.3.4 while inherited engine v0.0.3 semantics remain unchanged.' --acceptance 'AC04 — Exact README quickstart executes against a pinned committed fixture and produces the three expected artifacts with matching source and digests on Ubuntu and Windows.' --acceptance 'AC05 — Existing 49 native regression methods retain assertions and pass on Ubuntu and Windows; only version expectations and the protected stack blob pin may change.' --acceptance 'AC06 — Exact nine-path product envelope, unchanged licenses and protected files, all six historical snapshots and independent workspaces are preserved.' --acceptance 'AC07 — README heading hierarchy, links, text equivalents and code examples receive ordinary documentation verification; limitations of rendered review are reported separately.' --note 'Owner-authorized bounded CS-DOC-004 r1; nine paths; ordinary verification only; no stage merge release tag or upgrade' --owner-approved --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 9
