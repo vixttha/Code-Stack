@@ -1,0 +1,37 @@
+name: RSI CR-035 ordinary regression-first diagnostic
+on:
+  push:
+    branches: ['verify/rsi-v0035-cr-red']
+permissions:
+  contents: read
+jobs:
+  red:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - name: Exact test-only diagnostic checkout
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --name-only '282bbf9550e1dbc76d26746756980d0da89f7c0b' HEAD
+      - name: Ordinary full 24-method regression-first sweep
+        shell: bash
+        run: python -m unittest discover -s tools -p test_structure_intelligence.py -v
+      - name: Unchanged checkout
+        if: always()
+        shell: bash
+        run: test -z "$(git status --porcelain)"
