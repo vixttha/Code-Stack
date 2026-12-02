@@ -1,18 +1,5 @@
 {
-  "active": {
-    "candidate_sha": "0c46bb9451ced7953fc349b88e768089b3cd16aa",
-    "evidence": [
-      "https://github.com/vixttha/Code-Stack/actions/runs/46710101271/attempts/1"
-    ],
-    "fix_sha": "0c46bb9451ced7953fc349b88e768089b3cd16aa",
-    "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
-    "integration_merge_sha": "9f007e2e6cd0e12fa104cb62e4bc8bcb4322188a",
-    "issue": 7,
-    "next_action": "G01 native mapping preflight passed; G02 same-agent Internal Auditor verified both corrected boundary findings and exact preservation; 28 criteria supported by 56 mappings and 82 references; G03 owner gated; no staging or merge",
-    "phase": "Head",
-    "pull_request": 8,
-    "version": "v0.0.3.3"
-  },
+  "active": null,
   "history": [
     {
       "decision": "Correct only the inherited relative migration link; failed checks https://github.com/vixttha/Code-Stack/actions/runs/46560288501 and https://github.com/vixttha/Code-Stack/actions/runs/46560297250; preserve history and all protected files",
@@ -85,6 +72,25 @@
         "issue": 7,
         "next_action": "Both ordinary public runner jobs passed exact PR preview; 36 inherited and 13 focused tests per OS; T01\u2013T12 relevant checks reviewed; enter same-agent Internal Auditor; no stage",
         "phase": "Internal Auditor",
+        "pull_request": 8,
+        "version": "v0.0.3.3"
+      },
+      "merged_sha": null
+    },
+    {
+      "decision": "Owner accepted exact corrected candidate 0c46bb9451ced7953fc349b88e768089b3cd16aa and authorizes staging issue 7 on PR 8 plus ordinary Standard advisory validation only; G03 merge remains separately owner-gated; no release tag or upgrade",
+      "disposition": "staged",
+      "handoff": {
+        "candidate_sha": "0c46bb9451ced7953fc349b88e768089b3cd16aa",
+        "evidence": [
+          "https://github.com/vixttha/Code-Stack/actions/runs/46710101271/attempts/1"
+        ],
+        "fix_sha": "0c46bb9451ced7953fc349b88e768089b3cd16aa",
+        "integration_base_sha": "5c42f75de16f16070280847dd01cb5983400732b",
+        "integration_merge_sha": "9f007e2e6cd0e12fa104cb62e4bc8bcb4322188a",
+        "issue": 7,
+        "next_action": "G01 native mapping preflight passed; G02 same-agent Internal Auditor verified both corrected boundary findings and exact preservation; 28 criteria supported by 56 mappings and 82 references; G03 owner gated; no staging or merge",
+        "phase": "Head",
         "pull_request": 8,
         "version": "v0.0.3.3"
       },

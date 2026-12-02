@@ -98,7 +98,7 @@
         "AC28 \u2014 Exact implementation envelope, protected files and historical snapshots are preserved."
       ],
       "issue": 7,
-      "state": "in_progress",
+      "state": "staged",
       "version": "v0.0.3.3"
     }
   ],
