@@ -8,7 +8,7 @@ Make informed technical decisions throughout the lifetime of your software proje
 
 | Product version | Runtime | Engine | Architecture | Status |
 | --- | --- | --- | --- | --- |
-| v0.0.3.4 | Python 3.11+ | Git + Python | Standalone | Development; no release asserted |
+| v0.0.3.5 | Python 3.11+ | Git + Python | Standalone | Development; no release asserted |
 
 [Overview](#what-is-code-stack) · [Capabilities](#technical-intelligence) · [Quickstart](#quickstart) · [For agents](#agent-assisted-development) · [Architecture](#how-code-stack-works) · [Verification](#verification-and-evidence) · [Roadmap](#product-direction) · [BNAI Branch Tools](#bnai-branch-tools)
 
@@ -32,9 +32,9 @@ It provides revision-bound analysis, evidence-grounded recommendations and persi
 | Component intelligence | Responsibility mapping |
 | Technology comparisons | Structure comparison |
 | Technical decision history | Structural evolution |
-| Current capability scope varies by version. | Product direction — not yet implemented. |
+| Current capability scope varies by version. | Bounded static layout, placement and improvement advice; see [scope](SCOPE.md). |
 
-The [selected source revision](https://github.com/vixttha/Code-Stack/blob/cff996c2aaeead670f0d6dec42a5e386ade12c92/README.md) describes bounded static component intelligence and 13 curated language comparison profiles. The broader product direction is not a claim of shipped functionality.
+The [selected source revision](https://github.com/vixttha/Code-Stack/blob/cff996c2aaeead670f0d6dec42a5e386ade12c92/README.md) describes bounded static component intelligence and 13 curated language comparison profiles. Repository structure intelligence adds bounded advice from committed source or explicit project requirements, with separate observed and proposed structure. Full technology comparison, compatibility and migration remain future direction; no release or runtime validation is asserted.
 
 ## How Code Stack works
 
@@ -85,7 +85,7 @@ Illustrative expected output. See the [documentation verification checkpoint](ht
 | Artifact | Responsibility |
 | --- | --- |
 | `REPORT.md` | Human-readable findings, tradeoffs and recommendations. |
-| `code-stack.json` | Structured observations, component intelligence and decisions. |
+| `code-stack.json` | Structured observations, component and repository structure intelligence, and decisions. |
 | `receipt.json` | Source revision, version identity and output digests. |
 
 ## Agent-assisted development
@@ -163,7 +163,7 @@ These links are navigation only. Each workspace is independently maintained and 
 | Technology architecture foundation | Portable technical advisor |
 | Advanced technology discovery | Evidence-grounded static inventory |
 | Component-level intelligence | Bounded component and role analysis |
-| Future intelligence | Technology comparisons, compatibility, migration and repository structure |
+| Future intelligence | Technology comparisons, compatibility, decision history, new project technology selection and migration |
 
 Development direction, not a release schedule or implementation authorization.
 
