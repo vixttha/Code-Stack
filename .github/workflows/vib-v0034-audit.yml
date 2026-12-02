@@ -1,0 +1,42 @@
+name: Native VIB v0.0.3.4 validation handoff
+on:
+  push:
+    branches: ['verify/vib-v0034-audit']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'f057bf20cbebeb82f6439e22f522cbc523e26661'
+          persist-credentials: false
+      - name: Verify exact pins
+        run: |
+          test "$(git rev-parse HEAD)" = 'f057bf20cbebeb82f6439e22f522cbc523e26661'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.4 | cut -f1)" = '6f7dceb4787ce764c4dc29c7d199d12d3d47152e'
+          test "$(git ls-remote origin refs/pull/10/merge | cut -f1)" = '5fe3fab229c38e8da2bd5397db15abf807eb2dcf'
+      - name: Native Worker to Validate
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha f057bf20cbebeb82f6439e22f522cbc523e26661 advance --issue 9 --fix 6f7dceb4787ce764c4dc29c7d199d12d3d47152e --candidate 6f7dceb4787ce764c4dc29c7d199d12d3d47152e --pr 10 --note 'Bounded count correction complete; original failed runs preserved in issue 9 and Git ancestry; exact corrected candidate' 
+          python -m tools.session --target vixttha/Code-Stack --expected-sha f057bf20cbebeb82f6439e22f522cbc523e26661 advance --issue 9 --fix 6f7dceb4787ce764c4dc29c7d199d12d3d47152e --candidate 6f7dceb4787ce764c4dc29c7d199d12d3d47152e --pr 10 --note 'Bounded count correction complete; original failed runs preserved in issue 9 and Git ancestry; exact corrected candidate' --apply
+      - name: Native Validate to Internal Auditor
+        run: |
+          set -e
+          lease="$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)"
+          git fetch --no-tags origin "$lease"
+          test "$(git rev-parse "$lease^")" = 'f057bf20cbebeb82f6439e22f522cbc523e26661'
+          git show "$lease:ledger/handoff.json" | python -c 'import json,sys; a=json.load(sys.stdin)["active"]; assert a["issue"]==9 and a["phase"]=="Validate" and a["candidate_sha"]=="6f7dceb4787ce764c4dc29c7d199d12d3d47152e" and a["integration_base_sha"]=="cff996c2aaeead670f0d6dec42a5e386ade12c92" and a["integration_merge_sha"]=="5fe3fab229c38e8da2bd5397db15abf807eb2dcf"'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha "$lease" advance --issue 9 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46892688584/attempts/1 --note 'Both exact PR-preview jobs passed T01-T14 and unchanged checkout; actual checkout and test logs reviewed; enter same-agent Internal Auditor; rendered reader review not asserted' 
+          python -m tools.session --target vixttha/Code-Stack --expected-sha "$lease" advance --issue 9 --evidence https://github.com/vixttha/Code-Stack/actions/runs/46892688584/attempts/1 --note 'Both exact PR-preview jobs passed T01-T14 and unchanged checkout; actual checkout and test logs reviewed; enter same-agent Internal Auditor; rendered reader review not asserted' --apply
+      - name: Native readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 9
