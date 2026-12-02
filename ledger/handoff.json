@@ -1,12 +1,14 @@
 {
   "active": {
-    "candidate_sha": null,
+    "candidate_sha": "282bbf9550e1dbc76d26746756980d0da89f7c0b",
     "evidence": [],
-    "fix_sha": null,
+    "fix_sha": "f359a7fdd1ddf0ed75d4a947858f45e872d1a190",
+    "integration_base_sha": "4a94d861e99355f4bc6f809a4190a933b532c65b",
+    "integration_merge_sha": "992f3a85bca97b2f64b057338513b0d19f1dfbb6",
     "issue": 11,
-    "next_action": "Review PR 12 closed unmerged solely because PR-event evidence did not trigger; preserve original fix and ordinary push evidence in issue 11; same-tree new review PR 13",
-    "phase": "Worker",
-    "pull_request": null,
+    "next_action": "Same exact product tree; native review-event recovery only; awaiting successful pull_request evidence; no staging or merge",
+    "phase": "Validate",
+    "pull_request": 13,
     "version": "v0.0.3.5"
   },
   "history": [
