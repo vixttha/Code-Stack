@@ -106,11 +106,16 @@ jobs:
           assert source('HEAD','tools/test_foundation.py')==source(prior,'tools/test_foundation.py').replace('5f63fac0dddf807566d8c7155a131e52257884b8',current['tools/stack.py'].split()[2])
           assert source('HEAD','SCOPE.md').endswith(source(prior,'SCOPE.md'))
           tests=('tools/test_audit.py','tools/test_stack.py','tools/test_foundation.py','tools/test_discovery.py','tools/test_component_intelligence.py')
-          assert sum(len(re.findall(r'^    def test_',source('HEAD',p),re.M)) for p in tests)==49
+          baseline_counts={"tools/test_audit.py":15,"tools/test_stack.py":4,"tools/test_foundation.py":3,"tools/test_discovery.py":14,"tools/test_component_intelligence.py":15}
+          def test_names(ref,p):
+              return re.findall(r'^    def (test_\w+)\(',source(ref,p),re.M)
+          assert {p:len(test_names(prior,p)) for p in tests}==baseline_counts
+          assert all(test_names('HEAD',p)==test_names(prior,p) for p in tests)
+          assert sum(baseline_counts.values())==51
           archive={"v0.0.1":"1d9c7142599193c43f70769e0f8388761c7d1bd5","v0.0.2":"0d291a47f5ab8f6ea3f9b64aecc82aa3617be052","v0.0.3":"61a894a2fe8157a2a23c4e2ea2ecf850a9e700de","v0.0.3.1":"da61fb92b41f024481b739709757954bdd56ded1","v0.0.3.2":"5c42f75de16f16070280847dd01cb5983400732b","v0.0.3.3":"cff996c2aaeead670f0d6dec42a5e386ade12c92"}
           actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in archive]).splitlines())}
           assert actual==archive
-          print('Exact nine paths; all 49 methods retained; six snapshots unchanged; Python changes restricted to version metadata and corresponding test expectations')
+          print('Exact nine paths; all 51 methods retained; six snapshots unchanged; Python changes restricted to version metadata and corresponding test expectations')
           PY
       - name: T13 Locked README and native documentation navigation
         shell: bash
