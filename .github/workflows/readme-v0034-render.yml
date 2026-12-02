@@ -1,7 +1,7 @@
-name: Exact README v0.0.3.4 rendered review
+name: Focused README diagram and horizontal-scroll verification
 on:
   push:
-    branches: ['verify/readme-v0034-render']
+    branches: ['verify/readme-v0034-render-focused']
 permissions:
   contents: read
 jobs:
@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git ls-remote origin refs/heads/verify/readme-v0034-render | cut -f1)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/verify/readme-v0034-render-focused | cut -f1)" = "$GITHUB_SHA"
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
           test "$(git ls-remote origin refs/heads/development/v0.0.3.4 | cut -f1)" = '6f7dceb4787ce764c4dc29c7d199d12d3d47152e'
           test "$(git ls-remote origin refs/pull/10/merge | cut -f1)" = '5fe3fab229c38e8da2bd5397db15abf807eb2dcf'
@@ -61,4 +61,4 @@ jobs:
           git diff --cached --name-status | python -c 'import sys; rows=[s.rstrip("\n").split("\t") for s in sys.stdin]; assert rows and all(r[0]=="A" and r[1].startswith("render-evidence/") for r in rows)'
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c commit.gpgsign=false commit -m "Retain actual README render screenshots for exact candidate"
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/verify/readme-v0034-render
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/verify/readme-v0034-render-focused
