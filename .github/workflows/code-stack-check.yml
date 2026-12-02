@@ -1,7 +1,7 @@
 name: Code Stack ordinary verification
 on:
   push:
-    branches: ['development/v0.0.3.2', 'main']
+    branches: ['development/v0.0.3.3', 'main']
   pull_request:
     branches: ['main']
 permissions:
@@ -31,55 +31,67 @@ jobs:
         run: |
           git rev-parse HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: T01 Inventory categories identities and components
-        run: python -m unittest discover -s tools -p test_discovery.py -k T01 -v
-      - name: T02 Python direct declarations
-        run: python -m unittest discover -s tools -p test_discovery.py -k T02 -v
-      - name: T03 JavaScript dependency scopes
-        run: python -m unittest discover -s tools -p test_discovery.py -k T03 -v
-      - name: T04 Rust direct declarations
-        run: python -m unittest discover -s tools -p test_discovery.py -k T04 -v
-      - name: T05 Go direct requirements
-        run: python -m unittest discover -s tools -p test_discovery.py -k T05 -v
-      - name: T06 Pinned evidence conflicts ownership and engines
-        run: python -m unittest discover -s tools -p test_discovery.py -k T06 -v
-      - name: T07 Parsing bounds no execution and output safety
-        run: python -m unittest discover -s tools -p test_discovery.py -k T07 -v
-      - name: T08 Legacy registry and decision compatibility
-        run: python -m unittest discover -s tools -p test_discovery.py -k T08 -v
-      - name: T09 Deterministic registry report and receipt
-        run: python -m unittest discover -s tools -p test_discovery.py -k T09 -v
-      - name: T10 Historical regressions and retained foundation checks
+      - name: T01 Component identities, roots and nested ownership
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T01 -v
+      - name: T02 Consolidated technology profiles and scopes
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T02 -v
+      - name: T03 Role attribution and conflicting signals
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T03 -v
+      - name: T04 Observed versus planned components
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T04 -v
+      - name: T05 Static relationships and shared technology indexing
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T05 -v
+      - name: T06 Unknowns, evidence integrity and false dependency prevention
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T06 -v
+      - name: T07 Resource limits, unsafe inputs and non-execution
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T07 -v
+      - name: T08 Registry, decision and discovery compatibility
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T08 -v
+      - name: T09 Deterministic reports and receipt integrity
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T09 -v
+      - name: T10 All inherited native regressions
         shell: bash
         run: |
+          set -e
           python -m unittest discover -s tools -p test_audit.py -v
           python -m unittest discover -s tools -p test_stack.py -v
           python -m unittest discover -s tools -p test_foundation.py -v
-      - name: T11 Full new discovery positive and negative suite
-        run: python -m unittest discover -s tools -p test_discovery.py -v
-      - name: T12 Exact file envelope and historical preservation
+          python -m unittest discover -s tools -p test_discovery.py -v
+      - name: T11 Full new component intelligence suite
+        run: python -m unittest discover -s tools -p test_component_intelligence.py -v
+      - name: T12 Exact source envelope and historical preservation
         shell: bash
         run: |
           python - <<'PY'
-          import subprocess
-          import json
+          import subprocess, json, re
           def git(*a):
               return subprocess.check_output(['git',*a]).decode('utf-8')
-          base='da61fb92b41f024481b739709757954bdd56ded1'
-          expected=set([".github/workflows/code-stack-check.yml","AUDIT.md","README.md","SCOPE.md","STACK.md","VERSION","install-manifest.example.json","skills/code-stack/SKILL.md","state/README.md","tools/discovery.py","tools/stack.py","tools/test_discovery.py","tools/test_foundation.py"])
           def entries(ref):
               return {line.split('\t',1)[1]:line.split('\t',1)[0]
                       for line in git('ls-tree','-r',ref).splitlines()}
+          base='5c42f75de16f16070280847dd01cb5983400732b'
+          previous='da61fb92b41f024481b739709757954bdd56ded1'
           old,new=entries(base),entries('HEAD')
+          expected=set(["tools/component_intelligence.py","tools/test_component_intelligence.py","tools/stack.py","tools/test_discovery.py","tools/test_foundation.py",".github/workflows/code-stack-check.yml","README.md","AUDIT.md","SCOPE.md","STACK.md","skills/code-stack/SKILL.md","state/README.md","install-manifest.example.json","VERSION"])
           assert {p for p in old.keys()|new.keys() if old.get(p)!=new.get(p)}==expected
-          assert set(new)-set(old)=={'tools/discovery.py','tools/test_discovery.py'}
-          assert len(old)==27 and len(new)==29
+          assert set(new)-set(old)=={'tools/component_intelligence.py','tools/test_component_intelligence.py'}
+          assert len(old)==29 and len(new)==31
           assert all(new[p].startswith('100644 blob ') for p in expected)
-          archive=json.loads("{\"v0.0.1\":\"1d9c7142599193c43f70769e0f8388761c7d1bd5\",\"v0.0.2\":\"0d291a47f5ab8f6ea3f9b64aecc82aa3617be052\",\"v0.0.3\":\"61a894a2fe8157a2a23c4e2ea2ecf850a9e700de\",\"v0.0.3.1\":\"da61fb92b41f024481b739709757954bdd56ded1\"}")
+          before=entries(previous)
+          prior_expected={'.github/workflows/code-stack-check.yml','AUDIT.md','README.md','SCOPE.md','STACK.md','VERSION','install-manifest.example.json','skills/code-stack/SKILL.md','state/README.md','tools/discovery.py','tools/stack.py','tools/test_discovery.py','tools/test_foundation.py'}
+          assert {p for p in before.keys()|old.keys() if before.get(p)!=old.get(p)}==prior_expected
+          assert len(before)==27 and set(old)-set(before)=={'tools/discovery.py','tools/test_discovery.py'}
+          assert all(old[p].startswith('100644 blob ') for p in prior_expected)
+          def source(ref,path): return git('show',ref+':'+path)
+          assert source('HEAD','tools/test_discovery.py')==source(base,'tools/test_discovery.py').replace('"v0.0.3.2"','"v0.0.3.3"')
+          sha=new['tools/stack.py'].split()[2]
+          assert source('HEAD','tools/test_foundation.py')==source(base,'tools/test_foundation.py').replace('8cecab878f7268d92c0d1a95152834a69ec31507',sha)
+          assert sum(len(re.findall(r'^    def test_',source('HEAD',p),re.M)) for p in ('tools/test_audit.py','tools/test_stack.py','tools/test_foundation.py','tools/test_discovery.py'))==36
+          archive={'v0.0.1':'1d9c7142599193c43f70769e0f8388761c7d1bd5','v0.0.2':'0d291a47f5ab8f6ea3f9b64aecc82aa3617be052','v0.0.3':'61a894a2fe8157a2a23c4e2ea2ecf850a9e700de','v0.0.3.1':previous,'v0.0.3.2':base}
           actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in archive]).splitlines())}
           assert actual==archive
-          assert 'pending publication approval' in git('show','HEAD:NOTICE.md')
-          print('Exact 13 paths; 16 protected source files; four historical refs unchanged')
+          assert 'pending publication approval' in source('HEAD','NOTICE.md')
+          print('Exact 14 paths; 17 protected existing files; 36 inherited methods; five historical refs unchanged; v0.0.3.2 envelope reproduced')
           PY
       - name: Unchanged checkout
         shell: bash

@@ -15,9 +15,10 @@ from audit import LANGUAGES, decode_paths, git, inventory, json_text
 from language_profiles import BLENDER_API, PROFILES, ROLES
 from scan import discover
 from discovery import discover_technologies
+from component_intelligence import map_components, architecture_evidence, render_architecture
 
 VERSION = "v0.0.3"  # Stable inherited recommendation semantics and fingerprint seed.
-PACKAGE_VERSION = "v0.0.3.2"
+PACKAGE_VERSION = "v0.0.3.3"
 ACTIONS = {"keep", "adopt", "defer", "drop"}
 GITHUB_ID = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 
@@ -228,8 +229,11 @@ def build_registry(repo, ref, project, context, previous, approvals):
         evidence_paths.update(row["evidence_paths"])
     discovery_data = discover_technologies(repo, revision, groups, entries, components, ci, tooling)
     evidence_paths.update(e["path"] for row in discovery_data["technologies"] for e in row["evidence"])
+    architecture = map_components(revision, groups, entries, components, discovery_data, list(goals.values()))
+    evidence_paths.update(e["path"] for e in architecture_evidence(architecture))
     return {
         "schema_version": 3, "template_version": VERSION, "package_version": PACKAGE_VERSION, "project": project,
+        "component_intelligence": architecture,
         "technology_discovery": discovery_data,
         "source_repository": repository, "source_ref": ref, "source_commit": revision,
         "tracked_entries": len(entries), "inventory": groups, "components": components,
@@ -309,6 +313,8 @@ def render_report(registry):
                  for row in registry["approved_decisions"])
     if "technology_discovery" in registry:
         lines.extend(render_discovery(registry["technology_discovery"]))
+    if "component_intelligence" in registry:
+        lines.extend(render_architecture(registry["component_intelligence"], safe))
     lines.extend(["", "## Evidence limits", "",
                   "This report uses tracked source, manifest signals and a bundled comparison catalog. "
                   "A CI definition shows intended coverage. Runtime, performance and platform claims require separate validation.",

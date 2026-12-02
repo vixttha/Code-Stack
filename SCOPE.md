@@ -1,3 +1,9 @@
+# CS-CTI-003 Revision 1 · v0.0.3.3
+
+Owner-authorized [issue #7](https://github.com/vixttha/Code-Stack/issues/7); [frozen plan](https://github.com/vixttha/Code-Stack/blob/728d80a7f2439d342d4d1e2e0173dfb6e675c9ce/context/ideas/IDEA-000004.md). 12 decisions, 16 contracts, 17 work packages, 31 obligations (28 immutable VIB criteria plus 3 separate mandatory lifecycle gates), 14-path envelope, 36 retained native regressions and 12 ordinary verification groups. Add static component intelligence only; preserve CS-REQ-001, discovery, scanner, inherited recommendation fingerprints, historical files and all independent systems. No staging, merge, release, tag, upgrade, repository structure intelligence, runtime resolution or additional version authorized.
+
+## Historical v0.0.3.2 scope retained
+
 # CS-ATD-002 Revision 1 · v0.0.3.2
 
 Owner-authorized [issue #5](https://github.com/vixttha/Code-Stack/issues/5); [frozen plan](https://github.com/vixttha/Code-Stack/blob/b3372a1f49c207841203a4512693815f3b10adef/context/ideas/IDEA-000002.md) and [ordinary evidence classification](https://github.com/vixttha/Code-Stack/issues/4#issuecomment-7301559844). 16 decisions, 22 work packages, 31 obligations (28 immutable VIB acceptance criteria plus 3 separate lifecycle gates), 13-path envelope. Add bounded discovery module, tests, registry/report/receipt integration and existing instructions only. Protect inherited audit/scan, comparison profiles and regressions; preserve legacy fingerprint seed. CS-REQ-001 frozen; no architecture mapping expansion, structure intelligence implementation, runtime resolution, new dependency, CLI/MCP product, autonomous adoption, merge, release or self-install upgrade.
