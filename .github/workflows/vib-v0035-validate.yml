@@ -1,0 +1,35 @@
+name: Native VIB v0.0.3.5 Worker to Validate
+on:
+  push:
+    branches: ['verify/vib-v0035-validate']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '1acbde08c980a21348fde81bf36c9a73a78437e4'
+          persist-credentials: false
+      - name: Verify exact Worker and PR pins
+        run: |
+          test "$(git rev-parse HEAD)" = '1acbde08c980a21348fde81bf36c9a73a78437e4'
+          test "$(git ls-remote origin refs/heads/Version-Issues-Hub | cut -f1)" = '1acbde08c980a21348fde81bf36c9a73a78437e4'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '4a94d861e99355f4bc6f809a4190a933b532c65b'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.5 | cut -f1)" = 'f359a7fdd1ddf0ed75d4a947858f45e872d1a190'
+          test "$(git ls-remote origin refs/pull/12/merge | cut -f1)" = 'd3247213cfd4a606f24d173ec7d1bc8b7024cf6c'
+          python -c 'import json; a=json.load(open("ledger/handoff.json"))["active"]; assert a["issue"]==11 and a["phase"]=="Worker" and a["version"]=="v0.0.3.5"'
+      - name: Native Worker to Validate
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 1acbde08c980a21348fde81bf36c9a73a78437e4 advance --issue 11 --fix f359a7fdd1ddf0ed75d4a947858f45e872d1a190 --candidate f359a7fdd1ddf0ed75d4a947858f45e872d1a190 --pr 12 --note 'Owner-authorized consolidated correction; ordinary branch run 46926815300 passed both platforms; exact draft review PR preview qualification required; no staging or merge'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 1acbde08c980a21348fde81bf36c9a73a78437e4 advance --issue 11 --fix f359a7fdd1ddf0ed75d4a947858f45e872d1a190 --candidate f359a7fdd1ddf0ed75d4a947858f45e872d1a190 --pr 12 --note 'Owner-authorized consolidated correction; ordinary branch run 46926815300 passed both platforms; exact draft review PR preview qualification required; no staging or merge' --apply
+      - name: Native Validate readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 11
