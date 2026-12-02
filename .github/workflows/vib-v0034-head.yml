@@ -1,0 +1,34 @@
+name: Native VIB v0.0.3.4 audited Head return
+on:
+  push:
+    branches: ['verify/vib-v0034-head']
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+jobs:
+  head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '3d4ec332605b53485c9d620f9f77af4f66c04e34'
+          persist-credentials: false
+      - name: Exact audited state
+        run: |
+          test "$(git rev-parse HEAD)" = '3d4ec332605b53485c9d620f9f77af4f66c04e34'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 'cff996c2aaeead670f0d6dec42a5e386ade12c92'
+          test "$(git ls-remote origin refs/heads/development/v0.0.3.4 | cut -f1)" = '6f7dceb4787ce764c4dc29c7d199d12d3d47152e'
+          test "$(git ls-remote origin refs/pull/10/merge | cut -f1)" = '5fe3fab229c38e8da2bd5397db15abf807eb2dcf'
+          python -c 'import json; a=json.load(open("ledger/handoff.json"))["active"]; assert a["issue"]==9 and a["phase"]=="Internal Auditor" and a["candidate_sha"]=="6f7dceb4787ce764c4dc29c7d199d12d3d47152e"'
+      - name: Native Internal Auditor to Head
+        run: |
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 3d4ec332605b53485c9d620f9f77af4f66c04e34 advance --issue 9 --note 'Same-agent audit recorded in issue 9 comment 7347181362; all ordinary criteria supported with owner count clarification; rendered desktop and narrow review outstanding before publication; owner decision required; no stage or merge'
+          python -m tools.session --target vixttha/Code-Stack --expected-sha 3d4ec332605b53485c9d620f9f77af4f66c04e34 advance --issue 9 --note 'Same-agent audit recorded in issue 9 comment 7347181362; all ordinary criteria supported with owner count clarification; rendered desktop and narrow review outstanding before publication; owner decision required; no stage or merge' --apply
+      - name: Native Head readback
+        run: python -m tools.session --target vixttha/Code-Stack inspect --issue 9
