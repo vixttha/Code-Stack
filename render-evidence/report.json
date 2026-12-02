@@ -1,0 +1,77 @@
+{
+  "candidate": "6f7dceb4787ce764c4dc29c7d199d12d3d47152e",
+  "readme_blob": "733bdeccd61c3815863337c01a46172c5a59da08",
+  "reports": [
+    {
+      "viewport": 1440,
+      "diagrams": [
+        {
+          "text": "Your software project: exact repository revision\n\nCode Stack: discovery, analysis, decisions\n\nREPORT.md\n\ncode-stack.json\n\nreceipt.json",
+          "svg": true,
+          "errors": false
+        },
+        {
+          "text": "Head\n\nWorker\n\nValidate\n\nInternal Auditor\n\nHead",
+          "svg": true,
+          "errors": false
+        },
+        {
+          "text": "Your repository\n\nmain: application source\n\nCode-Stack: dedicated advisor workspace",
+          "svg": true,
+          "errors": false
+        }
+      ],
+      "scroll": []
+    },
+    {
+      "viewport": 390,
+      "diagrams": [
+        {
+          "text": "Your software project: exact repository revision\n\nCode Stack: discovery, analysis, decisions\n\nREPORT.md\n\ncode-stack.json\n\nreceipt.json",
+          "svg": true,
+          "errors": false
+        },
+        {
+          "text": "Head\n\nWorker\n\nValidate\n\nInternal Auditor\n\nHead",
+          "svg": true,
+          "errors": false
+        },
+        {
+          "text": "Your repository\n\nmain: application source\n\nCode-Stack: dedicated advisor workspace",
+          "svg": true,
+          "errors": false
+        }
+      ],
+      "scroll": [
+        {
+          "type": "TABLE",
+          "client": 324,
+          "scroll": 507,
+          "reached": 183,
+          "max": 183
+        },
+        {
+          "type": "TABLE",
+          "client": 324,
+          "scroll": 347,
+          "reached": 23,
+          "max": 23
+        },
+        {
+          "type": "PRE",
+          "client": 280,
+          "scroll": 668,
+          "reached": 388,
+          "max": 388
+        },
+        {
+          "type": "TABLE",
+          "client": 324,
+          "scroll": 343,
+          "reached": 19,
+          "max": 19
+        }
+      ]
+    }
+  ]
+}
