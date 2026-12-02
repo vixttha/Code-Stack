@@ -1,7 +1,7 @@
 name: Code Stack ordinary verification
 on:
   push:
-    branches: ['development/v0.0.3.4', 'main']
+    branches: ['development/v0.0.3.5', 'main']
   pull_request:
     branches: ['main']
 permissions:
@@ -31,34 +31,237 @@ jobs:
         run: |
           git rev-parse HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: T01 Component identities, roots and nested ownership
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T01 -v
-      - name: T02 Consolidated technology profiles and scopes
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T02 -v
-      - name: T03 Role attribution and conflicting signals
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T03 -v
-      - name: T04 Observed versus planned components
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T04 -v
-      - name: T05 Static relationships and shared technology indexing
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T05 -v
-      - name: T06 Unknowns, evidence integrity and false dependency prevention
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T06 -v
-      - name: T07 Resource limits, unsafe inputs and non-execution
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T07 -v
-      - name: T08 Registry, decision and discovery compatibility
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T08 -v
-      - name: T09 Deterministic reports and receipt integrity
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -k T09 -v
+      - name: T01 Observed inventory and ownership
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",3,"T01",["test_T01_pinned_dirty_tree","test_T01_nested_roots_and_goal_boundaries","test_T01_excluded_entries_and_empty_repository"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T02 Context and source-free planning
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",3,"T02",["test_T02_legacy_context_and_previous","test_T02_source_free_and_explicit_modes","test_T02_strict_context_and_conflicts"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T03 Placement rules
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",3,"T03",["test_T03_supported_rule_applicability","test_T03_unknown_and_missing_signal","test_T03_declarative_customization"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T04 Layout alternatives
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",2,"T04",["test_T04_distinct_alternatives_tradeoffs","test_T04_unavailable_and_no_fabricated_feasibility"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T05 Authority and constraints
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",2,"T05",["test_T05_authority_declarations_and_candidates","test_T05_constraint_precedence_and_authority_conflict"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T06 Evidence-bound review and improvement advice
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",2,"T06",["test_T06_review_status_and_scope","test_T06_no_dependency_inference"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T07 Safety, limits and non-execution
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",4,"T07",["test_T07_portable_paths_and_collisions","test_T07_invalid_input_and_nonexecution","test_T07_budgets_before_expansion","test_T07_output_safety_and_failure"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T08 Inherited registry and decision compatibility
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",1,"T08",["test_T08_inherited_registry_and_decisions"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T09 Deterministic schema, report and receipts
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",3,"T09",["test_T09_schema_and_referential_integrity","test_T09_adaptive_profiles_and_determinism","test_T09_presentation_receipts_and_isolation"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
       - name: T10 All inherited native regressions
         shell: bash
         run: |
-          set -e
-          python -m unittest discover -s tools -p test_audit.py -v
-          python -m unittest discover -s tools -p test_stack.py -v
-          python -m unittest discover -s tools -p test_foundation.py -v
-          python -m unittest discover -s tools -p test_discovery.py -v
-      - name: T11 Full new component intelligence suite
-        run: python -m unittest discover -s tools -p test_component_intelligence.py -v
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_audit.py",15,"",[]],["test_stack.py",4,"",[]],["test_foundation.py",3,"",[]],["test_discovery.py",14,"",[]],["test_component_intelligence.py",15,"",[]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
+      - name: T11 Full new structure intelligence suite
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess, sys, re
+          specs = [["test_structure_intelligence.py",24,"",["test_T01_pinned_dirty_tree","test_T01_nested_roots_and_goal_boundaries","test_T01_excluded_entries_and_empty_repository","test_T02_legacy_context_and_previous","test_T02_source_free_and_explicit_modes","test_T02_strict_context_and_conflicts","test_T03_supported_rule_applicability","test_T03_unknown_and_missing_signal","test_T03_declarative_customization","test_T04_distinct_alternatives_tradeoffs","test_T04_unavailable_and_no_fabricated_feasibility","test_T05_authority_declarations_and_candidates","test_T05_constraint_precedence_and_authority_conflict","test_T06_review_status_and_scope","test_T06_no_dependency_inference","test_T07_portable_paths_and_collisions","test_T07_invalid_input_and_nonexecution","test_T07_budgets_before_expansion","test_T07_output_safety_and_failure","test_T08_inherited_registry_and_decisions","test_T09_schema_and_referential_integrity","test_T09_adaptive_profiles_and_determinism","test_T09_presentation_receipts_and_isolation","test_T11_code_stack_self_analysis"]]]
+          for filename, count, pattern, names in specs:
+              command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools', '-p', filename, '-v']
+              if pattern:
+                  command.extend(('-k', pattern))
+              p = subprocess.run(command, capture_output=True, text=True)
+              print(p.stdout, end='')
+              print(p.stderr, end='')
+              assert p.returncode == 0, 'Native regression execution failed'
+              assert re.search(r'^Ran '+str(count)+r' tests? in ', p.stderr, re.M), 'Unexpected executed method count'
+              assert not re.search(r'\bskipped\b|expected failure|unexpected success', p.stderr, re.I), 'Mandatory test was not ordinarily passed'
+              actual = re.findall(r'^(test_\w+) \(', p.stderr, re.M)
+              assert len(actual)==count and len(set(actual))==count, 'Duplicate or missing test method evidence'
+              if names:
+                  assert set(actual)==set(names), 'Wrong frozen method identities'
+          PY
       - name: T12 Exact source envelope and historical preservation
         shell: bash
         run: |
@@ -92,30 +295,59 @@ jobs:
           assert actual==archive
           assert 'pending publication approval' in source('cff996c2aaeead670f0d6dec42a5e386ade12c92','NOTICE.md')
           print('Exact 14 paths; 17 protected existing files; 36 inherited methods; five historical refs unchanged; v0.0.3.2 envelope reproduced')
-          current=entries('HEAD')
+          production='4a94d861e99355f4bc6f809a4190a933b532c65b'
+          current=entries(production)
           allowed=set(["README.md","VERSION","install-manifest.example.json","tools/stack.py","tools/test_discovery.py","tools/test_component_intelligence.py","tools/test_foundation.py","SCOPE.md",".github/workflows/code-stack-check.yml"])
           assert len(current)==len(new)==31 and set(current)==set(new)
           assert {p for p in new if current[p]!=new[p]}==allowed
           assert all(current[p].startswith('100644 blob ') for p in allowed)
           prior='cff996c2aaeead670f0d6dec42a5e386ade12c92'
-          assert source('HEAD','VERSION')=='v0.0.3.4\n'
-          assert source('HEAD','tools/stack.py')==source(prior,'tools/stack.py').replace('PACKAGE_VERSION = "v0.0.3.3"','PACKAGE_VERSION = "v0.0.3.4"')
-          assert source('HEAD','install-manifest.example.json')==source(prior,'install-manifest.example.json').replace('"package_version": "v0.0.3.3"','"package_version": "v0.0.3.4"')
+          assert source(production,'VERSION')=='v0.0.3.4\n'
+          assert source(production,'tools/stack.py')==source(prior,'tools/stack.py').replace('PACKAGE_VERSION = "v0.0.3.3"','PACKAGE_VERSION = "v0.0.3.4"')
+          assert source(production,'install-manifest.example.json')==source(prior,'install-manifest.example.json').replace('"package_version": "v0.0.3.3"','"package_version": "v0.0.3.4"')
           for p in ('tools/test_discovery.py','tools/test_component_intelligence.py'):
-              assert source('HEAD',p)==source(prior,p).replace('"v0.0.3.3"','"v0.0.3.4"')
-          assert source('HEAD','tools/test_foundation.py')==source(prior,'tools/test_foundation.py').replace('5f63fac0dddf807566d8c7155a131e52257884b8',current['tools/stack.py'].split()[2])
-          assert source('HEAD','SCOPE.md').endswith(source(prior,'SCOPE.md'))
+              assert source(production,p)==source(prior,p).replace('"v0.0.3.3"','"v0.0.3.4"')
+          assert source(production,'tools/test_foundation.py')==source(prior,'tools/test_foundation.py').replace('5f63fac0dddf807566d8c7155a131e52257884b8',current['tools/stack.py'].split()[2])
+          assert source(production,'SCOPE.md').endswith(source(prior,'SCOPE.md'))
           tests=('tools/test_audit.py','tools/test_stack.py','tools/test_foundation.py','tools/test_discovery.py','tools/test_component_intelligence.py')
           baseline_counts={"tools/test_audit.py":15,"tools/test_stack.py":4,"tools/test_foundation.py":3,"tools/test_discovery.py":14,"tools/test_component_intelligence.py":15}
           def test_names(ref,p):
               return re.findall(r'^    def (test_\w+)\(',source(ref,p),re.M)
           assert {p:len(test_names(prior,p)) for p in tests}==baseline_counts
-          assert all(test_names('HEAD',p)==test_names(prior,p) for p in tests)
+          assert all(test_names(production,p)==test_names(prior,p) for p in tests)
           assert sum(baseline_counts.values())==51
           archive={"v0.0.1":"1d9c7142599193c43f70769e0f8388761c7d1bd5","v0.0.2":"0d291a47f5ab8f6ea3f9b64aecc82aa3617be052","v0.0.3":"61a894a2fe8157a2a23c4e2ea2ecf850a9e700de","v0.0.3.1":"da61fb92b41f024481b739709757954bdd56ded1","v0.0.3.2":"5c42f75de16f16070280847dd01cb5983400732b","v0.0.3.3":"cff996c2aaeead670f0d6dec42a5e386ade12c92"}
           actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in archive]).splitlines())}
           assert actual==archive
           print('Exact nine paths; all 51 methods retained; six snapshots unchanged; Python changes restricted to version metadata and corresponding test expectations')
+          baseline=entries(production)
+          candidate=entries('HEAD')
+          allowed35=set([".github/workflows/code-stack-check.yml","README.md","SCOPE.md","VERSION","install-manifest.example.json","tools/stack.py","tools/test_foundation.py","tools/test_discovery.py","tools/test_component_intelligence.py","AUDIT.md","STACK.md","skills/code-stack/SKILL.md","state/README.md","tools/structure_intelligence.py","tools/test_structure_intelligence.py"])
+          assert len(baseline)==31 and len(candidate)==33
+          assert set(candidate)-set(baseline)=={'tools/structure_intelligence.py','tools/test_structure_intelligence.py'}
+          assert set(baseline)<=set(candidate)
+          assert {p for p in candidate if candidate[p]!=baseline.get(p)}==allowed35
+          assert all(candidate[p].startswith('100644 blob ') for p in candidate)
+          assert all(candidate[p]==baseline[p] for p in baseline if p not in allowed35)
+          assert len(set(baseline)-allowed35)==18
+          assert source('HEAD','VERSION')=='v0.0.3.5\n'
+          assert source('HEAD','install-manifest.example.json')==source(production,'install-manifest.example.json').replace('"package_version": "v0.0.3.4"','"package_version": "v0.0.3.5"')
+          for p in ('tools/test_discovery.py','tools/test_component_intelligence.py'):
+              assert source('HEAD',p)==source(production,p).replace('"v0.0.3.4"','"v0.0.3.5"')
+          assert source('HEAD','tools/test_foundation.py')==source(production,'tools/test_foundation.py').replace('27732f91aa2a69568945ce546cc2bae8ffc35e9b',candidate['tools/stack.py'].split()[2])
+          assert all(test_names('HEAD',p)==test_names(production,p) for p in tests)
+          assert sum(len(test_names('HEAD',p)) for p in tests)==51
+          assert test_names('HEAD','tools/test_structure_intelligence.py')==["test_T01_pinned_dirty_tree","test_T01_nested_roots_and_goal_boundaries","test_T01_excluded_entries_and_empty_repository","test_T02_legacy_context_and_previous","test_T02_source_free_and_explicit_modes","test_T02_strict_context_and_conflicts","test_T03_supported_rule_applicability","test_T03_unknown_and_missing_signal","test_T03_declarative_customization","test_T04_distinct_alternatives_tradeoffs","test_T04_unavailable_and_no_fabricated_feasibility","test_T05_authority_declarations_and_candidates","test_T05_constraint_precedence_and_authority_conflict","test_T06_review_status_and_scope","test_T06_no_dependency_inference","test_T07_portable_paths_and_collisions","test_T07_invalid_input_and_nonexecution","test_T07_budgets_before_expansion","test_T07_output_safety_and_failure","test_T08_inherited_registry_and_decisions","test_T09_schema_and_referential_integrity","test_T09_adaptive_profiles_and_determinism","test_T09_presentation_receipts_and_isolation","test_T11_code_stack_self_analysis"]
+          assert source('HEAD','SCOPE.md').endswith(source(production,'SCOPE.md'))
+          assert source('HEAD','AUDIT.md').startswith(source(production,'AUDIT.md'))
+          assert source('HEAD','state/README.md').startswith(source(production,'state/README.md'))
+          archive['v0.0.3.4']=production
+          actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in archive]).splitlines())}
+          assert actual==archive
+          workspace={"Brand-Identity":"31e770cadb67c2d70808b5165ce5477c25713419","Code-Stack":"6aa9820d11812cf132d2b8374a1aee1f2d175fbf","Lydite-Test-Vault":"e7ff0728d401fdc13b2d01a4e703d47c351eca92","Provenistem":"728d80a7f2439d342d4d1e2e0173dfb6e675c9ce","Veraphify":"e4daed2bf00c2d1e64a30082a127414056598a64","readme-hq":"d26eae2e24efdcbae4b2ce60b71ee78cd197dc02"}
+          actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in workspace]).splitlines())}
+          assert actual==workspace
+          print('CS-RSI-005 exact 15 paths; 18 protected; 51 inherited and 24 new named methods; seven historical snapshots and independent workspace pins preserved')
           PY
       - name: T13 Locked README and native documentation navigation
         shell: bash
@@ -135,6 +367,12 @@ jobs:
           actual=git('show','HEAD:README.md')
           expected=locked.replace('v0.0.3.4 (target) | Python 3.11+ | Git + Python | Standalone | Documentation update pending integration','v0.0.3.4 | Python 3.11+ | Git + Python | Standalone | Development; no release asserted').replace('Illustrative expected output. Exact walkthrough verification for this README remains pending.','Illustrative expected output. See the [documentation verification checkpoint](https://github.com/vixttha/Code-Stack/issues/9) for exact-revision walkthrough evidence.')
           expected=re.sub(r'https://github\.com/vixttha/Code-Stack/(?:blob|tree)/'+prior+r'/(?!README\.md(?:[)#]))','',expected)
+          historical=git('show','4a94d861e99355f4bc6f809a4190a933b532c65b:README.md')
+          assert historical==expected
+          assert 'Product direction — not yet implemented.' in historical
+          for old_text,new_text in [["| v0.0.3.4 | Python 3.11+ | Git + Python | Standalone | Development; no release asserted |","| v0.0.3.5 | Python 3.11+ | Git + Python | Standalone | Development; no release asserted |"],["| Current capability scope varies by version. | Product direction — not yet implemented. |","| Current capability scope varies by version. | Bounded static layout, placement and improvement advice; see [scope](SCOPE.md). |"],["The broader product direction is not a claim of shipped functionality.","Repository structure intelligence adds bounded advice from committed source or explicit project requirements, with separate observed and proposed structure. Full technology comparison, compatibility and migration remain future direction; no release or runtime validation is asserted."],["| `code-stack.json` | Structured observations, component intelligence and decisions. |","| `code-stack.json` | Structured observations, component and repository structure intelligence, and decisions. |"],["| Future intelligence | Technology comparisons, compatibility, migration and repository structure |","| Future intelligence | Technology comparisons, compatibility, decision history, new project technology selection and migration |"]]:
+              assert expected.count(old_text)==1
+              expected=expected.replace(old_text,new_text)
           assert actual==expected
           assert len(design['techniques'])==len(set(design['techniques']))==49
           assert design['documentation_version']=='v0.0.1' and design['target_product_version']=='v0.0.3.4'
@@ -183,8 +421,8 @@ jobs:
                       count+=1
               print('Pinned native navigation helpers verified',count,'local links and anchors; 49 active techniques; seven live workspace destinations')
           assert actual.count('```mermaid')==3
-          assert 'Product direction — not yet implemented.' in actual and '13 curated language comparison profiles' in actual
-          print('Locked draft adaptation is exact; static documentation verification is not a rendered reader review')
+          assert 'Bounded static layout, placement and improvement advice' in actual and '13 curated language comparison profiles' in actual
+          print('Locked historical draft and exact five owner-approved substitutions verified; static documentation verification is not a rendered reader review')
           PY
       - name: T14 Exact documented quickstart and receipt
         shell: bash
@@ -208,10 +446,10 @@ jobs:
               registry=json.loads((out/'code-stack.json').read_text(encoding='utf-8'))
               receipt=json.loads((out/'receipt.json').read_text(encoding='utf-8'))
               for data in (registry,receipt):
-                  assert data['package_version']=='v0.0.3.4' and data['template_version']=='v0.0.3'
+                  assert data['package_version']=='v0.0.3.5' and data['template_version']=='v0.0.3'
                   assert data['source_commit']=='cff996c2aaeead670f0d6dec42a5e386ade12c92'
               assert registry['schema_version']==3 and receipt['runtime_validated'] is False
-              assert 'package v0.0.3.4' in (out/'REPORT.md').read_text(encoding='utf-8')
+              assert 'package v0.0.3.5' in (out/'REPORT.md').read_text(encoding='utf-8')
               assert receipt['outputs_sha256']=={p:hashlib.sha256((out/p).read_bytes()).hexdigest() for p in ('REPORT.md','code-stack.json')}
               assert git('rev-parse','main',cwd=repo)=='cff996c2aaeead670f0d6dec42a5e386ade12c92' and git('status','--porcelain',cwd=repo)==''
               print('Documented quickstart produced all three artifacts with exact source/version/digest bindings; target unchanged')
