@@ -42,7 +42,13 @@ class OneWayBoundaryTests(unittest.TestCase):
                         for alias in node.names:
                             self.assertIn(alias.name.split(".")[0], ALLOWED, alias.name)
                     elif isinstance(node, ast.ImportFrom):
-                        self.assertIn((node.module or "").split(".")[0], ALLOWED)
+                        if node.module == "os":
+                            self.assertEqual(tool.name, "library.py")
+                            self.assertEqual(node.level, 0)
+                            self.assertEqual([(a.name, a.asname) for a in node.names],
+                                             [("scandir", None)])
+                        else:
+                            self.assertIn((node.module or "").split(".")[0], ALLOWED)
                     elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                         self.assertNotIn(node.func.id, {"eval", "exec", "__import__"})
 
@@ -60,6 +66,21 @@ class OneWayBoundaryTests(unittest.TestCase):
                      "No runtime dependency", "NAMESPACE_COLLISION",
                      "No automatic synchronization"):
             self.assertIn(rule, text)
+
+    def test_narrow_scandir_exception_has_no_general_os_import(self):
+        tree = ast.parse((TOOLS / "library.py").read_text(encoding="utf-8"))
+        imports = [node for node in ast.walk(tree)
+                   if isinstance(node, ast.ImportFrom) and node.module == "os"]
+        self.assertEqual(len(imports), 1)
+        self.assertEqual([(a.name, a.asname) for a in imports[0].names],
+                         [("scandir", None)])
+        calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name) and node.func.id == "scandir"]
+        self.assertEqual(len(calls), 1)
+        helpers = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                   and node.name == "iter_local_entries"]
+        self.assertEqual(len(helpers), 1)
+        self.assertIn(calls[0], list(ast.walk(helpers[0])))
 
 
 if __name__ == "__main__":

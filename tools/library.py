@@ -13,11 +13,15 @@ import sys
 import tempfile
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from os import scandir
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).absolute().parents[1]
 DECISION_STATES = {"adopted", "parked", "rejected", "superseded", "duplicate", "retired"}
 MAX_RECORD_BYTES = 65536
 MAX_RECORD_FILES = 10000
+MAX_SCHEMA_BYTES = 64 * 1024
+MAX_CORE_INPUT_BYTES = 128 * 1024 * 1024
+MAX_INDEX_BYTES = 16 * 1024 * 1024
 MAX_JSON_DEPTH = 96
 # Bound exponent magnitude without expanding scientific notation into strings.
 MAX_DECIMAL_EXPONENT = MAX_RECORD_BYTES
@@ -58,7 +62,7 @@ def schema_issues(spec, where):
         else:
             try:
                 re.compile(spec["pattern"])
-            except re.error:
+            except (re.error, OverflowError):
                 issues.append(f"{where}: invalid pattern")
     props = spec.get("properties", {})
     if not isinstance(props, dict):
@@ -174,9 +178,11 @@ def shape(value, schema, where):
              "integer": lambda x: type(x) is int}
     if kind in types and not types[kind](value):
         return [f"{where}: expected {kind}"]
-    if "const" in schema and (type(value) is not type(schema["const"]) or value != schema["const"]):
+    if "const" in schema and (type(value) is not type(schema["const"]) or
+                              json_identity(value) != json_identity(schema["const"])):
         issues.append(f"{where}: const mismatch")
-    if "enum" in schema and value not in schema["enum"]:
+    if "enum" in schema and not any(json_identity(value) == json_identity(item)
+                                    for item in schema["enum"]):
         issues.append(f"{where}: invalid enum value")
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
@@ -206,13 +212,82 @@ def shape(value, schema, where):
 
 
 def safe_repo_path(value):
-    return (isinstance(value, str) and bool(value) and
+    if not (isinstance(value, str) and value and valid_unicode(value) and
             "\\" not in value and not PurePosixPath(value).is_absolute() and
             not PureWindowsPath(value).drive and
             not PureWindowsPath(value).is_absolute() and
             not any(c in value for c in '<>:"|?*') and
-            not any(ord(c) < 32 or ord(c) == 127 for c in value) and
-            all(p not in ("", ".", "..") for p in value.split("/")))
+            not any(ord(c) < 32 or 127 <= ord(c) <= 159 or
+                    ord(c) in (0x061c, 0x200e, 0x200f) or
+                    0x2028 <= ord(c) <= 0x202e or
+                    0x2066 <= ord(c) <= 0x2069 for c in value)):
+        return False
+    for part in value.split("/"):
+        if not part.strip() or part in (".", "..") or part.endswith((".", " ")):
+            return False
+        # Windows devices remain reserved when followed by an extension.
+        stem = part.split(".", 1)[0].rstrip(" ").upper()
+        if re.fullmatch(r"(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9\u00b9\u00b2\u00b3]|LPT[1-9\u00b9\u00b2\u00b3])", stem):
+            return False
+    return True
+
+def _linked_metadata(info):
+    return (stat.S_ISLNK(info.st_mode) or
+            bool(getattr(info, "st_file_attributes", 0) &
+                 getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)))
+
+
+def inspect_managed_path(path, *, kind="file", allow_missing=False):
+    """Inspect a stable local path in lexical ancestor order, without resolving it.
+
+    Return the leaf lstat result, or None for an allowed absent component.
+    All existing ancestors must be plain directories; a managed regular
+    file must have one link. A leaf directory is allowed only when requested.
+    No content is read, and unexpected metadata errors are not swallowed.
+    This preflight cannot isolate concurrent filesystem changes.
+    """
+    if kind not in ("file", "directory", "file-or-directory"):
+        raise ValueError("unknown managed path kind")
+    path = Path(path)
+    # A drive-relative Windows spelling can require implicit drive resolution.
+    if path.drive and not path.is_absolute():
+        raise ValueError(f"drive-relative managed path is not supported: {path}")
+    path = path.absolute()
+    if not path.is_absolute():
+        raise ValueError(f"managed path must have an absolute anchor: {path}")
+    # In particular, do not collapse '..' before inspecting earlier components.
+    for candidate in (*reversed(path.parents), path):
+        try:
+            info = candidate.lstat()
+        except FileNotFoundError:
+            if allow_missing:
+                return None
+            raise
+        if _linked_metadata(info):
+            raise ValueError(f"linked or reparse managed path: {candidate}")
+        if candidate != path:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError(f"managed path ancestor is not a directory: {candidate}")
+            continue
+        if stat.S_ISDIR(info.st_mode):
+            if kind in ("directory", "file-or-directory"):
+                return info
+        elif stat.S_ISREG(info.st_mode):
+            if info.st_nlink != 1:
+                raise ValueError(f"linked managed file: {candidate}")
+            if kind in ("file", "file-or-directory"):
+                return info
+        raise ValueError(f"wrong-type managed path: {candidate}")
+
+
+def implicit_catalog_root(parser):
+    """Refuse an unsafe launcher before choosing its default catalog."""
+    try:
+        inspect_managed_path(Path(__file__))
+    except (ValueError, OSError) as exc:
+        parser.error(f"unsafe implicit catalog launcher; specify --root explicitly: {exc}")
+    return ROOT
+
 
 def has_link_component(root, path):
     """Reject pre-existing symlinks along template-owned input/output paths.
@@ -230,33 +305,75 @@ def has_link_component(root, path):
     return False
 
 
-def read_records(root, section, schema):
+def iter_local_entries(folder):
+    """Incremental local directory enumeration; callers enforce their own limits."""
+    with scandir(folder) as entries:
+        for entry in entries:
+            yield folder / entry.name
+
+
+def bounded_managed_bytes(path, limit, *, budget=None, label="input"):
+    """Bound reads by actual bytes, charging a shared budget before parsing."""
+    info = inspect_managed_path(path)
+    if info.st_size > limit:
+        raise ValueError(f"{path}: oversize {label}")
+    remaining = limit if budget is None else budget[0]
+    if remaining < 0 or info.st_size > remaining:
+        raise ValueError(f"{path}: aggregate core input budget exceeded")
+    with path.open("rb") as stream:
+        raw = stream.read(min(limit, remaining) + 1)
+    if budget is not None:
+        budget[0] -= len(raw)
+        if budget[0] < 0:
+            raise ValueError(f"{path}: aggregate core input budget exceeded")
+    if len(raw) > limit:
+        raise ValueError(f"{path}: oversize {label}")
+    return raw
+
+
+def bounded_managed_text(path, limit, *, budget=None, label="input"):
+    # Preserve Path.read_text's previous universal-newline behavior.
+    text = bounded_managed_bytes(path, limit, budget=budget, label=label).decode("utf-8").replace("\r\n", "\n")
+    if label in ("schema", "record") and "\r" in text:
+        raise ValueError("bare CR in JSON input")
+    return text.replace("\r", "\n")
+
+
+def read_records(root, section, schema, budget=None):
     problems, records = [], {}
     folder = root / section / "records"
-    if has_link_component(root, folder):
-        return [f"{section}/records: symlink component is forbidden"], records
-    if not folder.is_dir():
-        return [f"missing {section}/records directory"], records
+    if budget is None:
+        budget = [MAX_CORE_INPUT_BYTES]
     try:
-        entries = sorted(folder.iterdir())
+        inspect_managed_path(folder, kind="directory")
+        entries = []
+        for path in iter_local_entries(folder):
+            if len(entries) >= MAX_RECORD_FILES:
+                return [f"{section}/records: too many entries"], records
+            entries.append(path)
+        if len({path.name.casefold() for path in entries}) != len(entries):
+            return [f"{section}/records: case-colliding record filenames"], records
+        entries.sort()
+    except ValueError as exc:
+        return [f"{section}/records: symlink component is forbidden or unsafe: {exc}"], records
+    except FileNotFoundError:
+        return [f"missing {section}/records directory"], records
     except OSError as exc:
         return [f"{section}/records: unreadable directory: {exc}"], records
-    if len(entries) > MAX_RECORD_FILES:
-        return [f"{section}/records: too many entries"], records
     for path in entries:
-        if has_link_component(root, path):
-            problems.append(f"{path}: symlink record entry forbidden")
+        try:
+            inspect_managed_path(path)
+        except (ValueError, OSError) as exc:
+            problems.append(f"{path}: symlink record entry forbidden or unexpected record entry: {exc}")
             continue
         if path.name == ".gitkeep":
             continue
-        if not path.is_file() or path.suffix != ".json":
+        if path.suffix != ".json":
             problems.append(f"{path}: unexpected record entry")
             continue
         try:
-            if path.stat().st_size > MAX_RECORD_BYTES:
-                problems.append(f"{path}: oversize record")
-                continue
-            row = parse_json(path.read_text(encoding="utf-8"))
+            row = parse_json(bounded_managed_text(path, MAX_RECORD_BYTES,
+                                                  budget=budget, label="record"))
         except (ValueError, OSError, RecursionError) as exc:
             problems.append(f"{path}: bad JSON: {exc}")
             continue
@@ -283,24 +400,94 @@ def read_records(root, section, schema):
     return problems, records
 
 
-def validate(root=ROOT):
+def core_record_structure(spec):
+    """Retain canonical field types and required fields, not host ID policies.
+
+    Host schemas may extend or constrain records. They may not remove the
+    structural guarantees on which the core semantic checks and views rely.
+    """
+    result = {key: spec[key] for key in ("type", "required") if key in spec}
+    if "properties" in spec:
+        result["properties"] = {key: core_record_structure(child)
+                                for key, child in spec["properties"].items()}
+    if "items" in spec:
+        result["items"] = core_record_structure(spec["items"])
+    return result
+
+
+def canonical_text_issues(value, spec, where):
+    """Reject whitespace-only required canonical text, without changing host extension fields."""
+    if isinstance(value, str):
+        if spec.get("minLength", 0) > 0 and not value.strip():
+            return [f"{where}: canonical text must not be blank"]
+    elif isinstance(value, dict):
+        return [issue for key, child in spec.get("properties", {}).items()
+                if key in value and key != "categories"
+                for issue in canonical_text_issues(value[key], child, f"{where}.{key}")]
+    elif isinstance(value, list) and "items" in spec:
+        return [issue for i, item in enumerate(value)
+                for issue in canonical_text_issues(item, spec["items"], f"{where}[{i}]")]
+    return []
+
+
+def valid_decision_timestamp(value):
+    if not isinstance(value, str) or re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value) is None:
+        return False
+    year, month, day, hour, minute, second = (int(part) for part in re.findall(r"[0-9]+", value))
+    if not (1 <= year <= 9999 and 1 <= month <= 12 and
+            0 <= hour < 24 and 0 <= minute < 60 and 0 <= second < 60):
+        return False
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    return 1 <= day <= days[month - 1]
+
+
+def _testing_issues(ident, test):
+    """Shared outcome prerequisites; record-specific evidence rules stay separate."""
     problems = []
-    # Inspect path components before opening schemas or indexes.
+    if test.get("status") == "tested" and (
+        test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
+        not test.get("refs")):
+        problems.append(f"{ident}: tested without outcome and references")
+    if test.get("status") != "tested" and "outcome" in test:
+        problems.append(f"{ident}: premature testing outcome")
+    return problems
+
+
+def validate(root=ROOT):
+    root = Path(root)
+    problems = []
+    budget = [MAX_CORE_INPUT_BYTES]
+    # Inspect both sections before opening schemas or generated views.
     for section, filename in (("ideas", "idea"), ("features", "feature")):
         for candidate in (f"{section}/schema/v1/{filename}.schema.json",
                           f"{section}/INDEX.md"):
-            if has_link_component(root, root / candidate):
-                problems.append(f"{candidate}: symlink component forbidden")
+            try:
+                index_path = candidate.endswith("/INDEX.md")
+                inspect_managed_path(root / candidate,
+                                     kind="file-or-directory" if index_path else "file",
+                                     allow_missing=index_path)
+            except ValueError as exc:
+                problems.append(f"{candidate}: symlink component forbidden or unsafe: {exc}")
+            except OSError as exc:
+                problems.append(f"{candidate}: schema unavailable or invalid or index inaccessible: {exc}")
     if problems:
         return problems, {}, {}
     try:
-        idea_schema = parse_json((root / "ideas/schema/v1/idea.schema.json").read_text(encoding="utf-8"))
-        feat_schema = parse_json((root / "features/schema/v1/feature.schema.json").read_text(encoding="utf-8"))
+        idea_schema = parse_json(bounded_managed_text(
+            root / "ideas/schema/v1/idea.schema.json", MAX_SCHEMA_BYTES,
+            budget=budget, label="schema"))
+        feat_schema = parse_json(bounded_managed_text(
+            root / "features/schema/v1/feature.schema.json", MAX_SCHEMA_BYTES,
+            budget=budget, label="schema"))
     except (ValueError, OSError, RecursionError) as exc:
         return [f"schema unavailable or invalid: {exc}"], {}, {}
     for name, spec in (("ideas", idea_schema), ("features", feat_schema)):
         if not within_depth(spec):
             problems.append(f"{name}: schema nesting exceeds {MAX_JSON_DEPTH}")
+        if not valid_unicode(spec):
+            problems.append(f"{name}: schema contains invalid Unicode (unpaired surrogate)")
     if problems:
         return problems, {}, {}
     for path, schema in (("ideas", idea_schema), ("features", feat_schema)):
@@ -309,30 +496,57 @@ def validate(root=ROOT):
             problems.append(f"{path}: schema dialect changed")
     if problems:
         return problems, {}, {}
-    p, ideas = read_records(root, "ideas", idea_schema)
+    p, ideas = read_records(root, "ideas", idea_schema, budget)
     problems.extend(p)
-    p, feats = read_records(root, "features", feat_schema)
+    p, feats = read_records(root, "features", feat_schema, budget)
     problems.extend(p)
+    # Validate semantic prerequisites independently of custom schema policy.
+    # Keep custom safe IDs and extensions supported; never execute semantic
+    # checks against structurally incompatible canonical fields.
+    structure_errors = []
+    for kind, rows in (("idea", ideas), ("feature", feats)):
+        structure = core_record_structure(COMPARE_STANDARD[kind])
+        for ident, row in rows.items():
+            structure_errors.extend(shape(row, structure, ident))
+            structure_errors.extend(canonical_text_issues(row, COMPARE_STANDARD[kind], ident))
+    if structure_errors:
+        return problems + ["unsupported custom catalog structure: " + issue
+                           for issue in structure_errors], ideas, feats
+    problems.extend(_idea_semantic_issues(ideas))
+    problems.extend(_feature_semantic_issues(ideas, feats))
+    return problems, ideas, feats
+
+
+def _idea_semantic_issues(ideas):
+    problems = []
     for ident, row in ideas.items():
+        decision = row.get("decision")
+        if decision is not None and not valid_decision_timestamp(decision["decided_at"]):
+            problems.append(f"{ident}: invalid decision timestamp")
         if row.get("lifecycle_status") in DECISION_STATES and "decision" not in row:
             problems.append(f"{ident}: decision-bearing state without recorded decision")
         if row.get("lifecycle_status") not in DECISION_STATES and "decision" in row:
             problems.append(f"{ident}: premature decision on non-decision state")
         test = row.get("testing") or {}
-        if test.get("status") == "tested" and (
-            test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
-            not test.get("refs")):
-            problems.append(f"{ident}: tested without outcome and references")
-        if test.get("status") != "tested" and "outcome" in test:
-            problems.append(f"{ident}: premature testing outcome")
+        problems.extend(_testing_issues(ident, test))
         if test.get("status") == "tested" and not row.get("evidence"):
             problems.append(f"{ident}: tested idea without evidence")
+        if (test.get("status") == "tested" and test.get("outcome") == "pass" and
+                not any(ev.get("relation") == "supports" for ev in row.get("evidence", []))):
+            problems.append(f"{ident}: passing idea test without supporting evidence")
         for target in row.get("related_ideas", []):
             if target == ident or target not in ideas:
                 problems.append(f"{ident}: missing or self-linked idea {target}")
         for ev in row.get("evidence", []):
+            if re.fullmatch(r"[a-f0-9]{40}", ev["commit"]) is None:
+                problems.append(f"{ident}: invalid evidence commit format")
             if not safe_repo_path(ev.get("path")):
                 problems.append(f"{ident}: unsafe evidence path")
+    return problems
+
+
+def _feature_semantic_issues(ideas, feats):
+    problems = []
     compatible_states = {
         "proposed": {"not_planned"},
         "planned": {"not_planned", "planned"},
@@ -353,12 +567,7 @@ def validate(root=ROOT):
             if target not in ideas:
                 problems.append(f"{ident}: unresolved idea {target}")
         test = row.get("testing") or {}
-        if test.get("status") == "tested" and (
-            test.get("outcome") not in {"pass", "fail", "mixed", "inconclusive"} or
-            not test.get("refs")):
-            problems.append(f"{ident}: tested without outcome and references")
-        if test.get("status") != "tested" and "outcome" in test:
-            problems.append(f"{ident}: premature testing outcome")
+        problems.extend(_testing_issues(ident, test))
         if test.get("status") == "tested" and not any(
                 e.get("kind") in ("test", "audit") and e.get("source_sha") and
                 e.get("source_path") and e.get("receipt")
@@ -370,12 +579,14 @@ def validate(root=ROOT):
                 not any(e.get("kind") in ("test", "audit") for e in row.get("evidence", []))):
                 problems.append(f"{ident}: unsupported verified claim")
         for ev in row.get("evidence", []):
+            if re.fullmatch(r"[a-f0-9]{40}", ev["source_sha"]) is None:
+                problems.append(f"{ident}: invalid evidence source SHA format")
             if not safe_repo_path(ev.get("source_path")):
                 problems.append(f"{ident}: unsafe evidence path")
-    return problems, ideas, feats
+    return problems
 
 
-def cell(text):
+def legacy_cell(text):
     """Escape record text as plain data inside a GitHub Markdown table."""
     value = (str(text).replace("&", "&amp;").replace("<", "&lt;")
              .replace(">", "&gt;").replace("|", "&#124;")
@@ -384,16 +595,47 @@ def cell(text):
         value = value.replace(ch, "\\" + ch)
     return value
 
-def record_link(ident):
+def _markdown_control(ch):
+    code = ord(ch)
+    return (code < 32 or 127 <= code <= 159 or
+            code in (0x061c, 0x200e, 0x200f) or
+            0x2028 <= code <= 0x202e or 0x2066 <= code <= 0x2069)
+
+
+def _diagnostic_text(value):
+    """Render unsafe terminal controls visibly without changing ordinary text."""
+    return "".join("\\u%04x" % ord(ch) if _markdown_control(ch) else ch
+                   for ch in str(value))
+
+
+def cell(text):
+    """Escape record text and prevent GFM bare autolinks in new views."""
+    value = "".join(ch if not _markdown_control(ch)
+                    else " " if ch in "\r\n" else "\\u%04x" % ord(ch)
+                    for ch in str(text))
+    value = legacy_cell(value)
+    # Encode delimiters only where needed, preserving ordinary punctuation.
+    value = re.sub(r"(?i)(https?):(?=//)", r"\1&#58;", value)
+    value = re.sub(r"(?i)www\.", lambda match: match[0][:-1] + "&#46;", value)
+    return value.replace("@", "&#64;")
+
+
+def _report_plain(value):
+    """Preserve existing report-specific visible C0/DEL escapes."""
+    return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127 else
+                        f"\\x{ord(ch):02x}" for ch in value))
+
+
+def record_link(ident, *, legacy=False):
     """Only portable, unambiguous filename segments may become Markdown links."""
     if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", ident)
             or PureWindowsPath(ident + ".json").is_reserved()):
         raise ValueError(f"unsafe record ID for clickable navigation: {ident!r}; "
                          "retain the legacy index until the host reviews its identifier policy")
-    return f"[{cell(ident)}](records/{ident}.json)"
+    return f"[{(legacy_cell if legacy else cell)(ident)}](records/{ident}.json)"
 
 
-def index(kind, rows, *, linked=True):
+def index(kind, rows, *, linked=True, legacy=False):
     name = "Ideas" if kind == "ideas" else "Features"
     prefix = "IDEA" if kind == "ideas" else "FEAT"
     singular = "idea" if kind == "ideas" else "feature"
@@ -405,63 +647,87 @@ def index(kind, rows, *, linked=True):
                "`python tools/library.py build`."), "",
               f"| ID | {singular.title()} | Lifecycle | Implementation |",
               "| --- | --- | --- | --- |"]
+    size = sum(len(line.encode("utf-8", errors="strict")) + 1 for line in output)
+    if size > MAX_INDEX_BYTES:
+        raise ValueError("derived index exceeds byte limit")
     for ident, data in sorted(rows.items()):
-        identifier = record_link(ident) if linked else cell(ident)
-        output.append(f"| {identifier} | {cell(data.get('title', ''))} | "
-                      f"{cell(data.get('lifecycle_status', ''))} | "
-                      f"{cell(data.get('implementation_status', ''))} |")
+        render = legacy_cell if legacy else cell
+        identifier = record_link(ident, legacy=legacy) if linked else render(ident)
+        line = (f"| {identifier} | {render(data.get('title', ''))} | "
+                f"{render(data.get('lifecycle_status', ''))} | "
+                f"{render(data.get('implementation_status', ''))} |")
+        size += len(line.encode("utf-8", errors="strict")) + 1
+        if size > MAX_INDEX_BYTES:
+            raise ValueError("derived index exceeds byte limit")
+        output.append(line)
     return "\n".join(output) + "\n"
 
 
 def index_matches(kind, rows, actual):
     """Accept only complete, accurate legacy or clickable renderings."""
-    if actual == index(kind, rows, linked=False):
+    if any(actual == index(kind, rows, linked=False, legacy=legacy)
+           for legacy in (False, True)):
         return True
     try:
-        return actual == index(kind, rows)
+        return any(actual == index(kind, rows, legacy=legacy)
+                   for legacy in (False, True))
     except ValueError:
         # Customized legacy IDs can remain readable without manufacturing unsafe links.
         return False
 
 
 def replace_indexes(root, encoded):
-    """Stage both views, then replace individually with best-effort rollback.
+    """Stage both views, preserving originals exposed to later failure.
 
     Requires an isolated, non-concurrently modified catalog. Not a multi-file
     atomic transaction or crash/power-loss recovery protocol.
     """
     plans = []
     staged = []
-    committed = []
+    rollback = []
     retained = set()
+    # Arm cleanup protection before an original can move, including an
+    # interruption inside Path.replace before it returns to Python.
+    at_risk = set()
+    settled = False
     problems = []
     try:
         for kind, content in encoded.items():
             path = root / kind / "INDEX.md"
-            try:
-                mode = path.lstat().st_mode
-            except FileNotFoundError:
-                mode = None
-            if mode is not None and not stat.S_ISREG(mode):
-                raise OSError("index output is not a regular file")
+            if len(content) > MAX_INDEX_BYTES:
+                raise ValueError("derived index exceeds byte limit")
+            info = inspect_managed_path(path, allow_missing=True)
+            mode = None if info is None else info.st_mode
             if mode is not None and not mode & stat.S_IWUSR:
                 raise PermissionError("index output is read-only")
+            # Bound and verify both existing primary streams before staging.
+            # No supplementary streams are read or copied.
+            if info is not None:
+                bounded_managed_bytes(path, MAX_INDEX_BYTES, label="index")
             plans.append((path, content, mode))
         for path, content, mode in plans:
             directory = Path(tempfile.mkdtemp(prefix=".provenistem-index-", dir=path.parent))
             staged.append((path, directory, mode))
-            if mode is not None:
-                shutil.copy2(path, directory / "previous")
             new = directory / "new"
             new.write_bytes(content)
             if mode is not None:
                 new.chmod(stat.S_IMODE(mode))
-        for path, directory, mode in staged:
+        for position, (path, directory, mode) in enumerate(staged):
+            needs_rollback = position < len(staged) - 1
+            # The final original stays in place until its direct replacement.
+            # Earlier originals move within their own parent filesystem.
+            if needs_rollback and mode is not None:
+                at_risk.add(directory)
+                path.replace(directory / "previous")
+                # Register the moved original even if publishing new fails.
+                rollback.append((path, directory, mode))
             (directory / "new").replace(path)
-            committed.append((path, directory, mode))
-    except OSError as exc:
+            if needs_rollback and mode is None:
+                rollback.append((path, directory, mode))
+        settled = True
+    except (OSError, ValueError) as exc:
         problems.append(f"{path}: index update failed: {exc}")
-        for path, directory, mode in reversed(committed):
+        for path, directory, mode in reversed(rollback):
             try:
                 if mode is None:
                     path.unlink()
@@ -473,7 +739,21 @@ def replace_indexes(root, encoded):
                          else f"previous bytes at {directory / 'previous'}")
                 problems.append(f"{path}: rollback failed: {rollback_error}; {prior}; "
                                 f"recovery directory retained: {directory}")
+        settled = True
     finally:
+        if not settled:
+            # Unexpected unwinding (including interrupted rollback) must not
+            # delete a possible original. Do not probe or move it again here:
+            # the prior operation may have completed before interruption.
+            retained.update(at_risk)
+            if at_risk:
+                for issue in problems:
+                    print(issue, file=sys.stderr, flush=True)
+                for path, directory, _ in staged:
+                    if directory in at_risk:
+                        print(f"{path}: interrupted index update; recovery directory retained: "
+                              f"{directory}; possible original at {directory / 'previous'}; "
+                              "stop and reconcile manually", file=sys.stderr, flush=True)
         for path, directory, _ in staged:
             if directory not in retained:
                 try:
@@ -509,9 +789,7 @@ def validate_context(root, ideas, features):
             problem(path, f"context inspection failed: {ascii(str(exc))}")
             return False
         # Reject junctions and other Windows reparse points as well as symlinks.
-        linked = stat.S_ISLNK(info.st_mode) or (
-            getattr(info, "st_file_attributes", 0) &
-            getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+        linked = _linked_metadata(info)
         expected = stat.S_ISDIR if directory else stat.S_ISREG
         if linked or not expected(info.st_mode) or (not directory and info.st_nlink > 1):
             problem(path, "linked or wrong-type context entry")
@@ -527,9 +805,8 @@ def validate_context(root, ideas, features):
             continue
         entries = []
         try:
-            # Use the existing pathlib boundary. Retain at most the configured
-            # number of paths; pathlib may enumerate directory names eagerly.
-            for path in folder.iterdir():
+            # Incrementally enumerate and retain only the configured number of paths.
+            for path in iter_local_entries(folder):
                 if len(entries) >= MAX_RECORD_FILES:
                     problem(folder, "too many context entries")
                     break
@@ -549,6 +826,13 @@ def validate_context(root, ideas, features):
                         continue
                     folded_entries.add(folded)
                     if not inspect(path):
+                        continue
+                    if path.name == ".gitkeep":
+                        try:
+                            if path.lstat().st_size != 0:
+                                problem(path, "context placeholder must be empty")
+                        except OSError as exc:
+                            problem(path, f"context placeholder inspection failed: {ascii(str(exc))}")
                         continue
                     ident = path.stem
                     if path.suffix != ".md":
@@ -599,10 +883,15 @@ def validate_context(root, ideas, features):
 
 
 def run(root, action):
-    problems, ideas, feats = validate(root)
+    root = Path(root)
+    return _run_validated(root, action, *validate(root))
+
+
+def _run_validated(root, action, problems, ideas, feats):
+    """Render/check indexes using the validation result from this operation."""
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
         return 1
     records = {"ideas": ideas, "features": feats}
     if action == "build":
@@ -617,42 +906,52 @@ def run(root, action):
                 print(f"FAIL: {kind}/INDEX.md: invalid Unicode (unpaired surrogate)")
                 return 1
             except ValueError as exc:
-                print(f"FAIL: {kind}/INDEX.md: {exc}")
+                print(f"FAIL: {kind}/INDEX.md: {_diagnostic_text(exc)}")
                 return 1
         problems.extend(replace_indexes(root, encoded))
     else:
         for kind, rows in records.items():
             path = root / kind / "INDEX.md"
             try:
-                if not path.is_file() or not index_matches(kind, rows, path.read_text(encoding="utf-8")):
+                info = inspect_managed_path(path, kind="file-or-directory", allow_missing=True)
+                if (info is None or not stat.S_ISREG(info.st_mode) or
+                        not index_matches(kind, rows, bounded_managed_text(
+                            path, MAX_INDEX_BYTES, label="index"))):
                     problems.append(f"{kind}/INDEX.md: stale or missing; run build")
             except UnicodeDecodeError as exc:
                 problems.append(f"{kind}/INDEX.md: invalid UTF-8 at byte {exc.start}: "
                                 f"{exc.reason}; run build")
-            except OSError as exc:
+            except (OSError, ValueError) as exc:
                 problems.append(f"{kind}/INDEX.md: index read failed: {exc}")
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
         return 1
     print(f"PASS: {len(ideas)} ideas, {len(feats)} features, index {action}; "
           "STRUCTURE ONLY — no external evidence or authority verified")
     return 0
 
 
-def check_context(root):
-    """Opt-in dossier checks before the unchanged ordinary check."""
+def _check_options(root, *, expect_empty=False, context=False):
+    """Validate once; retain empty, context and index check ordering."""
+    root = Path(root)
     problems, ideas, feats = validate(root)
-    if not problems:
-        problems = validate_context(root, ideas, feats)
     if problems:
-        for issue in problems:
-            print("FAIL:", issue)
+        return _run_validated(root, "check", problems, ideas, feats)
+    if expect_empty and (ideas or feats):
+        print("FAIL: starter must contain zero canonical records")
         return 1
-    result = run(root, "check")
-    if result == 0:
+    if context:
+        problems = validate_context(root, ideas, feats)
+    result = _run_validated(root, "check", problems, ideas, feats)
+    if result == 0 and context:
         print("context checked; STRUCTURE ONLY — no dossier claims verified")
     return result
+
+
+def check_context(root):
+    """Opt-in dossier checks before the ordinary index check."""
+    return _check_options(root, context=True)
 
 
 def reconcile(root, title):
@@ -664,7 +963,10 @@ def reconcile(root, title):
     problems, ideas, feats = validate(root)
     if problems:
         for issue in problems:
-            print("FAIL:", issue)
+            print("FAIL:", _diagnostic_text(issue))
+        return 1
+    if ideas.keys() & feats.keys():
+        print("FAIL: ambiguous record ID across Ideas and Features")
         return 1
     rows = {**ideas, **feats}
     def normalized(value):
@@ -684,9 +986,12 @@ def reconcile(root, title):
     for kind, records in (("ideas", ideas), ("features", feats)):
         path = root / kind / "INDEX.md"
         try:
-            if not path.is_file() or not index_matches(kind, records, path.read_text(encoding="utf-8")):
+            info = inspect_managed_path(path, kind="file-or-directory", allow_missing=True)
+            if (info is None or not stat.S_ISREG(info.st_mode) or
+                    not index_matches(kind, records, bounded_managed_text(
+                        path, MAX_INDEX_BYTES, label="index"))):
                 stale.append(kind)
-        except (OSError, UnicodeError):
+        except (OSError, ValueError):
             stale.append(kind)
     result = {
         "scope": "literal candidates only; owner review required",
@@ -751,10 +1056,7 @@ def relationship_markdown(report):
               ("referenced_ideas", "Referenced ideas (related_ideas)"),
               ("referencing_ideas", "Referencing ideas (reverse related_ideas)"))
 
-    def plain(value):
-        # Keep control characters visible as data, never Markdown syntax.
-        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127
-                            else f"\\x{ord(ch):02x}" for ch in value))
+    plain = _report_plain
 
     def line(row):
         link = f"[{plain(row['id'])}]({row['path']})"
@@ -844,9 +1146,7 @@ def priority_path(root, path, directory=False, optional=False):
             raise ValueError(f"missing priority input: {path.relative_to(root)}")
         want_dir = i < len(parts) - 1 or directory
         expected = stat.S_ISDIR if want_dir else stat.S_ISREG
-        if (stat.S_ISLNK(info.st_mode) or not expected(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0) or
+        if (_linked_metadata(info) or not expected(info.st_mode) or
                 (not want_dir and info.st_nlink > 1)):
             raise ValueError(f"linked or wrong-type priority input: {candidate.relative_to(root)}")
     return True
@@ -867,7 +1167,7 @@ def priority_bytes(root, path, limit):
 def priority_entries(root, folder):
     priority_path(root, folder, directory=True)
     entries = []
-    for path in folder.iterdir():
+    for path in iter_local_entries(folder):
         if len(entries) >= MAX_RECORD_FILES:
             raise ValueError(f"too many priority inputs: {folder.relative_to(root)}")
         entries.append(path)
@@ -876,16 +1176,20 @@ def priority_entries(root, folder):
     return entries
 
 
+def _update_catalog_digest(digest, path, raw):
+    """Frame the same normalized catalog path and bytes for each independent read."""
+    for part in (path.encode("utf-8"), raw):
+        digest.update(len(part).to_bytes(8, "big"))
+        digest.update(part)
+
+
 def priority_catalog(root):
     """Validate and fingerprint a stable host snapshot; not an atomic FS boundary."""
     # Check lexical ancestors before any catalog read. Do not resolve the
     # supplied root first: resolution would conceal a pre-existing link.
     for ancestor in reversed(root.absolute().parents):
         info = ancestor.lstat()
-        if (not stat.S_ISDIR(info.st_mode) or
-                stat.S_ISLNK(info.st_mode) or
-                getattr(info, "st_file_attributes", 0) &
-                getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        if not stat.S_ISDIR(info.st_mode) or _linked_metadata(info):
             raise ValueError("linked or wrong-type ancestor of priority catalog root")
     files = {}
     for section, singular in (("ideas", "idea"), ("features", "feature")):
@@ -904,8 +1208,14 @@ def priority_catalog(root):
             folder = context / section
             if priority_path(root, folder, directory=True, optional=True):
                 for path in priority_entries(root, folder):
+                    if path.name == ".gitkeep":
+                        priority_path(root, path)
+                        if path.lstat().st_size != 0:
+                            raise ValueError("context placeholder must be empty")
+                        continue
                     files[path] = MAX_DOSSIER_BYTES
-    # Check bounded regular inputs before the legacy validator reads them.
+    # Preserve strict text preflight across all selected inputs before semantic
+    # validation. This pass has distinct failure ordering and is not a cache.
     for path, limit in files.items():
         priority_bytes(root, path, limit)
     problems, ideas, features = validate(root)
@@ -913,6 +1223,8 @@ def priority_catalog(root):
         problems = validate_context(root, ideas, features)
     if problems:
         raise ValueError("; ".join(problems))
+    if ideas.keys() & features.keys():
+        raise ValueError("ambiguous record ID across Ideas and Features")
     for ident in list(ideas) + list(features):
         record_link(ident)
     digest = hashlib.sha256()
@@ -920,11 +1232,8 @@ def priority_catalog(root):
     refs = set()
     for path, limit in sorted(files.items(), key=lambda item: item[0].relative_to(root).as_posix()):
         rel = path.relative_to(root).as_posix()
-        name = rel.encode("utf-8")
         raw = priority_bytes(root, path, limit)
-        for part in (name, raw):
-            digest.update(len(part).to_bytes(8, "big"))
-            digest.update(part)
+        _update_catalog_digest(digest, rel, raw)
         refs.add(rel)
     return {"algorithm": PRIORITY_ALGORITHM, "digest": digest.hexdigest()}, ideas, features, refs
 
@@ -1053,7 +1362,8 @@ def priority_fulfillment(ident, row, idea, features):
             idea["implementation_status"] in ("in_progress", "removed", "not_applicable")):
         return False
     sources = set(row["source_references"])
-    if idea["implementation_status"] == "implemented" and idea["evidence"]:
+    if (idea["implementation_status"] == "implemented" and
+            any(ev.get("relation") == "supports" for ev in idea["evidence"])):
         return True
     for ref in sorted(sources):
         if not ref.startswith("features/records/") or not ref.endswith(".json"):
@@ -1165,8 +1475,7 @@ def priority_report(basis, ideas, features, assessments, weights, freshness, ass
 
 def priority_markdown(report):
     def plain(value):
-        return cell("".join(ch if ord(ch) >= 32 and ord(ch) != 127 else
-                            f"\\x{ord(ch):02x}" for ch in str(value)))
+        return _report_plain(str(value))
     out = ["# Idea prioritization (derived)", "",
            "> Decision support only; review and evidence claims are not authenticated.",
            "", "Current basis: " + report["basis"]["digest"],
@@ -1198,7 +1507,12 @@ def priority_markdown(report):
         out.extend(["", "### " + plain(r["idea_id"]), "",
                     "| Dimension | Assessment | Rationale |", "| --- | --- | --- |"])
         for k in sorted(PRIORITY_REASON_KEYS):
-            value = ", ".join(a["prerequisites"]) or "none" if k == "dependencies" else a[k]
+            if k == "dependencies":
+                value = ", ".join(a["prerequisites"]) or "none"
+                if a["external_blockers"]:
+                    value += "; external blockers: " + ", ".join(a["external_blockers"])
+            else:
+                value = a[k]
             out.append("| " + " | ".join(plain(x) for x in (k, value, a["reasoning"][k])) + " |")
         out.extend(["", "Canonical importance / complexity: " +
                     plain(r["canonical_importance"]) + " / " + plain(r["canonical_complexity"]),
@@ -1531,12 +1845,33 @@ def capture_load(root):
     return doc, hashlib.sha256(raw).hexdigest()
 
 
+def capture_preview_json(value, level=0):
+    """Exact indented JSON preview, including already bounded Decimal tokens."""
+    if isinstance(value, Decimal):
+        token = str(value)
+        parse_decimal(token)
+        return token
+    if isinstance(value, dict) and value:
+        items = [json.dumps(key, ensure_ascii=False) + ": " +
+                 capture_preview_json(child, level + 1) for key, child in value.items()]
+        opening, closing = "{", "}"
+    elif isinstance(value, list) and value:
+        items = [capture_preview_json(child, level + 1) for child in value]
+        opening, closing = "[", "]"
+    else:
+        return json.dumps(value, ensure_ascii=False, allow_nan=False)
+    return (opening + "\n" + ",\n".join("  " * (level + 1) + item for item in items) +
+            "\n" + "  " * level + closing)
+
+
 def capture_record_check(record, schema, section):
     errors = shape(record, schema, record["id"])
+    kind = "idea" if section == "ideas" else "feature"
+    errors.extend(canonical_text_issues(record, COMPARE_STANDARD[kind], record["id"]))
     if errors:
         raise ValueError("; ".join(errors))
     # Exact preview serialization, not a claim about arbitrary future formatting.
-    raw = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    raw = (capture_preview_json(record) + "\n").encode("utf-8")
     if len(raw) > MAX_RECORD_BYTES:
         raise ValueError("oversized projected capture record")
     links = record["related_ideas" if section == "ideas" else "idea_ids"]
@@ -1578,6 +1913,7 @@ def capture_context_change(root, row, target):
 
 def capture_selection(root, doc, ideas, features):
     existing = {**ideas, **features}
+    existing_folded = {ident.casefold() for ident in existing}
     schemas = {}
     for section, singular in (("ideas", "idea"), ("features", "feature")):
         _, text = capture_read(root, root / section / "schema/v1" / (singular + ".schema.json"), MAX_RECORD_BYTES)
@@ -1595,8 +1931,8 @@ def capture_selection(root, doc, ideas, features):
                 raise ValueError("unknown canonical capture candidate")
             if target is not None and op == "no_change" and target not in existing and target not in all_new:
                 raise ValueError("unknown no-change target")
-            if op in {"create_idea", "create_feature"} and target in existing:
-                raise ValueError("capture creation collision")
+            if op in {"create_idea", "create_feature"} and target.casefold() in existing_folded:
+                raise ValueError("capture creation collision (case-insensitive)")
             if op not in {"create_idea", "create_feature", "no_change"}:
                 if row["match_disposition"] == "new" and target not in all_new:
                     raise ValueError("new dossier requires a proposed creation")
@@ -1704,6 +2040,12 @@ def capture_markdown(report):
         lines.extend("    " + line for line in json.dumps(value, ensure_ascii=True, indent=2, sort_keys=True).splitlines())
         lines.append("")
     block(header)
+    global_findings = [d for d in report["diagnostics"] if "item_id" not in d]
+    if global_findings:
+        lines.extend(["## Global findings", ""])
+        for finding in global_findings:
+            lines.append("- " + search_plain(finding.get("message", "Unspecified diagnostic")))
+        lines.append("")
     lines.extend(["## Sources", ""])
     block(report["sources"])
     lines.extend(["## Review overview", "",
@@ -2187,10 +2529,21 @@ def search_report(root, basis, ideas, features, refs, query, offset):
 
 def search_plain(value):
     # Encode punctuation that can form GFM autolinks; escape controls before table rendering.
-    value = "".join(ch if ord(ch) >= 32 and not 127 <= ord(ch) <= 159 and
-                    not 0x2028 <= ord(ch) <= 0x202e and not 0x2066 <= ord(ch) <= 0x2069
+    value = "".join(ch if not _markdown_control(ch)
                     else "\\u%04x" % ord(ch) for ch in str(value))
-    return cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
+    return legacy_cell(value).replace(":", "&#58;").replace("@", "&#64;").replace(".", "&#46;").replace("/", "&#47;")
+
+
+def excerpt_text(excerpt):
+    return (("… " if excerpt["truncated_before"] else "") +
+            search_plain(excerpt["text"]) +
+            (" …" if excerpt["truncated_after"] else ""))
+
+
+def dossier_excerpt_lines(row):
+    dossier = row.get("dossier") or {}
+    return ["- " + side + " dossier excerpt: " + excerpt_text(item)
+            for side, item in dossier.get("excerpts", {}).items() if item is not None]
 
 
 def search_markdown(report):
@@ -2222,6 +2575,8 @@ def search_markdown(report):
                 out.append(f"- {search_plain(match['expression'])}: {search_plain(', '.join(match['fields']))}; tier {match['tier']}")
             for field, values in row["filter_matches"].items():
                 out.append(f"- {search_plain(field)}: {search_plain(', '.join(values))}")
+            if row["excerpt"] is not None:
+                out.append("- Excerpt: " + excerpt_text(row["excerpt"]))
     out += ["", "No matching results." if not report["results"] else "Complete structured report (inert data):", ""]
     out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
     return "\n".join(out) + "\n"
@@ -2416,9 +2771,7 @@ def compare_load(root, side, claimed_sha):
         rows = {**ideas, **features}
         for path in sorted(refs):
             raw = priority_bytes(root, root / path, MAX_DOSSIER_BYTES if path.startswith("context/") else MAX_RECORD_BYTES)
-            for part in (path.encode("utf-8"), raw):
-                digest.update(len(part).to_bytes(8, "big"))
-                digest.update(part)
+            _update_catalog_digest(digest, path, raw)
             files[path] = hashlib.sha256(raw).hexdigest()
             if path.startswith("context/"):
                 ident = Path(path).stem
@@ -2912,6 +3265,7 @@ def compare_markdown(report):
                 out.append(f"- {group} ({'derived' if relation['derived'] else 'stored'}): "
                            f"{relation['added_count']} added, {relation['removed_count']} removed.")
         out.append("- Dossier: " + row["dossier"]["classification"])
+        out.extend(dossier_excerpt_lines(row))
     out += ["", "Complete structured report (inert data):", ""]
     out += ["    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines()]
     return "\n".join(out) + "\n"
@@ -3383,6 +3737,7 @@ def history_markdown(report):
                 if "preview" in val:
                     out.append("  - " + side + ": " + search_plain(val["preview"]) +
                                (" (truncated)" if val["truncated"] else ""))
+        out.extend(dossier_excerpt_lines(row))
         for rec in row.get("recurrence", []):
             out.append(f"- Recurring {rec['projection']}: previously observed at {rec['last_matching_observation']}; not inferred restoration.")
     out += ["", "Complete structured report (inert data):", ""]
@@ -3446,7 +3801,7 @@ def traceability_digest(query):
 def traceability_parser():
     parser = argparse.ArgumentParser(description="Read-only feature traceability matrix",
                                      allow_abbrev=False)
-    parser.add_argument("--root", type=Path, default=ROOT,
+    parser.add_argument("--root", type=Path, default=None,
                         help="Existing catalog root; no files are written")
     parser.add_argument("--id", help="Exact feature ID or originating idea ID")
     parser.add_argument("--filter", action="append",
@@ -3725,7 +4080,7 @@ def traceability_markdown(report):
             if criteria:
                 out.extend("- " + search_plain(item) for item in criteria)
             else:
-                out.append("- Not disclosed; use --details to include complete criteria.")
+                out.append("- None recorded.")
             refs = row["recorded_status"]["testing"]["references"].get("items", [])
             out += ["", "### Testing references", ""]
             out.extend("- " + search_plain(item) for item in refs) if refs else out.append("- None recorded.")
@@ -3752,6 +4107,8 @@ def traceability_markdown(report):
 def traceability(argv):
     parser = traceability_parser()
     args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
     try:
         query, offset = traceability_request(args)
     except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError) as exc:
@@ -3780,15 +4137,732 @@ def traceability(argv):
     return 0
 
 
+# Human-readable record pages: Markdown-only, derived from one validated record.
+RECORD_PAGE_MAX_OUTPUT = 4 * 1024 * 1024
+
+
+def record_page_text(value):
+    """Render record prose as data, not Markdown syntax or active destinations."""
+    parts = []
+    for ch in str(value):
+        if ch == "\\":
+            parts.append("&#92;&#92;")
+        elif not ch.isprintable():
+            codepoint = ord(ch)
+            parts.append("&#92;u%04x" % codepoint if codepoint <= 0xffff
+                         else "&#92;U%08x" % codepoint)
+        elif ch.isascii() and not (ch.isalnum() or ch == " "):
+            parts.append("&#%d;" % ord(ch))
+        else:
+            parts.append(ch)
+    return "".join(parts)
+
+
+def record_page_markdown(snapshot, ident):
+    row = snapshot["rows"][ident]
+    idea = ident.startswith("IDEA-")
+    kind = "idea" if idea else "feature"
+    section = kind + "s"
+    path = f"{section}/records/{ident}.json"
+    text = record_page_text
+    lines = [
+        f"# {ident} — {text(row['title'])}", "",
+        "> Derived record page v1. Canonical JSON remains authoritative.",
+        "> Recorded decisions, testing, criteria and evidence are not independent verification or authorization.",
+        "> Links assume the conventional retained page location; no file is written.",
+        "> Record-controlled punctuation is escaped; nonprinting characters are shown as visible escapes.",
+        "", "## Identity and summary", "",
+    ]
+
+    def field(label, value):
+        lines.append(f"- **{label}:** {text(value)}")
+
+    def heading(label):
+        lines.extend(["", "## " + label, ""])
+
+    def collection(label, values):
+        heading(label)
+        if not values:
+            lines.append("None recorded.")
+        else:
+            lines.extend(f"{i}. {text(value)}" for i, value in enumerate(values, 1))
+
+    def relations(label, targets):
+        heading(label)
+        if not targets:
+            lines.append("None recorded.")
+        for target in targets:
+            target_section = "ideas" if target.startswith("IDEA-") else "features"
+            relative = "../records/" if section == target_section else f"../../{target_section}/records/"
+            lines.append(f"- [{target}]({relative}{target}.json) — "
+                         f"{text(snapshot['rows'][target]['title'])}")
+
+    field("Schema version", row["schema_version"])
+    field("Record ID", ident)
+    field("Record type", kind)
+    field("Kind", row["kind"])
+    lines.extend(["", "Summary: " + text(row["summary"])])
+    heading("Recorded status")
+    field("Lifecycle", row["lifecycle_status"])
+    field("Implementation", row["implementation_status"])
+    if row["implementation_status"] == "not_applicable":
+        lines.append("- Implementation is recorded as inapplicable.")
+    if idea:
+        heading("Origin and assessment")
+        field("Created by", row["origin"]["created_by"])
+        field("Source", row["origin"]["source"])
+        field("Importance", row["importance"])
+        field("Complexity", row["complexity"])
+        collection("Categories", row["categories"])
+        collection("Benefits", row["benefits"])
+        collection("Risks", row["risks"])
+        heading("Recorded decision")
+        decision = row.get("decision")
+        if decision is None:
+            lines.append("Not recorded.")
+        else:
+            field("Decided by", decision["decided_by"])
+            field("Decided at", decision["decided_at"])
+            field("Reason", decision["reason"])
+        groups = snapshot["groups"][ident]
+        relations("Directly referenced ideas", groups["referenced_ideas"])
+        relations("Directly referencing ideas", sorted(groups["referencing_ideas"]))
+        relations("Directly associated features", sorted(groups["associated_features"]))
+    else:
+        relations("Direct originating ideas", row["idea_ids"])
+        collection("Recorded acceptance criteria (not fulfillment)", row["acceptance_criteria"])
+    heading("Recorded testing")
+    testing = row["testing"]
+    field("Status", testing["status"])
+    outcome = search_state(testing.get("outcome"))
+    field("Outcome", outcome["value"] if outcome["state"] != "missing" else "Not recorded")
+    collection("Testing references", testing.get("refs", []))
+    heading("Recorded evidence occurrences")
+    if not row["evidence"]:
+        lines.append("None recorded.")
+    evidence_fields = (("relation", "Relation"), ("claim", "Claim"), ("repository", "Repository"),
+                       ("commit", "Commit"), ("path", "Path")) if idea else (
+                       ("kind", "Kind"), ("claim", "Claim"), ("source_sha", "Source SHA"),
+                       ("source_path", "Source path"), ("receipt", "Receipt"))
+    for ordinal, item in enumerate(row["evidence"], 1):
+        lines.extend(["", f"### Occurrence {ordinal}", ""])
+        for key, label in evidence_fields:
+            field(label, item[key])
+    if not idea:
+        heading("Release membership")
+        field("Recorded value", row["release_membership"])
+    heading("Context")
+    dossier = snapshot["dossiers"].get(ident)
+    if dossier is None:
+        lines.append("No contextual dossier recorded.")
+    else:
+        lines.append(f"Available: [Contextual dossier](../../{dossier['path']}). Body not included.")
+    heading("Source and freshness")
+    lines.extend([
+        f"- [Canonical JSON](../records/{ident}.json)",
+        f"- Canonical catalog-relative path: {path}",
+        f"- Conventional retained page: {section}/pages/{ident}.md",
+        f"- Catalog fingerprint algorithm: {snapshot['basis']['algorithm']}",
+        f"- Catalog fingerprint: {snapshot['basis']['digest']}",
+        f"- Normalized record SHA-256: {snapshot['files'][path]}",
+        "- Page format version: 1",
+        "- Only fields applicable to this record type are presented.",
+    ])
+    omitted = len(set(row) - set(COMPARE_STANDARD[kind]["properties"]))
+    if omitted:
+        lines.append(f"- {omitted} host-specific extension field(s) omitted; inspect canonical JSON.")
+    else:
+        lines.append("- No host-specific extension fields omitted.")
+    return "\n".join(lines) + "\n"
+
+
+def record_page(argv):
+    parser = argparse.ArgumentParser(description="Render one derived canonical record page",
+                                     allow_abbrev=False)
+    parser.add_argument("--root", type=Path, default=None)
+    parser.add_argument("--id", required=True)
+    parser.add_argument("--expect-basis")
+    args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
+    try:
+        search_identifier(args.id)
+        if args.expect_basis is not None and not re.fullmatch(r"[a-f0-9]{64}", args.expect_basis):
+            raise ValueError("expected catalog fingerprint must be 64 lowercase hexadecimal characters")
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        snapshot = compare_load(args.root.absolute(), "record page", None)
+        if args.expect_basis is not None and args.expect_basis != snapshot["basis"]["digest"]:
+            raise ValueError("catalog fingerprint changed; regenerate from reviewed inputs")
+        if args.id not in snapshot["rows"]:
+            raise ValueError("unknown canonical record ID: " + args.id)
+        result = record_page_markdown(snapshot, args.id)
+        encoded = result.encode("utf-8")
+        if len(encoded) > RECORD_PAGE_MAX_OUTPUT:
+            raise ValueError("record page exceeds 4 MiB; no partial page emitted")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError,
+            AttributeError, OverflowError, StopIteration) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
+# Category navigation is an additive, unfiltered mode of existing search.
+def category_navigation_request(args):
+    if not args.categories:
+        raise ValueError("--navigation requires --categories")
+    if (any(getattr(args, name) is not None for name in
+            ("id", "term", "phrase", "match", "field", "filter", "sort", "direction", "source_sha"))
+            or args.include_context or args.excerpt):
+        raise ValueError("category navigation accepts only root, format, limit, offset and expected digests")
+    query, offset = search_request(args)
+    # Do not add any fields or defaults to the legacy search request.
+    query["mode"] = "category_navigation"
+    return query, offset
+
+
+def category_navigation_report(snapshot, query, offset):
+    ideas, features = snapshot["ideas"], snapshot["features"]
+    memberships = {}
+    for ident, row in ideas.items():
+        for label in row["categories"]:
+            memberships.setdefault(label, []).append(ident)
+    total = sum(map(len, memberships.values()))
+    limit = query["limit"]
+    results = []
+    position = 0
+    for label in sorted(memberships):
+        ids = memberships[label]
+        count = len(ids)
+        if position + count <= offset:
+            position += count
+            continue
+        if len(results) == limit:
+            break
+        start = max(0, offset - position)
+        for ident in sorted(ids)[start:start + limit - len(results)]:
+            row = ideas[ident]
+            results.append({
+                "category": label, "category_idea_count": count, "idea_id": ident,
+                "title": row["title"], "path": f"ideas/records/{ident}.json",
+                "lifecycle_status": row["lifecycle_status"],
+                "implementation_status": row["implementation_status"],
+                "associated_feature_count": len(snapshot["groups"][ident]["associated_features"]),
+            })
+        position += count
+    more = offset + len(results) < total
+    return {
+        "schema_version": 1, "mode": query["mode"], "basis": snapshot["basis"],
+        "query": query,
+        "query_digest": {"algorithm": SEARCH_QUERY_ALGORITHM, "digest": search_digest(query)},
+        "catalog_counts": {"ideas": len(ideas), "features": len(features)},
+        "category_summary": {"unique_categorized_ideas": len(ideas),
+                             "total_categories": len(memberships),
+                             "total_memberships": total, "absent": 0,
+                             "inapplicable": len(features)},
+        "pagination": {"total_matches": total, "returned": len(results), "offset": offset,
+                       "limit": limit, "has_more": more,
+                       "next_offset": offset + len(results) if more else None},
+        "results": results, "diagnostics": [],
+        "authority": "Derived read-only navigation; canonical Idea categories are authoritative. "
+                     "Feature counts are direct relationship context, not category membership or completion.",
+    }
+
+
+def category_navigation_markdown(report):
+    page = report["pagination"]
+    summary = report["category_summary"]
+    counts = report["catalog_counts"]
+    out = ["# Category navigation (derived)", "", "> " + report["authority"],
+           "> Links resolve from the catalog root; retain only with authorization.",
+           "> Category labels are displayed as quoted JSON strings; exact data is in the structured report.",
+           "",
+           f"Ideas: {counts['ideas']}; Features: {counts['features']}.",
+           f"Categorized Ideas: {summary['unique_categorized_ideas']}; "
+           f"categories: {summary['total_categories']}; memberships: {summary['total_memberships']}.",
+           f"Applicable but absent: {summary['absent']}; Features (not applicable): {summary['inapplicable']}.",
+           "Invalid missing or empty Idea categories fail catalog validation.",
+           f"Memberships: {page['total_matches']}; returned: {page['returned']}; "
+           f"offset: {page['offset']}; limit: {page['limit']}.",
+           f"Next offset: {page['next_offset'] if page['has_more'] else 'None'}.",
+           f"Catalog basis: {report['basis']['digest']}",
+           f"Query digest: {report['query_digest']['digest']}", ""]
+    previous = None
+    for row in report["results"]:
+        label = row["category"]
+        if label != previous:
+            # Quoted, reversible representation distinguishes whitespace and controls.
+            # Encode punctuation before Markdown parsing; visible escapes for all spaces
+            # avoid HTML collapsing distinct category labels into identical headings.
+            display = json.dumps(label, ensure_ascii=True).replace(" ", r"\u0020")
+            out.extend(["", "## Category: " + record_page_text(display).replace("&#92;&#92;", "&#92;"),
+                        f"{row['category_idea_count']} Ideas in this category (complete catalog).", "",
+                        "| Idea | Title | Lifecycle | Implementation | Associated Features |",
+                        "| --- | --- | --- | --- | ---: |"])
+            previous = label
+        ident = row["idea_id"]
+        out.append(f"| [{ident}]({row['path']}) | {record_page_text(row['title'])} | "
+                   f"{record_page_text(row['lifecycle_status'])} | "
+                   f"{record_page_text(row['implementation_status'])} | {row['associated_feature_count']} |")
+    if not report["results"]:
+        out.extend(["", "No matching memberships."])
+    out.extend(["", "Complete structured report (inert data):", ""])
+    out.extend("    " + line for line in json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True).splitlines())
+    return "\n".join(out) + "\n"
+
+
+def category_navigation(root, args, parser):
+    try:
+        query, offset = category_navigation_request(args)
+    except (ValueError, UnicodeError) as exc:
+        parser.error(ascii(str(exc)))
+    try:
+        snapshot = compare_load(root, "category navigation", None)
+        if args.expect_basis is not None and args.expect_basis != snapshot["basis"]["digest"]:
+            raise ValueError("catalog basis changed; restart category navigation")
+        if args.expect_query is not None and args.expect_query != search_digest(query):
+            raise ValueError("query digest changed; restart category navigation")
+        report = category_navigation_report(snapshot, query, offset)
+        result = (json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+                  if args.format == "json" else category_navigation_markdown(report))
+        encoded = result.encode("utf-8")
+        if len(encoded) > SEARCH_MAX_OUTPUT:
+            raise ValueError("category navigation response exceeds 4 MiB; use smaller page")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError,
+            AttributeError, OverflowError, StopIteration) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
+# Offline Project Map v1: a complete, read-only projection of one catalog.
+PROJECT_MAP_MAX_OUTPUT = 16 * 1024 * 1024
+
+
+class ProjectMapBudget:
+    """Count required encoded bytes before retaining a derived contribution."""
+
+    def __init__(self, limit):
+        self.remaining = limit
+
+    def charge(self, count):
+        if count > self.remaining:
+            raise ValueError("complete project map exceeds 16 MiB; no partial map emitted")
+        self.remaining -= count
+
+
+class ProjectMapOutput:
+    """Bounded UTF-8 accumulation; no successful output until complete."""
+
+    def __init__(self, limit):
+        self.budget = ProjectMapBudget(limit)
+        self.data = bytearray()
+
+    def write(self, fragment):
+        encoded = fragment.encode("utf-8")
+        self.budget.charge(len(encoded))
+        self.data.extend(encoded)
+
+    def append(self, fragment):
+        self.write(fragment + "\n")
+
+    def extend(self, fragments):
+        for fragment in fragments:
+            self.append(fragment)
+
+    def finish(self):
+        return self.data.decode("utf-8")
+
+
+def project_map_json(report, limit=None):
+    if limit is None:
+        limit = PROJECT_MAP_MAX_OUTPUT
+    out = ProjectMapOutput(limit)
+    encoder = json.JSONEncoder(ensure_ascii=True, indent=2, sort_keys=True)
+    for fragment in encoder.iterencode(report):
+        out.write(fragment)
+    out.write("\n")
+    return out.finish()
+
+
+def project_map_report(snapshot, limit=None, fmt="html"):
+    if limit is None:
+        limit = PROJECT_MAP_MAX_OUTPUT
+    budget = ProjectMapBudget(limit)
+    # Every charged contribution is a distinct required substring in the
+    # selected output. Omitted markup, indentation and other fields only
+    # increase its size; this is a lower bound, not an estimated memory cap.
+    title_sizes = {}
+
+    def title_size(ident):
+        if ident not in title_sizes:
+            title = snapshot["rows"][ident]["title"]
+            title_sizes[ident] = len(project_map_text(title).encode("utf-8"))
+        return title_sizes[ident]
+
+    def label_size(label):
+        encoded = json.dumps(label, ensure_ascii=True)
+        return len((project_map_escape(encoded) if fmt == "html" else encoded).encode("utf-8"))
+
+    def identifier_size(ident):
+        # JSON includes the quoted identifier; HTML includes both anchor
+        # destination and visible identifier in each navigation reference.
+        return len(ident) + 2 if fmt == "json" else 2 * len(ident)
+
+    def reference_size(ident):
+        return identifier_size(ident) + (title_size(ident) if fmt == "html" else 0)
+
+    records, edges, categories, contexts = [], [], {}, {}
+    no_origin = []
+    incident = set()
+    for ident, row in sorted(snapshot["rows"].items()):
+        idea = ident.startswith("IDEA-")
+        kind = "idea" if idea else "feature"
+        path = f"{kind}s/records/{ident}.json"
+        groups = snapshot["groups"][ident]
+        dossier = snapshot["dossiers"].get(ident)
+        # The record detail contains its identifier, title and summary.
+        budget.charge(len(ident) + sum(len((project_map_text(row[key]) if fmt == "html"
+                                          else json.dumps(row[key], ensure_ascii=True)).encode("utf-8"))
+                                        for key in ("title", "summary")))
+        record = {
+            "id": ident, "record_type": kind, "kind": row["kind"],
+            "title": row["title"], "summary": row["summary"],
+            "lifecycle_status": row["lifecycle_status"],
+            "implementation_status": row["implementation_status"],
+            "testing_status": row["testing"]["status"],
+            "testing_outcome": search_state(row["testing"].get("outcome")),
+            "path": path, "record_digest": snapshot["files"][path],
+            "dossier": {"available": dossier is not None,
+                        "path": dossier["path"] if dossier else None},
+        }
+        if idea:
+            record.update(categories=list(row["categories"]),
+                          referenced_ideas=list(groups["referenced_ideas"]),
+                          referencing_ideas=sorted(groups["referencing_ideas"]),
+                          associated_features=sorted(groups["associated_features"]))
+            for label in row["categories"]:
+                if label not in categories:
+                    budget.charge(label_size(label))
+                budget.charge(reference_size(ident))
+                categories.setdefault(label, []).append(ident)
+            targets, edge_type = row["related_ideas"], "related_idea"
+        else:
+            record.update(originating_ideas=list(row["idea_ids"]),
+                          category_presence="inapplicable",
+                          release_membership=row["release_membership"])
+            targets, edge_type = row["idea_ids"], "originating_idea"
+            if not targets:
+                no_origin.append(ident)
+            for target in targets:
+                for label in snapshot["ideas"][target]["categories"]:
+                    # Charge distinct required origin-context output before
+                    # materializing the category, Feature or origin reference.
+                    if label not in contexts:
+                        budget.charge(label_size(label))
+                    group = contexts.setdefault(label, {})
+                    if ident not in group:
+                        budget.charge(reference_size(ident))
+                    budget.charge(reference_size(target))
+                    group.setdefault(ident, []).append(target)
+        for target in targets:
+            budget.charge(identifier_size(ident) + identifier_size(target) + len(edge_type))
+            edges.append({"source": ident, "type": edge_type, "target": target})
+            incident.update((ident, target))
+        records.append(record)
+    edges.sort(key=lambda edge: (edge["source"], edge["type"], edge["target"]))
+    isolated = sorted(set(snapshot["rows"]) - incident)
+    return {
+        "schema_version": 1,
+        "authority": "Derived read-only snapshot; canonical JSON is authoritative. "
+                     "Recorded states are not verified fulfillment, approval or release authority.",
+        "basis": snapshot["basis"],
+        "counts": {
+            "ideas": len(snapshot["ideas"]), "features": len(snapshot["features"]),
+            "records": len(records), "related_idea_edges": sum(e["type"] == "related_idea" for e in edges),
+            "originating_idea_edges": sum(e["type"] == "originating_idea" for e in edges),
+            "edges": len(edges), "connected_records": len(incident),
+            "disconnected_records": len(isolated), "categories": len(categories),
+            "idea_category_memberships": sum(map(len, categories.values())),
+        },
+        "records": records, "edges": edges,
+        "categories": [{"label": label, "idea_ids": sorted(categories[label])}
+                       for label in sorted(categories)],
+        "feature_origin_context": {
+            "groups": [{"label": label, "features": [
+                {"feature_id": ident, "idea_ids": sorted(origins)}
+                for ident, origins in sorted(contexts[label].items())]}
+                for label in sorted(contexts)],
+            "without_origins": sorted(no_origin),
+        },
+        "disconnected_records": isolated,
+        "diagnostics": [
+            "Feature category metadata is not applicable; origin context is derived, not membership.",
+            "Dossier bodies, evidence bodies, acceptance criteria, decisions and host extensions are excluded.",
+            "Review confidential material before retaining or sharing; no secret scanning or evidence authentication.",
+        ],
+    }
+
+
+def project_map_escape(value):
+    """Escape all five HTML-sensitive characters using the allowed runtime primitives."""
+    return (value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;").replace("'", "&#x27;"))
+
+
+def project_map_text(value):
+    """HTML text only; preserve visible distinctions for controls and backslashes."""
+    parts = []
+    for ch in str(value):
+        if ch == "\\":
+            parts.append("\\\\")
+        elif not ch.isprintable() and ch != " ":
+            codepoint = ord(ch)
+            parts.append("\\u%04x" % codepoint if codepoint <= 0xffff
+                         else "\\U%08x" % codepoint)
+        else:
+            parts.append(ch)
+    return project_map_escape("".join(parts))
+
+
+def project_map_html(report, limit=None):
+    """Fixed script-free document. Untrusted text never controls attributes."""
+    if limit is None:
+        limit = PROJECT_MAP_MAX_OUTPUT
+    text = project_map_text
+    records = {record["id"]: record for record in report["records"]}
+    out = ProjectMapOutput(limit)
+    out.append("""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Provenistem — Offline Project Map</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f5f7fa;--ink:#172638;--muted:#46596c;--line:#c7d1db;--blue:#124e80}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main,footer{max-width:76rem;margin:auto;padding:clamp(1rem,3vw,2rem)}
+header{border-bottom:1px solid var(--line)} h1,h2,h3,h4{line-height:1.3}
+h1{font-size:clamp(1.8rem,4vw,3rem)} h2{font-size:1.45rem;margin-top:0}
+a{color:var(--blue);text-underline-offset:.18em} a:focus-visible,summary:focus-visible{outline:3px solid #175b96;outline-offset:3px}
+nav ul{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;padding:0;list-style:none}
+section,article{min-width:0;background:white;border:1px solid var(--line);border-radius:.65rem;margin:0 0 1rem;padding:clamp(.8rem,2vw,1.4rem)}
+article{border-left:4px solid var(--blue)}
+:target{outline:3px solid #175b96;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.25rem .75rem;margin:.5rem 0}
+dt{font-weight:650}dd{margin:0;min-width:0}ul{padding-inline-start:1.5rem}
+code,pre{font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.value{white-space:pre-wrap;overflow-wrap:anywhere}.muted{color:var(--muted)}
+summary{cursor:pointer;font-weight:650}.skip{display:inline-block;margin-bottom:.5rem}
+@media(max-width:38rem){dl{grid-template-columns:1fr}dd{margin-bottom:.35rem}}
+</style>
+</head>
+<body>
+<header id="top">
+<a class="skip" href="#overview">Skip to overview</a>
+<p class="muted">Provenistem / Derived snapshot</p>
+<h1>Offline Project Map</h1>
+<nav aria-label="Map sections"><ul>
+<li><a href="#overview">Overview</a></li><li><a href="#ideas">Ideas</a></li>
+<li><a href="#categories">Idea categories</a></li><li><a href="#features">Features</a></li>
+<li><a href="#origins">Feature origin context</a></li><li><a href="#disconnected">Disconnected records</a></li>
+<li><a href="#relationships">Directed edges</a></li><li><a href="#records">Record details</a></li>
+</ul></nav></header><main>""")
+
+    def field(label, value):
+        out.append(f'<dt>{text(label)}</dt><dd class="value">{text(value)}</dd>')
+
+    def links(ids):
+        if not ids:
+            out.append("<p>None recorded.</p>")
+            return
+        out.append("<ul>")
+        for ident in ids:
+            out.append(f'<li><a href="#{ident}">{ident}</a> — '
+                       f'<span class="value">{text(records[ident]["title"])}</span></li>')
+        out.append("</ul>")
+
+    def category_label(label):
+        # Quoted escaped JSON representation preserves exact whitespace and code points.
+        return project_map_escape(json.dumps(label, ensure_ascii=True))
+
+    out.extend(['<section id="overview"><h2>Overview</h2>',
+                f'<p>{text(report["authority"])}</p>', '<div class="grid"><dl>'])
+    count_labels = {
+        "ideas": "Ideas", "features": "Features", "records": "Total records",
+        "related_idea_edges": "Idea → Idea edges", "originating_idea_edges": "Feature → Idea edges",
+        "edges": "Total directed edges", "connected_records": "Connected records",
+        "disconnected_records": "Disconnected records", "categories": "Exact category labels",
+        "idea_category_memberships": "Declared Idea category memberships",
+    }
+    for key, label in count_labels.items():
+        field(label, report["counts"][key])
+    out.append("</dl><dl>")
+    field("Map format version", report["schema_version"])
+    field("Catalog fingerprint algorithm", report["basis"]["algorithm"])
+    field("Catalog fingerprint", report["basis"]["digest"])
+    out.append("</dl></div>")
+    for diagnostic in report["diagnostics"]:
+        out.append(f"<p>{text(diagnostic)}</p>")
+    out.append("</section>")
+    out.append('<section id="ideas"><h2>Ideas Library</h2>')
+    links([r["id"] for r in report["records"] if r["record_type"] == "idea"])
+    out.append("</section>")
+    out.append('<section id="categories"><h2>Declared Idea categories</h2>')
+    if not report["categories"]:
+        out.append("<p>No category memberships.</p>")
+    for group in report["categories"]:
+        out.append(f'<h3 class="value">{category_label(group["label"])}</h3>')
+        links(group["idea_ids"])
+    out.append("</section>")
+    out.append('<section id="features"><h2>Features Library</h2><p>Category metadata: not applicable.</p>')
+    links([r["id"] for r in report["records"] if r["record_type"] == "feature"])
+    out.append("</section>")
+    out.append('<section id="origins"><h2>Feature origin context</h2>'
+               '<p>Categories of directly originating Ideas only. No Feature category membership is assigned.</p>')
+    if not report["feature_origin_context"]["groups"]:
+        out.append("<p>No category-associated origin context.</p>")
+    for group in report["feature_origin_context"]["groups"]:
+        out.append(f'<h3 class="value">{category_label(group["label"])}</h3><ul>')
+        for item in group["features"]:
+            ident = item["feature_id"]
+            out.append(f'<li><a href="#{ident}">{ident}</a> — '
+                       f'<span class="value">{text(records[ident]["title"])}</span>'
+                       '<p>Direct originating Ideas in this context:</p>')
+            links(item["idea_ids"])
+            out.append("</li>")
+        out.append("</ul>")
+    out.append("<h3>Features without originating Ideas</h3>")
+    links(report["feature_origin_context"]["without_origins"])
+    out.append("</section>")
+    out.append('<section id="disconnected"><h2>Disconnected records</h2>'
+               '<p>No incoming or outgoing canonical edge.</p>')
+    links(report["disconnected_records"])
+    out.append("</section>")
+    out.append('<section id="relationships"><h2>Directed canonical edges</h2>'
+               '<p>Source → target. Reverse navigation and category references do not add edges.</p>')
+    if report["edges"]:
+        out.append("<ul>")
+        for edge in report["edges"]:
+            source, target = edge["source"], edge["target"]
+            out.append(f'<li><a href="#{source}">{source}</a> → '
+                       f'<a href="#{target}">{target}</a> — {text(edge["type"])}</li>')
+        out.append("</ul>")
+    else:
+        out.append("<p>No canonical edges.</p>")
+    out.append("</section>")
+    out.append('<section id="records"><h2>Record details</h2>')
+    if not report["records"]:
+        out.append("<p>No canonical records.</p>")
+    for record in report["records"]:
+        ident = record["id"]
+        out.append(f'<article id="{ident}"><h3>{ident} — '
+                   f'<span class="value">{text(record["title"])}</span></h3>'
+                   f'<p class="value">{text(record["summary"])}</p><dl>')
+        for key, label in (("record_type", "Record type"), ("kind", "Kind"),
+                           ("lifecycle_status", "Lifecycle"), ("implementation_status", "Implementation"),
+                           ("testing_status", "Testing status")):
+            field(label, record[key])
+        outcome = record["testing_outcome"]
+        field("Testing outcome state", outcome["state"])
+        field("Testing outcome", outcome["value"] if outcome["value"] is not None else "Not recorded")
+        field("Canonical source path", record["path"])
+        field("Normalized record SHA-256", record["record_digest"])
+        field("Dossier availability", "Available" if record["dossier"]["available"] else "Not recorded")
+        if record["dossier"]["available"]:
+            field("Dossier source path", record["dossier"]["path"])
+        if record["record_type"] == "feature":
+            field("Category metadata", "Not applicable")
+            field("Recorded release membership", record["release_membership"])
+        out.append("</dl>")
+        if record["record_type"] == "idea":
+            out.append("<h4>Declared categories</h4><ul>")
+            for label in record["categories"]:
+                out.append(f'<li class="value">{category_label(label)}</li>')
+            out.append("</ul>")
+            for key, label in (("referenced_ideas", "Directly referenced Ideas (outgoing)"),
+                               ("referencing_ideas", "Directly referencing Ideas (incoming)"),
+                               ("associated_features", "Directly associated Features (incoming)")):
+                out.append(f"<h4>{label}</h4>")
+                links(record[key])
+        else:
+            out.append("<h4>Directly originating Ideas (outgoing)</h4>")
+            links(record["originating_ideas"])
+        out.append('<p><a href="#top">Return to map navigation</a></p></article>')
+    out.extend(["</section>", "</main>",
+                '<footer><p>Snapshot only. Regenerate after source changes; retain or share only with authorization.</p></footer>',
+                "</body>", "</html>"])
+    return out.finish()
+
+
+def project_map(argv):
+    parser = argparse.ArgumentParser(description="Render a complete offline project map",
+                                     allow_abbrev=False)
+    parser.add_argument("--root", type=Path, default=None)
+    parser.add_argument("--format", choices=("html", "json"), default="html")
+    parser.add_argument("--expect-basis")
+    args = parser.parse_args(argv)
+    if args.root is None:
+        args.root = implicit_catalog_root(parser)
+    if args.expect_basis is not None and not re.fullmatch(r"[a-f0-9]{64}", args.expect_basis):
+        parser.error("expected catalog fingerprint must be 64 lowercase hexadecimal characters")
+    try:
+        snapshot = compare_load(args.root.absolute(), "project map", None)
+        if args.expect_basis is not None and args.expect_basis != snapshot["basis"]["digest"]:
+            raise ValueError("catalog basis changed; regenerate from reviewed inputs")
+        report = project_map_report(snapshot, PROJECT_MAP_MAX_OUTPUT, args.format)
+        result = (project_map_json(report, PROJECT_MAP_MAX_OUTPUT) if args.format == "json"
+                  else project_map_html(report, PROJECT_MAP_MAX_OUTPUT))
+        encoded = result.encode("utf-8")
+        if len(encoded) > PROJECT_MAP_MAX_OUTPUT:
+            raise ValueError("complete project map exceeds 16 MiB; no partial map emitted")
+    except (ValueError, OSError, UnicodeError, RecursionError, TypeError, KeyError,
+            AttributeError, OverflowError, StopIteration) as exc:
+        print("FAIL:", ascii(str(exc))[:4096], file=sys.stderr)
+        return 1
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout.buffer.write(encoded)
+    else:
+        sys.stdout.write(result)
+    return 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "traceability":
-        raise SystemExit(traceability(sys.argv[2:]))
-    if len(sys.argv) > 1 and sys.argv[1] == "history":
-        raise SystemExit(history(sys.argv[2:]))
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare"])
+    special = {"project-map": project_map, "record-page": record_page,
+               "traceability": traceability, "history": history}
+    argv = sys.argv[1:]
+    if argv and argv[0] in special:
+        raise SystemExit(special[argv[0]](argv[1:]))
+    # Accept the same explicit root-before-action spelling as core commands.
+    # Do not scan arbitrary option values for command names.
+    root_prefix = 2 if len(argv) >= 2 and argv[0] == "--root" else (
+        1 if argv and argv[0].startswith("--root=") else 0)
+    if root_prefix and len(argv) > root_prefix and argv[root_prefix] in special:
+        raise SystemExit(special[argv[root_prefix]](argv[:root_prefix] + argv[root_prefix+1:]))
+    parser = argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False,
+        epilog="From the library root: check validates records and indexes; build "
+               "regenerates derived indexes only (authorized writes). "
+               "Find records: reconcile --title EXAMPLE or search --term EXAMPLE. "
+               "Browse: relationships, traceability, record-page, project-map. "
+               "Review: prioritize, capture (proposal only), compare, history. "
+               "All other actions are read-only. See LIBRARY-AGENT-GUIDE.md for "
+               "action examples and docs/ADOPTION.md for recovery.")
+    parser.add_argument("action", choices=["check", "build", "reconcile", "relationships", "prioritize", "capture", "search", "compare", *special])
     parser.add_argument("--root", type=Path, default=None,
-                        help="Existing host-local library root (no writes for check)")
+                        help="Existing host-local library root (default: installed library)")
     parser.add_argument("--expect-empty", action="store_true",
                         help="Check that a starter has zero canonical records")
     parser.add_argument("--title", help="Literal candidate query for reconcile only")
@@ -3798,7 +4872,7 @@ if __name__ == "__main__":
     parser.add_argument("--context", action="store_true",
                         help="Opt in to read-only dossier validation with check")
     parser.add_argument("--basis", action="store_true", help="Current prioritization catalog fingerprint")
-    parser.add_argument("--term", action="append")
+    parser.add_argument("--term", action="append", help="Literal search term (repeatable)")
     parser.add_argument("--phrase", action="append")
     parser.add_argument("--match", choices=["all", "any"])
     parser.add_argument("--field", action="append", choices=SEARCH_FIELDS)
@@ -3809,6 +4883,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int)
     parser.add_argument("--offset", type=int)
     parser.add_argument("--categories", action="store_true")
+    parser.add_argument("--navigation", action="store_true", help="Category navigation with search --categories")
     parser.add_argument("--excerpt", action="store_true")
     parser.add_argument("--source-sha")
     parser.add_argument("--expect-basis")
@@ -3829,6 +4904,10 @@ if __name__ == "__main__":
     parser.add_argument("--expect-after-basis")
     parser.add_argument("--expect-comparison")
     args = parser.parse_args()
+    if args.expect_empty and args.action != "check":
+        parser.error("--expect-empty requires check")
+    if args.navigation and args.action != "search":
+        parser.error("--navigation requires search --categories")
     if args.action == "compare":
         if (args.root is not None or args.context or args.title is not None or args.expect_empty or args.basis or
                 any(getattr(args, name) is not None for name in ("term", "phrase", "match", "field", "filter",
@@ -3841,10 +4920,12 @@ if __name__ == "__main__":
             args.allow_schema_drift or args.include_unchanged or args.details or args.context_excerpts):
         parser.error("comparison arguments require compare")
     if args.root is None:
-        args.root = ROOT
+        args.root = implicit_catalog_root(parser)
     if args.action == "search":
         if args.context or args.title is not None or args.expect_empty or args.basis:
             parser.error("search does not accept --context, --title, --expect-empty or --basis")
+        if args.navigation:
+            raise SystemExit(category_navigation(args.root.absolute(), args, parser))
         raise SystemExit(search(args.root.absolute(), args, parser))
     if (any(getattr(args, name) is not None for name in
             ("term", "phrase", "match", "field", "filter", "sort", "direction", "limit",
@@ -3876,15 +4957,7 @@ if __name__ == "__main__":
     if args.title is not None:
         parser.error("--title requires reconcile")
     root = args.root.absolute()
-    if args.expect_empty:
-        problems, ideas, feats = validate(root)
-        if problems:
-            for issue in problems:
-                print("FAIL:", issue)
-            raise SystemExit(1)
-        if ideas or feats:
-            print("FAIL: starter must contain zero canonical records")
-            raise SystemExit(1)
-    if args.context:
-        raise SystemExit(check_context(root))
+    if args.expect_empty or args.context:
+        raise SystemExit(_check_options(root, expect_empty=args.expect_empty,
+                                        context=args.context))
     raise SystemExit(run(root, args.action))

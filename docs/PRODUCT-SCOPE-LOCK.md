@@ -14,7 +14,7 @@ That is its entire product purpose. It should be simple for humans and LLMs to u
 ### Within scope
 
 - **Ideas:** add, describe, categorize, review and record idea status (including adopted, rejected or parked).
-- **Features:** add, describe, categorize and record planned/in-progress/implemented and testing status.
+- **Features:** add, describe and record planned/in-progress/implemented and testing status. Categories are standard Idea metadata only; feature categories are not part of the standard schema.
 - **Relationships:** optionally link a feature to originating ideas and link related ideas.
 - **Progress:** understand which items were proposed, are being explored, were implemented or still need testing.
 - **Supporting tracking metadata:** optional authorship/origin, decision context, source/evidence references, stable project-local IDs, JSON validation, generated indexes, and read-only no-clobber adoption planning.

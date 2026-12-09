@@ -1,32 +1,55 @@
-# Provenistem — v0.0.2
+# Provenistem — v0.0.2.32
 
-**Product:** Provenistem · **Versioning:** independent · **Mode:** portable, standalone and optionally host-integrated. Governance-Branch can offer a separately authorized optional adapter without becoming dependent on Provenistem; Provenistem does not require Governance. This branch documents a future neutral package contract and does not republish the historical v0.0.2 release.
+Provenistem is a portable **Ideas & Features tracker** for any project. Ideas preserve possibilities and decisions; Features track capabilities, implementation and progress. It is not a governance controller, approval system or external evidence verifier.
 
-The earlier v0.0.1 design remains a historical baseline; the v0.0.2 private tag is immutable. See the [product-neutral provenance boundary](docs/PROVENANCE.md) and [owner-locked optional integration rules](docs/PORTABILITY-AND-MODULE-CONTRACT.md). Internal development audit reports and CI machinery are excluded from portable packages.
+For existing legacy catalog branches, see [in-place legacy catalog conversion](docs/ADOPTION.md#existing-permanent-branches-legacy-catalog-conversion). Existing compatible installations may retain their pin.
 
-**Provenistem is a portable Ideas & Features tracker for any project.** Record ideas and features, connect related items, and follow their status and development progress. Decision, origin, testing and evidence-reference fields are supporting tracking details—not a broader governance or verification product. [This simple scope is owner-locked.](docs/PRODUCT-SCOPE-LOCK.md)
+## Human quickstart
 
-Provenistem contains exactly two portable record libraries:
+**Already installed?** Open the library root containing `ideas/`, `features/` and this README. In the development repository the blank package is `packages/provenistem/`; a populated project catalog is not a distribution source.
 
-- [Ideas](ideas/README.md): possibilities, pros/cons, reasons, exploration, and human decisions.
-- [Features](features/README.md): stable capability identities, implementation status, scoped evidence, and references to ideas.
+**Need to install?** Use the [adoption guide](docs/ADOPTION.md#zero-install-copy) to select the matching authorized source commit, manifest digest, destination and profile. Basic (25 files) is enough for GitHub browser use; Tools (28) adds optional Python helpers; Full (35) adds development tests. No plugin, AI provider, runner or Python is required to use records. Keep all four legal files and blank record placeholders; never overwrite host files or mix revisions.
 
-A human can use the files directly in GitHub. An LLM can read and suggest edits by following [the agent guide](LIBRARY-AGENT-GUIDE.md). No plugin, Governance installation, cloud service, runner, Python, or local environment is required to *use the records*.
+### Browse
 
-**Starts empty.** `ideas/records/` and `features/records/` intentionally contain no real adopter records. Documents in `templates/` are synthetic examples only, never canonical project data.
+Open [Ideas](ideas/INDEX.md) or [Features](features/INDEX.md), then open the actual JSON record under its records directory. Follow a feature's `idea_ids` to the originating ideas. Canonical JSON wins over stale indexes. Distinguish a proposed idea, an adopted decision, implemented code, tested behavior and a published release.
+
+### Record one idea and feature
+
+When authorized to edit this library:
+
+1. Inspect existing records first; reuse the same ID for the same item. Choose the next unused ID for a distinct item.
+2. Copy [idea example](templates/idea.example.json) into `ideas/records/IDEA-000001.json` (use your actual unused ID). Replace synthetic details with facts and match the [idea schema](ideas/schema/v1/idea.schema.json).
+3. Copy [feature example](templates/feature.example.json) into `features/records/FEAT-000001.json`; set `idea_ids` to the actual idea ID and follow the [feature schema](features/schema/v1/feature.schema.json). Features may also originate directly without an idea.
+4. Update both derived indexes to match the records, or report them stale. When adding the first record, change "No canonical idea records yet." to "Generated from canonical idea records." (use "feature" in Features). Keep the existing table headings and add a row with ID link, title, lifecycle and implementation status; escape Markdown punctuation in values. For example, the idea template's ID cell is `[IDEA-000001]` followed immediately by `(records/IDEA-000001.json)` with no space. Its remaining cells are `Example: improve a project workflow`, `captured` and `not\_planned`. Use actual record values, keep rows sorted by ID, preserve existing rows and never recycle IDs.
+5. Read back the committed records, links and changed paths. Only record decisions and test/release claims supported by actual authority and evidence; templates do not establish claims.
+
+### Optional tools
+
+From the library root, `python -B tools/library.py check` validates the existing catalog. For a stale index, use authorized `python -B tools/library.py build` then check. Build changes derived indexes only. Use `check --expect-empty` only for a blank starter. For errors see [Recovery](docs/ADOPTION.md#recovery).
+
+**For routine use you can stop here.** Read the [agent quickstart and command map](LIBRARY-AGENT-GUIDE.md#agent-quickstart) for other tasks, or the [lifecycle guide](docs/LIFECYCLE.md) for status meanings.
+
+## Technical reference
+
+The following sections are optional reference, not required onboarding. For exact distribution, installation, test-copy and licensing instructions use [adoption](docs/ADOPTION.md). The v0.0.1 design and private v0.0.2 tag are historical; this package does not republish them. Internal development audit machinery is excluded. See [provenance](docs/PROVENANCE.md), [optional integration](docs/PORTABILITY-AND-MODULE-CONTRACT.md) and [scope](docs/PRODUCT-SCOPE-LOCK.md).
+
 
 ## Quick use (GitHub website only)
 
-1. Copy `README.md`, `LICENSE`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`, `LIBRARY-AGENT-GUIDE.md`, `ideas/`, `features/`, `docs/`, and `templates/` into one isolated, collision-free library root. Select the reviewed portable package directory (`packages/provenistem/` in the development repository) as the copy source. The agent guide and example templates are optional to **use**; keep the files so all included links resolve. Preserve the [MIT license](LICENSE) and its copyright and permission notices. Never overwrite existing paths. See [adoption instructions](docs/ADOPTION.md).
-2. For a new idea, copy [the example](templates/idea.example.json) into `ideas/records/IDEA-000001.json`, edit its ID, title, and facts. For a new feature, use [the feature example](templates/feature.example.json) at `features/records/FEAT-000001.json`. Use the next unused ID, never recycle an ID.
-3. Link features to existing ideas by `idea_ids`; keep decisions, implementation, tests, and release claims separate.
-4. Edit or regenerate `INDEX.md` as a **read-only view** of records; records always prevail if an index becomes stale. An optional standard-library-only Python helper can validate and generate indexes, but is *not required*.
+For routine browser use, start with the [Human quickstart](#human-quickstart). The following exact copy instructions apply when installing.
 
-For optional validation, add `tools/` to the basic copy. For optional tests, add both `tools/` and `tests/` to the complete basic copy. From the library root (the directory containing `ideas/` and `features/`), use `python tools/library.py check` for record/index validation and `python tools/library.py build` only when authorized to regenerate derived indexes. Run `python -m unittest discover -s tests -v` only in a clean, isolated starter or synthetic test copy with empty canonical record directories. Do not run the full source-distribution regression suite against a populated host; validate its own records with `check` and use `build` only with approval. Never empty host records to satisfy a test. Python is not needed for manual record use. **v0.0.2 adds count-neutral populated-adopter tests, a bounded validator, local `maxLength` schema support and read-only `python tools/adopter.py <host-library-root>` no-clobber planning.** Starter publishers can also use `python tools/library.py check --expect-empty`; do **not** apply that flag to populated adopters.
+### Exact Basic copy and development tests
+
+**Authorization boundary: do not install or upgrade from a review-only source.** The copy procedure below applies only to a separately owner-authorized exact source revision with the matching complete four-file legal bundle (including MIT-LICENSE.md) and matching copy inventory. For earlier or different authorized revisions, follow that revision's own inventory and instructions; do not mix revisions or synthesize missing notices. Disposable qualification fixtures are not real adopter installations. Prior MIT rights remain unaffected.
+
+Copy `README.md`, `LICENSE`, `MIT-LICENSE.md`, `PROVENISTEM-LICENSE.md`, `PROVENISTEM-NOTICE.md`, `LIBRARY-AGENT-GUIDE.md`, `DISTRIBUTION-MANIFEST.json`, and only the manifest-listed paths under `ideas/`, `features/`, `docs/`, and `templates/` into one isolated, collision-free library root. Select the matching authorized portable package directory (`packages/provenistem/` in the development repository) containing this complete legal bundle as the copy source. The agent guide and example templates are optional to **use**; keep the files so all included links resolve. Preserve the [MIT license](MIT-LICENSE.md) and its copyright and permission notices. Never overwrite existing paths. See [adoption instructions](docs/ADOPTION.md). Do not recursively copy a directory or use a populated host as a source. The manifest lists exact paths and byte identities; independently confirm the authorized source revision and expected manifest digest before copying.
+
+Run `python -B -m unittest discover -s tests -v` only in a clean isolated starter or synthetic test copy with empty canonical record directories. If caches already exist, recreate the disposable clean copy before retrying; `-B` does not remove existing caches. Never delete host records or files to satisfy source regressions. See [adoption](docs/ADOPTION.md) for the complete procedure.
 
 ### Exact numeric identity (forward repair)
 
-The optional validator preserves exact decimal values during JSON parsing and `uniqueItems` comparisons, without dependence on the current decimal arithmetic context. Equal numeric spellings (such as `1` and `1.0`) compare equal, and booleans remain distinct. Nonfinite and excessive decimal exponents are rejected. The existing v1 schema types remain object, array, string and integer; no new `number` schema type or relaxed integer validation is introduced. This forward repair candidate does not modify the historical release.
+The optional validator preserves exact decimal values during JSON parsing and `uniqueItems` comparisons, without dependence on the current decimal arithmetic context. Equal numeric spellings (such as `1` and `1.0`) compare equal, and booleans remain distinct. Nonfinite and excessive decimal exponents are rejected. The existing v1 schema types remain object, array, string and integer; no new `number` schema type or relaxed integer validation is introduced. This behavior preserves the historical release unchanged.
 
 No GitHub Actions workflow, runner configuration, release authorization, or development test-arm file is included in this portable package. Any CI is optional and host-owned. Prior source/host test receipts do not imply independent external security certification.
 
@@ -38,7 +61,7 @@ For customized identifier schemas, generated links require an ASCII alphanumeric
 
 ### Recoverable index output failures
 
-The optional builder preflights both output paths, stages new bytes and prior copies in their respective directories, then replaces each index. A recoverable replacement failure triggers rollback of earlier replacements; if rollback itself fails, the diagnostic names the retained recovery directory and previous copy (or reports that the index was originally absent). Stop and reconcile manually in that case. No canonical records are changed. Run builds only in an isolated catalog without concurrent writers or readers requiring a consistent two-file snapshot. Individual replacements are not a multi-file atomic transaction, and a crash, power loss or failed rollback can still require manual recovery.
+The optional builder preflights both output paths and bounded prior primary bytes, stages both new views in their respective directories, then replaces each index. Before publishing an earlier view exposed to subsequent failure, it moves the original file into its same-filesystem recovery directory; the final original remains in place until direct replacement. A recoverable failure restores moved originals (including their attached streams on supported filesystems) or removes newly created earlier views. If rollback itself fails, the diagnostic names the retained recovery directory and original file (or reports that the index was originally absent). An unexpected interruption that unwinds Python execution before publication or rollback settles retains any recovery directory that could contain a moved original and reports its possible original path to standard error before propagating the interruption. Stop and reconcile manually after either diagnostic; inspect the reported directory and both index paths before retrying. A later build can regenerate missing derived text without restoring the original identity or attached streams, and does not automatically discover or remove retained recovery material. No canonical records are changed. Run builds only in an isolated catalog without concurrent writers or readers requiring a consistent two-file snapshot. Individual replacements are not a multi-file atomic transaction, and a crash, power loss or failed rollback can still require manual recovery.
 
 ### Read-only index diagnostics
 
@@ -66,7 +89,7 @@ Only an actual project's release authority can assert shipped versions. The temp
 - [Isolation / threat boundaries](docs/ISOLATION.md)
 - [Provenance and source separation](docs/PROVENANCE.md)
 
-Provenistem version: `0.0.2`; frozen experimental library baseline: `0.0.1`. Neither is the adopting project's product version. A private GitHub release must refer to the exact 24-file package commit, not the larger development branch.
+This package's matching manifest identifies its version; neither that version nor a historical baseline is the adopting project's product version. An officially authorized distribution must refer to the exact matching Basic, Tools or Full portable profile, not the larger development repository. The .31 published profiles remain available; .32 is a separate maintenance checkpoint and is not an authorization to distribute it.
 
 ## Owner-approved engineering ecosystem laws
 
@@ -86,16 +109,16 @@ Remain standalone. Other tools are optional; their absence must not block normal
 ## Agent capability discovery — v1
 
 <!-- agent-capability:v1
-{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"LIBRARY-AGENT-GUIDE.md","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
+{"schema_version":1,"id":"provenistem","branch":"Provenistem","entrypoint":"LIBRARY-AGENT-GUIDE.md","entrypoint_base":"package-root","scope":"Ideas and features; owner decisions and progress","required_ecosystem_tools":[],"authority":"owner","discovery":"read-only","versioning":"independent"}
 -->
 
-A compatible agent may enumerate the target repository's branch refs, resolve this branch to a commit, and read its entry point at that exact commit. Read-only discovery confers no execution, write, integration or release authority. If this branch or marker is absent, the tool is absent or legacy/unverified; continue independently. Check the target's own instructions and owner scope before any action. The marker describes a capability, not a required registry or package version.
+This declaration is package-local orientation. It describes the optional dedicated-branch convention, not the actual branch or capability of an enclosing adopter repository. Interpret the entrypoint relative to this package root; a nested copy must not be promoted to branch-root discovery. Verify actual host metadata and pinned source independently. A missing, contradictory or stale branch declaration is UNVERIFIED. Read-only discovery confers no execution, write, integration or release authority. If this branch or marker is absent, the tool is absent or legacy/unverified; continue independently. Check the target's own instructions and owner scope before any action. The marker describes a capability, not a required registry or package version.
 
 Installation convention: human or agent selects a reviewed exact source SHA, checks the dedicated target branch and collisions, follows this product's own installation guide, and records source/target SHA and preserved product state. Never merge a template workspace wholesale into product source. Existing installations require explicit reviewed upgrades; preserve local records and prior receipts. Optional evidence links do not authorize writes. No mandatory coordinator or other ecosystem tool.
 
 ## Prospective licensing and adoption
 
-Keep the [MIT license](LICENSE), [PolyForm Strict text](PROVENISTEM-LICENSE.md) and [scope and installation notice](PROVENISTEM-NOTICE.md) together. The notice schedules only one newly authored optional verification module; prior MIT rights and adopter-owned records remain unaffected. Terms apply to owner-authorized distributions, not review candidates. For a forward upgrade use the planner from the selected new revision, inspect all actions and preserve host files. Earlier planners do not know the new inventory; use the matching historical tool only with its historical source. A matching digest is not a legal authorization or an independent authenticity proof.
+Keep [primary PolyForm Strict](LICENSE), [preserved MIT notice](MIT-LICENSE.md), [namespaced Strict text](PROVENISTEM-LICENSE.md) and [scope and installation notice](PROVENISTEM-NOTICE.md) together. The approved notice defines the limited restrictive scope and MIT treatment for other new protectable material, to the extent rights are held. Prior MIT rights and the existing scheduled module's scope survive. Use the matching revision's planner; digests are consistency checks only. These terms apply to separately authorized exact distributions, not permission to install or distribute a review checkout.
 
 
 ### Optional relationship views (repository-native)
@@ -218,3 +241,41 @@ Markdown is the default; JSON contains the same report. Use --root to select an 
 The seven observations are no_originating_idea, implementation_not_planned, implementation_incomplete, no_recorded_evidence, no_implementation_evidence, testing_incomplete and testing_nonpass. They are deterministic descriptions of recorded fields, may overlap, and are not severity ratings. Existing catalog validation remains authoritative and is never weakened to create a matrix row.
 
 The matrix does not authenticate evidence, infer acceptance-criteria fulfillment, grant approval, calculate completion scores or change release membership. Recorded release membership remains NOT_ASSERTED. See the Feature traceability matrix v1 section in LIBRARY-AGENT-GUIDE.md for the complete manual procedure, filters, report contract, digest binding, resource limits and failure behavior.
+
+### Optional human-readable record pages
+
+Read one complete standard Idea or Feature as a derived Markdown page. The canonical JSON remains authoritative; the page includes separate recorded statuses, type-specific fields, direct/reverse relationships as applicable, recorded criteria and evidence, dossier availability and canonical backlinks. Dossier bodies and compatible host-specific extension values are not copied. Record-controlled text is rendered as data, not active links or instructions.
+
+Manual reading and authorized manual page preparation work without Python. Tools and Full include the optional helper:
+
+    python tools/library.py record-page --id IDEA-000014
+    python tools/library.py record-page --id FEAT-000024
+    python tools/library.py record-page --root catalog --id FEAT-000024
+
+The helper validates the complete existing standard-v1 catalog and renders one Markdown page to stdout without writing files. Pages include the catalog fingerprint and normalized record digest; use --expect-basis to reject stale inputs. Optional host-authorized retention at ideas/pages/ID.md or features/pages/ID.md (where ID is the exact record identifier) is a convention, not new canonical storage. Existing indexes and profiles stay unchanged. The page does not verify evidence or authorize implementation or release. See [Human-readable record pages v1](LIBRARY-AGENT-GUIDE.md#human-readable-record-pages-v1) for the manual procedure, field and navigation contract, freshness and limits.
+
+### Optional category-based navigation
+
+Browse exact declared Idea categories without creating a taxonomy or assigning categories to Features. Category groups link to canonical Idea records, display recorded statuses and count directly associated Features; multiple memberships are references, not duplicate records.
+
+    python tools/library.py search --categories --navigation
+    python tools/library.py search --categories --navigation --format json
+
+The optional helper validates the complete existing standard-v1 catalog and returns bounded, fingerprint-bound membership pages. Use existing search for filtering and ordinary category discovery. Markdown and JSON describe the same facts. No category records or derived reports are automatically written. Manual operation remains available without Python; see [Category-based navigation v1](LIBRARY-AGENT-GUIDE.md#category-based-navigation-v1).
+
+### Optional offline project map
+
+Explore the complete Ideas and Features catalog in a self-contained script-free HTML document, or obtain the same projected facts as JSON.
+
+    python tools/library.py project-map --root catalog
+    python tools/library.py project-map --root catalog --format json
+
+Use the actual existing library root (omit --root from the installed library). With separate retention authorization, capture successful UTF-8 HTML output to a new file and open it offline in a browser. The helper never creates or overwrites files. Exact Idea categories, direct and reverse relationships, Feature origin context (not Feature categories), disconnected records, recorded statuses, dossier availability and source fingerprints are included. Canonical JSON remains authoritative. No remote assets or peer tools; no full dossier or evidence bodies. A complete map over 16 MiB is rejected rather than truncated. Review confidentiality before sharing and regenerate when the basis changes. Manual navigation remains available without Python; see [Offline Project Map v1](LIBRARY-AGENT-GUIDE.md#offline-project-map-v1).
+
+### v0.0.2.23 review candidate — engineering hardening
+
+The following engineering hardening originated in .23 and remains supported. The matching planner checks lexical ancestors and managed file types before reading selected source payloads or host schemas. Stable symlinks, junctions, unsupported reparse points, hard-linked managed files and non-regular managed files are refused. Missing safe destinations retain ADD planning; ordinary leaf directory conflicts and existing host records/indexes retain their existing actions. File comparison uses size-first checks and at most 64 KiB per read; size-mismatched host content is not opened for comparison (the separate namespace check can inspect a bounded host schema). The current core validator limits individual schemas and records to 64 KiB, combined schema/record input to 128 MiB, record entries to 10,000 per section (including placeholders), JSON nesting to 96, and each index to 16 MiB. Both index outputs and prior primary bytes must fit before staging; selective original-file move-and-restore retains best-effort rollback without copying unknown supplementary streams. An earlier index path can briefly be absent before publication. An interrupted update or failed restore may require manual recovery from the reported staging path; a later build is not a recovery procedure. No concurrent-reader or crash-safe guarantee is provided. Local enumeration is incremental, using only the approved narrow scandir import. Manifest limits remain 64 KiB, 8 MiB per payload and 32 MiB selected payload, with exact 25/28/35 profiles. Oversized or unsafe inputs fail rather than being truncated. These are logical byte limits and stable-filesystem preflight, not atomic protection against concurrent changes or exact process-memory guarantees. Historical .22 and .23 planners require matching source manifests. Prior rights, host-owned data and the prohibition on automatic installation remain unchanged. No review candidate authorizes distribution or upgrading a real adopter.
+
+## Branch-first browser adoption (.24)
+
+The branch-first procedure introduced in .24 is maintained in the [adoption guide](docs/ADOPTION.md#branch-first-browser-adoption-24). It applies to matching authorized revisions; the original .24 evidence remains historical. For current command selection see the [agent command map](LIBRARY-AGENT-GUIDE.md#command-map).

@@ -141,6 +141,27 @@ class ModularityContractTests(unittest.TestCase):
         self.assertTrue(g["requires_new_owner_decision_for_architecture_change"])
         self.assertTrue(g["doc_lock_not_runtime_enforcement"])
 
+    def test_028_quickstart_bounds_and_routes(self):
+        for filename, start, end, limit in (
+            ("README.md", "## Human quickstart", "## Technical reference", 600),
+            ("LIBRARY-AGENT-GUIDE.md", "## Agent quickstart", "## Command map", 700),
+        ):
+            text = (ROOT / filename).read_text(encoding="utf-8")
+            entry = text.split(start, 1)[1].split(end, 1)[0]
+            self.assertLessEqual(len(entry.split()), limit)
+            for required in ("ideas", "features", "check", "build", "docs/ADOPTION.md"):
+                self.assertIn(required, entry)
+        guide = (ROOT / "LIBRARY-AGENT-GUIDE.md").read_text(encoding="utf-8")
+        command_map = guide.split("## Command map", 1)[1].split("## Detailed reference", 1)[0]
+        for action in ("check", "build", "reconcile", "relationships", "prioritize",
+                       "capture", "search", "compare", "history", "traceability",
+                       "record-page", "project-map"):
+            self.assertIn("| `" + action, command_map)
+        adoption = (ROOT / "docs/ADOPTION.md").read_text(encoding="utf-8")
+        for required in ("## Recovery", "NAMESPACE_COLLISION", "CONFLICT_DIRECTORY",
+                         "REVIEW_LOCAL_DIFFERENCE", "offset zero", "never delete host records"):
+            self.assertIn(required, adoption)
+
 
 if __name__ == "__main__":
     unittest.main()
