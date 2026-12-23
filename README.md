@@ -146,7 +146,7 @@ These are the dedicated workspaces used to develop and maintain Code Stack. The 
 
 | Tool | Responsibility | Branch |
 | --- | --- | --- |
-| **Version Issues Hub** | Development checkpoints and version evidence | [Open branch](https://github.com/vixttha/Code-Stack/tree/Version-Issues-Hub) |
+| **Version Issues Hub — RETIRED** | Historical evidence only; do not use or adopt | [Historical branch](https://github.com/vixttha/Code-Stack/tree/Version-Issues-Hub) |
 | **Provenistem** | Product ideas, features and design context | [Open branch](https://github.com/vixttha/Code-Stack/tree/Provenistem) |
 | **Dogfood Code Stack** | Technical reviews and approved state | [Open branch](https://github.com/vixttha/Code-Stack/tree/Code-Stack) |
 | **Veraphify** | Historical source and architecture references | [Open branch](https://github.com/vixttha/Code-Stack/tree/Veraphify) |
