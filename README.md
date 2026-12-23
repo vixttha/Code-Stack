@@ -47,7 +47,7 @@ The kit supports a broad extension inventory and a smaller curated comparison ca
 
 Historical v0.0.3 kit: [archived source](https://github.com/vixttha/Code-Stack/tree/61a894a2fe8157a2a23c4e2ea2ecf850a9e700de/v0.0.3); [integrated baseline](https://github.com/vixttha/Code-Stack/commit/802e352157a7e5a25a70f69fca265efbe5dae76d); [historical Graphify receipt](https://github.com/vixttha/Code-Stack/blob/61a894a2fe8157a2a23c4e2ea2ecf850a9e700de/graphify/v0.0.3/receipt.json). Historical evidence is not fresh qualification.
 
-BNAI reference [v0.0.0.3.13](https://github.com/vixttha/BNAI-Branch-native-agent-infrastructure/tree/6a8be841910a2b957907dd969f6ff5c6420dafd1) is methodology, not a dependency. Provenistem and VIB are optional independent maintainer tools; see [issue #1](https://github.com/vixttha/Code-Stack/issues/1) for the actual development checkpoint, not as installation state. No recommendation grants implementation authority.
+BNAI reference [v0.0.0.3.13](https://github.com/vixttha/BNAI-Branch-native-agent-infrastructure/tree/6a8be841910a2b957907dd969f6ff5c6420dafd1) is methodology, not a dependency. Provenistem is an optional independent maintainer tool; VIB is permanently retired and must not be used; see [issue #1](https://github.com/vixttha/Code-Stack/issues/1) for the actual development checkpoint, not as installation state. No recommendation grants implementation authority.
 
 ## v0.0.3.2 — Advanced Technology Discovery (review candidate)
 

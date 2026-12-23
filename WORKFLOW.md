@@ -10,7 +10,7 @@
 
 ## Product development
 
-One agent, one thread, one lane. When installed, VIB owns actual issue-version handoff and Provenistem owns ideas/features; neither is required for Stack's reviews. Read exact authoritative state; never duplicate or manufacture workflow progress. For product changes record scope, candidate and applicable actual checks on standard public GitHub-hosted runners, review evidence at the exact revision and return to Head. Owner approval precedes integration/release; after any approved integration verify actual production and closure separately. Advanced behavioral qualification requires separate approval. No automatic merge, release or migration.
+One agent, one thread, one lane. VIB is permanently retired; do not use, discover, or adopt it. Use ordinary GitHub issue handoffs and exact revision evidence. Provenistem owns ideas/features and is optional for Stack's reviews. Read exact authoritative state; never duplicate or manufacture workflow progress. For product changes record scope, candidate and applicable actual checks on standard public GitHub-hosted runners, review evidence at the exact revision and return to Head. Owner approval precedes integration/release; after any approved integration verify actual production and closure separately. Advanced behavioral qualification requires separate approval. No automatic merge, release or migration.
 
 ## Evidence and output
 
