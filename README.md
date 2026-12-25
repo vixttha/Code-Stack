@@ -119,7 +119,9 @@ flowchart TD
     P --> C["Code-Stack: dedicated advisor workspace"]
 ```
 
-Adopt an approved package in its own branch without merging the advisor workspace into application source.
+[Host-managed installations](HOST-PROFILES.md) support dedicated and default branches for Git reviews and offline project folders for language inventory.
+
+For the original format, adopt an approved package in its own branch without merging the advisor workspace into application source.
 
 [Installation guide](LIFECYCLE.md) · [Recovery](LIFECYCLE.md#discover-and-resume) · [Persistent state](state/README.md)
 

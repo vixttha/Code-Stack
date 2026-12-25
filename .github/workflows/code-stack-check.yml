@@ -92,25 +92,33 @@ jobs:
           assert actual==archive
           assert 'pending publication approval' in source('cff996c2aaeead670f0d6dec42a5e386ade12c92','NOTICE.md')
           print('Exact 14 paths; 17 protected existing files; 36 inherited methods; five historical refs unchanged; v0.0.3.2 envelope reproduced')
-          current=entries('HEAD')
+          release='4a94d861e99355f4bc6f809a4190a933b532c65b'
+          baseline=entries('b125b99f7327752d0e71faa945ce1993cad9b6fd')
+          candidate=entries('HEAD')
+          changes={p for p in baseline.keys() | candidate.keys() if baseline.get(p)!=candidate.get(p)}
+          assert changes=={'AGENTS.md','README.md','WORKFLOW.md','LIFECYCLE.md','skills/code-stack/SKILL.md',
+                           'state/README.md','HOST-PROFILES.md','host_profiles.py','test_host_profiles.py',
+                           '.github/workflows/code-stack-check.yml'}, changes
+          assert all(candidate[p].startswith('100644 blob ') for p in changes)
+          current=entries(release)
           allowed=set(["README.md","VERSION","install-manifest.example.json","tools/stack.py","tools/test_discovery.py","tools/test_component_intelligence.py","tools/test_foundation.py","SCOPE.md",".github/workflows/code-stack-check.yml"])
           assert len(current)==len(new)==31 and set(current)==set(new)
           assert {p for p in new if current[p]!=new[p]}==allowed
           assert all(current[p].startswith('100644 blob ') for p in allowed)
           prior='cff996c2aaeead670f0d6dec42a5e386ade12c92'
-          assert source('HEAD','VERSION')=='v0.0.3.4\n'
-          assert source('HEAD','tools/stack.py')==source(prior,'tools/stack.py').replace('PACKAGE_VERSION = "v0.0.3.3"','PACKAGE_VERSION = "v0.0.3.4"')
-          assert source('HEAD','install-manifest.example.json')==source(prior,'install-manifest.example.json').replace('"package_version": "v0.0.3.3"','"package_version": "v0.0.3.4"')
+          assert source(release,'VERSION')=='v0.0.3.4\n'
+          assert source(release,'tools/stack.py')==source(prior,'tools/stack.py').replace('PACKAGE_VERSION = "v0.0.3.3"','PACKAGE_VERSION = "v0.0.3.4"')
+          assert source(release,'install-manifest.example.json')==source(prior,'install-manifest.example.json').replace('"package_version": "v0.0.3.3"','"package_version": "v0.0.3.4"')
           for p in ('tools/test_discovery.py','tools/test_component_intelligence.py'):
-              assert source('HEAD',p)==source(prior,p).replace('"v0.0.3.3"','"v0.0.3.4"')
-          assert source('HEAD','tools/test_foundation.py')==source(prior,'tools/test_foundation.py').replace('5f63fac0dddf807566d8c7155a131e52257884b8',current['tools/stack.py'].split()[2])
-          assert source('HEAD','SCOPE.md').endswith(source(prior,'SCOPE.md'))
+              assert source(release,p)==source(prior,p).replace('"v0.0.3.3"','"v0.0.3.4"')
+          assert source(release,'tools/test_foundation.py')==source(prior,'tools/test_foundation.py').replace('5f63fac0dddf807566d8c7155a131e52257884b8',current['tools/stack.py'].split()[2])
+          assert source(release,'SCOPE.md').endswith(source(prior,'SCOPE.md'))
           tests=('tools/test_audit.py','tools/test_stack.py','tools/test_foundation.py','tools/test_discovery.py','tools/test_component_intelligence.py')
           baseline_counts={"tools/test_audit.py":15,"tools/test_stack.py":4,"tools/test_foundation.py":3,"tools/test_discovery.py":14,"tools/test_component_intelligence.py":15}
           def test_names(ref,p):
               return re.findall(r'^    def (test_\w+)\(',source(ref,p),re.M)
           assert {p:len(test_names(prior,p)) for p in tests}==baseline_counts
-          assert all(test_names('HEAD',p)==test_names(prior,p) for p in tests)
+          assert all(test_names(release,p)==test_names(prior,p) for p in tests)
           assert sum(baseline_counts.values())==51
           archive={"v0.0.1":"1d9c7142599193c43f70769e0f8388761c7d1bd5","v0.0.2":"0d291a47f5ab8f6ea3f9b64aecc82aa3617be052","v0.0.3":"61a894a2fe8157a2a23c4e2ea2ecf850a9e700de","v0.0.3.1":"da61fb92b41f024481b739709757954bdd56ded1","v0.0.3.2":"5c42f75de16f16070280847dd01cb5983400732b","v0.0.3.3":"cff996c2aaeead670f0d6dec42a5e386ade12c92"}
           actual={ref.removeprefix('refs/heads/'):sha for sha,ref in (line.split() for line in git('ls-remote','origin',*[f'refs/heads/{a}' for a in archive]).splitlines())}
@@ -135,6 +143,10 @@ jobs:
           actual=git('show','HEAD:README.md')
           expected=locked.replace('v0.0.3.4 (target) | Python 3.11+ | Git + Python | Standalone | Documentation update pending integration','v0.0.3.4 | Python 3.11+ | Git + Python | Standalone | Development; no release asserted').replace('Illustrative expected output. Exact walkthrough verification for this README remains pending.','Illustrative expected output. See the [documentation verification checkpoint](https://github.com/vixttha/Code-Stack/issues/9) for exact-revision walkthrough evidence.')
           expected=re.sub(r'https://github\.com/vixttha/Code-Stack/(?:blob|tree)/'+prior+r'/(?!README\.md(?:[)#]))','',expected)
+          assert git('show','4a94d861e99355f4bc6f809a4190a933b532c65b:README.md')==expected
+          expected=expected.replace('**Version Issues Hub** | Development checkpoints and version evidence | [Open branch]',
+                                    '**Version Issues Hub — RETIRED** | Historical evidence only; do not use or adopt | [Historical branch]')
+          expected=expected.replace('Adopt an approved package',"""[Host-managed installations](HOST-PROFILES.md) support dedicated and default branches for Git reviews and offline project folders for language inventory.\n\nFor the original format, adopt an approved package""")
           assert actual==expected
           assert len(design['techniques'])==len(set(design['techniques']))==49
           assert design['documentation_version']=='v0.0.1' and design['target_product_version']=='v0.0.3.4'
@@ -143,7 +155,7 @@ jobs:
           rows=[line for line in section.splitlines() if line.startswith('| **')]
           assert len(rows)==7
           for row,rec in zip(rows,design['branch_inventory']):
-              assert '**'+rec['label']+'**' in row and '/tree/'+rec['name']+')' in row
+              assert '**'+rec['label']+'**' in row.replace(' — RETIRED**','**') and '/tree/'+rec['name']+')' in row
               assert rec['label'] not in outside
               assert git('ls-remote','origin','refs/heads/'+rec['name']).strip()
           assert not re.search(r'<img|!\[|<svg',actual,re.I)
@@ -216,6 +228,8 @@ jobs:
               assert git('rev-parse','main',cwd=repo)=='cff996c2aaeead670f0d6dec42a5e386ade12c92' and git('status','--porcelain',cwd=repo)==''
               print('Documented quickstart produced all three artifacts with exact source/version/digest bindings; target unchanged')
           PY
+      - name: Verify host installation profiles
+        run: python -B test_host_profiles.py -v
       - name: Unchanged checkout
         shell: bash
         run: test -z "$(git status --porcelain)"

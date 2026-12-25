@@ -5,7 +5,9 @@ description: Review software technology choices for new or existing projects, co
 
 # Code Stack
 
-Use only on explicit user request or authorized activation. Resolve the correct target repo/product ref and dedicated `Code-Stack` branch independently to full revisions. Read the installation manifest and the package's [agent entry](../../AGENTS.md), [role](../../STACK.md), [workflow](../../WORKFLOW.md), [lifecycle](../../LIFECYCLE.md) and [state contract](../../state/README.md). For source-only advisory use, disclose that no live installation is bound; do not fabricate one.
+For a host-managed installation use [installation profiles](../../HOST-PROFILES.md) for home, discovery, operation scope and state. Dedicated branch requirements below apply to the original branch format. Preserve authority and evidence checks in every mode.
+
+Use only on explicit user request or authorized activation. For the original branch format resolve the correct target repo/product ref and dedicated `Code-Stack` branch independently to full revisions. Read the installation manifest and the package's [agent entry](../../AGENTS.md), [role](../../STACK.md), [workflow](../../WORKFLOW.md), [lifecycle](../../LIFECYCLE.md) and [state contract](../../state/README.md). For source-only advisory use, disclose that no live installation is bound; do not fabricate one.
 
 Select the smallest applicable capability:
 

@@ -1,5 +1,7 @@
 # Installation and session lifecycle
 
+For a host-managed installation use [installation profiles](HOST-PROFILES.md) for home, discovery, operation scope and state. Dedicated branch requirements below apply to the original branch format. Preserve authority and evidence checks in every mode.
+
 ## Prepare and install
 
 Use an owner-approved, reviewed and published package revision (not a draft candidate) and an authorized target repo/product ref. Read [NOTICE.md](NOTICE.md), resolve source and product revisions to full SHAs, inventory target branches and reject a `Code-Stack` collision. Preview exact source paths and blob identities, selected distribution, target identity and initial empty state. No automatic install or permission escalation.
