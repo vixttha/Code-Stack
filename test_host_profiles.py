@@ -12,6 +12,8 @@ class Profiles(unittest.TestCase):
                         entry=product.ENTRY, mode="local", project="P", instance="A")
         arguments = dict(mode="local", instance="A", target="P", home=home)
         self.assertEqual(product.supported_operation(identity, **arguments), "inventory")
+        full = dict(identity, review_source="b"*40)
+        self.assertEqual(product.supported_operation(full, **arguments), "review")
         for field in identity:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 product.supported_operation(dict(identity, **{field: "wrong"}), **arguments)
