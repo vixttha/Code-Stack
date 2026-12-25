@@ -31,10 +31,22 @@ def regular(entry):
     return entry and entry[0] in {"100644", "100755"} and entry[1] == "blob"
 
 
+def blob_size(repo, oid):
+    if isinstance(repo, dict):
+        return len(repo[oid])
+    return int(git(repo, "cat-file", "-s", oid))
+
+
+def blob_bytes(repo, oid):
+    if isinstance(repo, dict):
+        return repo[oid]
+    return git(repo, "cat-file", "blob", oid)
+
+
 def git_blob(repo, entry):
     oid = entry[2]
-    if int(git(repo, "cat-file", "-s", oid)) <= MAX_MANIFEST_BYTES:
-        return git(repo, "cat-file", "blob", oid).decode("utf-8")
+    if blob_size(repo, oid) <= MAX_MANIFEST_BYTES:
+        return blob_bytes(repo, oid).decode("utf-8")
     raise ValueError("manifest exceeds the scan size limit")
 
 
@@ -103,9 +115,13 @@ def inspect_manifest(repo, entry, path):
     return roles, {key: value for key, value in facts.items() if value is not None}
 
 
-def source_role_paths(repo, revision, classified_python):
+def source_role_paths(repo, revision, classified_python, entries=None):
     if not classified_python:
         return []
+    if isinstance(repo, dict):
+        pattern = re.compile(rb"^\s*(import\s+bpy([\s,.]|$)|from\s+bpy([\s.]|$))", re.M)
+        return sorted(path for path in classified_python
+                      if pattern.search(repo[entries[path][2]]))
     # Git searches the pinned tree. Filter results through first-party source classification.
     try:
         hits = git(repo, "grep", "-I", "-l", "-z", "-E",
@@ -141,7 +157,7 @@ def discover(repo, revision, groups, entries, goals):
     for language, paths in groups["languages"].items():
         for path in paths:
             components[component_root(path, roots)]["languages"][language].append(path)
-    for path in source_role_paths(repo, revision, set(groups["languages"].get("Python", []))):
+    for path in source_role_paths(repo, revision, set(groups["languages"].get("Python", [])), entries):
         components[component_root(path, roots)]["roles"]["blender-worker"].add(path)
 
     for goal in goals:

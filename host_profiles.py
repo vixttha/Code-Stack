@@ -42,7 +42,12 @@ def supported_operation(identity, *, mode, instance, target, home, default_ref=N
     for key, value in expected.items():
         if identity.get(key) != value or type(identity[key]) is not type(value):
             raise ValueError(f"Installation mismatch: {key}")
-    return "inventory" if mode == "local" else OPERATION
+    if mode == "local":
+        if "review_source" not in identity:
+            return "inventory"
+        if not re.fullmatch(r"[a-f0-9]{40}", identity["review_source"]):
+            raise ValueError("Missing folder engine pin")
+    return OPERATION
 
 
 def verify_outputs(identity, files):

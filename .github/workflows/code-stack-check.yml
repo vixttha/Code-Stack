@@ -94,7 +94,13 @@ jobs:
           print('Exact 14 paths; 17 protected existing files; 36 inherited methods; five historical refs unchanged; v0.0.3.2 envelope reproduced')
           release='4a94d861e99355f4bc6f809a4190a933b532c65b'
           baseline=entries('b125b99f7327752d0e71faa945ce1993cad9b6fd')
-          candidate=entries('HEAD')
+          candidate=entries('c1693116b55bd1da841d332a1a21c4d718553db2')
+          latest=entries('HEAD')
+          delta={p for p in candidate.keys() | latest.keys() if candidate.get(p)!=latest.get(p)}
+          assert delta=={'README.md','HOST-PROFILES.md','host_profiles.py','test_host_profiles.py',
+                         'tools/stack.py','tools/scan.py','tools/discovery.py','tools/folder.py',
+                         'tools/test_folder.py','tools/test_foundation.py','.github/workflows/code-stack-check.yml'}, delta
+          assert all(latest[p].startswith('100644 blob ') for p in delta)
           changes={p for p in baseline.keys() | candidate.keys() if baseline.get(p)!=candidate.get(p)}
           assert changes=={'AGENTS.md','README.md','WORKFLOW.md','LIFECYCLE.md','skills/code-stack/SKILL.md',
                            'state/README.md','HOST-PROFILES.md','host_profiles.py','test_host_profiles.py',
@@ -146,7 +152,7 @@ jobs:
           assert git('show','4a94d861e99355f4bc6f809a4190a933b532c65b:README.md')==expected
           expected=expected.replace('**Version Issues Hub** | Development checkpoints and version evidence | [Open branch]',
                                     '**Version Issues Hub — RETIRED** | Historical evidence only; do not use or adopt | [Historical branch]')
-          expected=expected.replace('Adopt an approved package',"""[Host-managed installations](HOST-PROFILES.md) support dedicated and default branches for Git reviews and offline project folders for language inventory.\n\nFor the original format, adopt an approved package""")
+          expected=expected.replace('Adopt an approved package',"""[Host-managed installations](HOST-PROFILES.md) support dedicated and default branches for Git reviews and offline project folders for full technology reviews.\n\nFor the original format, adopt an approved package""")
           assert actual==expected
           assert len(design['techniques'])==len(set(design['techniques']))==49
           assert design['documentation_version']=='v0.0.1' and design['target_product_version']=='v0.0.3.4'
@@ -230,6 +236,8 @@ jobs:
           PY
       - name: Verify host installation profiles
         run: python -B test_host_profiles.py -v
+      - name: Verify full folder reviews
+        run: python -B tools/test_folder.py -v
       - name: Unchanged checkout
         shell: bash
         run: test -z "$(git status --porcelain)"

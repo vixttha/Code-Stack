@@ -119,7 +119,7 @@ flowchart TD
     P --> C["Code-Stack: dedicated advisor workspace"]
 ```
 
-[Host-managed installations](HOST-PROFILES.md) support dedicated and default branches for Git reviews and offline project folders for language inventory.
+[Host-managed installations](HOST-PROFILES.md) support dedicated and default branches for Git reviews and offline project folders for full technology reviews.
 
 For the original format, adopt an approved package in its own branch without merging the advisor workspace into application source.
 

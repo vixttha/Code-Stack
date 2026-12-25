@@ -218,6 +218,12 @@ def build_registry(repo, ref, project, context, previous, approvals):
     changes = previous_changes(repo, previous, revision, project, repository)
     goals = goals_from(context if context is not None else {"goals": previous.get("goals", [])})
     groups, entries = inventory(repo, revision, {}, require_checkout=False)
+    return analyze(repo, revision, project, groups, entries, goals, previous, approvals,
+                   changes, repository, ref)
+
+
+def analyze(repo, revision, project, groups, entries, goals, previous, approvals,
+            changes, repository, ref):
     components, ci, tooling = discover(repo, revision, groups, entries, list(goals.values()))
     recommendations = compare_components(components, goals, entries, ci)
     decisions, changed_rows = preserve_decisions(previous, approvals, recommendations, revision)
@@ -260,8 +266,11 @@ def safe(value):
 def render_report(registry):
     inventory_data = registry["inventory"]
     evidence = registry["evidence"]
+    local = "folder_sha256" in registry
+    source = ("Folder SHA-256" if local else "Source commit")
+    revision = registry.get("folder_sha256", registry["source_commit"])
     lines = [f"# Code Stack · {safe(registry['project'])}", "",
-             f"Source commit `{registry['source_commit']}` · package {PACKAGE_VERSION} · inherited engine {VERSION}",
+             f"{source} `{revision}` · package {PACKAGE_VERSION} · inherited engine {VERSION}",
              "", "## Observed stack", ""]
     for group in ("languages", "formats"):
         lines.append(f"**{group.title()}**")
@@ -319,7 +328,11 @@ def render_report(registry):
                   "This report uses tracked source, manifest signals and a bundled comparison catalog. "
                   "A CI definition shows intended coverage. Runtime, performance and platform claims require separate validation.",
                   "The linked primary documentation is catalog evidence. This run did not fetch the links or execute target code.", ""])
-    return "\n".join(lines)
+    report = "\n".join(lines)
+    if local:
+        report = report.replace("tracked files", "selected files").replace(
+            "uses tracked source", "uses selected folder source").replace("Changed tracked paths", "Changed paths")
+    return report
 
 
 def render_discovery(section):
@@ -362,6 +375,8 @@ def write_reports(registry, output, template_source):
         "outputs_sha256": {name: hashlib.sha256(body.encode("utf-8")).hexdigest()
                            for name, body in files.items()},
     }
+    if "folder_sha256" in registry:
+        receipt["folder_sha256"] = registry["folder_sha256"]
     files["receipt.json"] = json_text(receipt, indent=2) + "\n"
     with tempfile.TemporaryDirectory(dir=output) as stage:
         for name, body in files.items():

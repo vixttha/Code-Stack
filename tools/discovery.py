@@ -8,7 +8,7 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
-from audit import git
+from scan import blob_size, blob_bytes
 from scan import BUILD_TOOLS, MAX_MANIFEST_BYTES, component_root, regular
 
 CATEGORIES = (
@@ -159,11 +159,11 @@ class Discovery:
 
     def read(self, path, detector):
         oid = self.entries[path][2]
-        if int(git(self.repo, "cat-file", "-s", oid)) > MAX_MANIFEST_BYTES:
+        if blob_size(self.repo, oid) > MAX_MANIFEST_BYTES:
             self.diag("manifest-size-limit", path, detector)
             return None
         try:
-            return git(self.repo, "cat-file", "blob", oid).decode("utf-8")
+            return blob_bytes(self.repo, oid).decode("utf-8")
         except UnicodeError:
             self.diag("invalid-manifest", path, detector)
             return None
