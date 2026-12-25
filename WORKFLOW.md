@@ -1,5 +1,7 @@
 # Stack operating procedure and gates
 
+For a host-managed installation use [installation profiles](HOST-PROFILES.md) for home, discovery, operation scope and state. Dedicated branch requirements below apply to the original branch format. Preserve authority and evidence checks in every mode.
+
 ## Technology review
 
 1. **Head:** resolve owner intent, target repo/ref/full SHA, installation ref/full SHA, source pin and permissions; distinguish greenfield advisory work from source inspection. Establish desired outcome and known constraints.
